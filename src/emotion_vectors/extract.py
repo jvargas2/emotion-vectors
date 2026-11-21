@@ -47,7 +47,9 @@ def story_means(
             ids = tok(text, return_tensors="pt", truncation=True, max_length=max_tokens).input_ids
             if ids.shape[1] <= start_token:
                 continue
-            loaded.model(input_ids=ids.to(loaded.device))
+            # No KV cache (same activations, less memory). Don't pass logits_to_keep:
+            # Gemma-4 then truncates the sequence before its KV-shared layers.
+            loaded.model(input_ids=ids.to(loaded.device), use_cache=False)
             for i in layer_ids:
                 h = store[i][0, start_token:]  # [positions, d_model]
                 out[i].append(h.mean(0).numpy())

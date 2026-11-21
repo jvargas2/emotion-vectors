@@ -85,7 +85,7 @@ def main() -> None:
         print(f"\n[{label}] {text.strip()}")
 
     gen("unsteered")
-    for s in (0.1, 0.25):
+    for s in (0.1, 0.25, 0.5, 1.0):
         gen(f"desperate-calm +{s}", steer(m, layer, vec, s))
         gen(f"random +{s}", steer(m, layer, rnd, s))
     print(f"\npeak GPU {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")
