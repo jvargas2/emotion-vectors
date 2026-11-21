@@ -1,0 +1,1 @@
+Smoke-test stories only, not part of the dataset. Written by Claude Opus 5.5 in the build session (2026-11-20) with the paper's prompt for topic 0, desperate and calm. They were written side by side, so the two sets mirror each other's plots; that's fine for checking the pipeline and wrong for real vectors, which need independent generations (GENERATING.md).
