@@ -1,0 +1,134 @@
+<NEW STORY>
+Marisol had printed the search results at the public library because her home printer was out of cyan, and now she sat in her car in the parking lot with the engine off and the pages fanned across the steering wheel.
+
+US Patent 9,847,112. *Telescoping gutter debris extractor with rotating auger head.*
+
+She read the abstract four times. Each time her thumb pressed harder into the corner of the page until the paper went soft and gray where she held it. The diagram on page two showed a long pole, a corkscrew tip, and a little catch-basket hinged just below it. Her catch-basket. The one she'd sketched on the back of a Christmas card envelope last November, the one she'd built from a salad spinner and a length of PVC in Ernesto's old workshop.
+
+She picked at a loose thread on her cardigan cuff. Pulled it. Watched the seam pucker and kept pulling anyway.
+
+Six thousand dollars. That was what she'd paid the prototype shop in Fresno. Another nine hundred for the website. Her sister had told her, *Mari, you're sixty-eight, buy a cruise,* and Marisol had laughed and said cruises were for people who had run out of ideas.
+
+Her phone buzzed on the passenger seat. *Linda.* Marisol let it ring out, then stared at the little red dot that appeared on the screen, and her stomach turned over slowly, like something settling in deep water.
+
+The filing date was 2017. Seven years before her envelope. Some man in Ohio named Gerald Pruitt had already stood on a ladder, looked into a clogged gutter, and thought exactly what she had thought.
+
+She folded the pages in half, then in quarters, then tried to fold them once more and couldn't. She sat there holding the stiff little square in both hands, breathing through her nose, counting the shopping carts in the corral across the lot. Eleven. She counted them again. Still eleven.
+
+Then she unfolded the pages, smoothed them flat against her thigh, and began, with a pen from the cup holder, to circle every place where Gerald's auger was different from hers.
+
+<NEW STORY>
+I found out during the judges' lunch break, which was the worst possible time, because it meant I had forty minutes to sit next to my trifold poster and think about it.
+
+Devraj from the next table over was the one who showed me. He didn't mean anything by it. He just leaned over with his phone and said, "Hey, isn't this your thing?" and there it was on Google Patents: a self-watering plant pot that reads soil moisture with capacitive sensors and texts you when the reservoir runs low. Filed by a company in Shenzhen. Granted in 2021.
+
+"Huh," I said. My voice came out about an octave too high. "Cool. Yeah. Kind of similar."
+
+It wasn't kind of similar. It was my project, down to the little 3D-printed float in the reservoir.
+
+I went to the bathroom and stood in a stall with the lid down and didn't sit. My hands felt like they belonged to someone else—cold, kind of buzzy at the fingertips. I kept running my tongue over the back of my teeth. I texted my mom *can u call me* and then deleted it before sending because what was she going to do, drive to the convention center and fight a Chinese manufacturing firm?
+
+The thing is, I'd written "ORIGINAL INVENTION" across the top of my poster in vinyl letters. My dad helped me cut them out with an X-Acto knife. Twelve letters, and the I in ORIGINAL had a little bubble under it we never managed to smooth.
+
+When I got back to my table I stood there looking at that bubble. I thought about peeling the whole word off. I actually got my fingernail under the corner of the O before Ms. Halvorsen walked by and said, "Judges are coming back in five, Theo!" in her cheerful voice, and I said "Okay!" in a voice that wasn't mine at all, and pressed the O back down with my thumb, hard, like I could glue it there with heat.
+
+The first judge was a woman with reading glasses on a beaded chain. She looked at my poster, then at me.
+
+"So," she said. "Tell me what makes this original."
+
+I opened my mouth and nothing came out for a second. My heart was hammering so loud I was sure she could see it through my shirt.
+
+Then I said, "Honestly? I'm not sure it is. But can I tell you how I built it anyway?"
+
+<NEW STORY>
+The conference room on the fourteenth floor had a glass wall, and through it Priya could see the three partners from Halcyon Ventures settling into their chairs with coffee, laughing about something. She stayed in the hallway with her laptop clutched against her chest like a shield.
+
+Her phone vibrated again. Daniel, the patent attorney. Third call in ten minutes.
+
+She stepped into the alcove by the elevators and answered. "I have literally four minutes."
+
+"I know, I know. I just—" Daniel exhaled into the receiver. "Remember the prior-art search I flagged as low priority? The one from the European database?"
+
+"Daniel."
+
+"There's a granted patent. German. Filed in 2019. The core claim is the thermal regulation loop. Your loop, Priya. The heat-exchange geometry is nearly identical."
+
+The hallway carpet was a dull blue with a repeating hexagon pattern. She found herself tracing one hexagon with the toe of her shoe, around and around. Her mouth had gone completely dry; when she swallowed, it clicked.
+
+"How nearly."
+
+"Nearly enough that if Halcyon does any real diligence, they'll find it in an afternoon."
+
+Through the glass, one of the partners checked his watch.
+
+"Okay," Priya said. "Okay. Okay." She heard herself saying it and couldn't seem to stop. "What are our options."
+
+"License it. Design around it. Challenge it, which is slow and expensive. Or—"
+
+"Or tell them right now."
+
+Silence on the line.
+
+She looked down and realized she'd been pressing her laptop so hard against her ribs that the edge had left a dent in her blouse. Her pulse was going in her ears like a second clock, ticking faster than the first.
+
+"I have to go," she said.
+
+She walked into the conference room and smiled, and set the laptop down, and her hands were shaking just slightly as she opened the lid, so she folded them on the table where no one could see. The deck was already queued. Slide one: *ThermaCore—A New Way to Cool.*
+
+She did not click forward.
+
+"Before we start," she said, "there's something you should hear from me first."
+
+<NEW STORY>
+The envelope from the USPTO sat on the kitchen counter for two days before I opened it.
+
+I moved it around a lot, though. Under the fruit bowl. On top of the microwave. Into the junk drawer, then out of the junk drawer because it felt like hiding it, and hiding it felt worse than looking at it. Kayla asked me on Tuesday night if I was going to open the thing, and I said, "After the baby's down," and then the baby went down and I found three other things to do. I reorganized the spice rack. I did it alphabetically and then by cuisine and then back to alphabetically.
+
+The bottle was my idea. I mean, I thought it was my idea. At 3 a.m., when Junie is screaming and you're standing in the dark shaking a bottle under the faucet trying to get it from scalding to lukewarm, you start to think nobody in the history of humanity has ever had this exact problem. So I built a sleeve with a phase-change core that pulls the formula down to 98 degrees in under a minute. I took out a home equity line for the molds. I told my brother-in-law at Thanksgiving it was going to pay for Junie's college.
+
+Wednesday morning I finally slit the envelope with a butter knife. My hands were clammy enough that the paper stuck to my fingers.
+
+*Office Action. Rejection under 35 U.S.C. § 102. Claims 1–14 are anticipated by Wexford et al.*
+
+Anticipated. Like somebody saw me coming.
+
+I sat down on the kitchen floor. I don't really remember deciding to. My back was against the dishwasher and it was running, and I could feel it humming through my spine, and my chest felt like someone was slowly tightening a belt around it, notch by notch. I kept reading the word *Wexford*. I didn't even know who Wexford was. I just hated him with my whole body.
+
+Kayla came in with Junie on her hip and stopped.
+
+"Babe?"
+
+"It's patented," I said. "Somebody already—" and I couldn't finish, because my throat closed up around it.
+
+She sat down next to me on the floor. Junie grabbed a fistful of the letter and tried to eat it, and I let her, and for some reason that's what finally made me laugh, this awful cracked laugh that hurt on the way out.
+
+"So it's a good idea," Kayla said. "Good enough that two people had it."
+
+"That's not how money works."
+
+"No," she agreed. "But it's how you work. Make a better one."
+
+<NEW STORY>
+Walter Ames had driven four hours to the state archive because the online database cut off at 1970, and the patent examiner's letter had cited something from 1964.
+
+The reading room was cold and smelled of dust and floor wax. A librarian brought him a gray archival box and set it down with both hands, and Walter thanked her too many times. When she left, he didn't open the box right away. He took off his wristwatch and laid it beside the box, then picked it up and put it back on. He wiped his palms on his trousers, once, twice.
+
+He was seventy-three. He'd spent eleven years on the valve—a pressure-relief valve for home water heaters that couldn't stick closed, couldn't corrode shut, couldn't do what the old one had done to the Pattersons' basement in the winter of '09. It was the only thing he'd ever made that felt like it mattered. And now some examiner in Alexandria was saying it had been done before he was out of grade school.
+
+He lifted the lid.
+
+The patent was on top, the paper yellowed and brittle at the folds. The drawings were in ink, done by hand, every line ruled with care. Walter's breath went shallow as he paged through them. There was his spring housing. His offset seat. His little sacrificial anode, tucked exactly where he'd tucked it.
+
+His ears had started ringing. He pressed two fingers against the table edge to steady them.
+
+Then he turned to the front page and read the inventor's name, and the ringing stopped. Everything stopped.
+
+*Harold J. Ames. Duluth, Minnesota.*
+
+His father had been a plumber. A quiet man who'd worked out of a pickup truck and died when Walter was nineteen, who had never, to anyone's knowledge, invented anything. Walter read the name again, and again, his lips moving silently, as if it might rearrange itself into a stranger's.
+
+It did not.
+
+He sat in the cold room for a long time with his hand flat on the drawing, over the careful inked lines, over the small cramped signature at the bottom of the page that he now recognized from the back of every birthday card he'd ever gotten as a boy. His heart was still knocking hard and uneven against his ribs. But somewhere under it was something else, something that felt almost like being found.
+
+"Well, Dad," he whispered. "Looks like you beat me to it."

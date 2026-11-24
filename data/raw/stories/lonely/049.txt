@@ -1,0 +1,102 @@
+<NEW STORY>
+Harold walked to the mailbox at 9:40, again at 11:15, and once more just after lunch, his slippers leaving damp prints on the driveway each time. The box was always empty except for Tuesdays, when the grocery circular came.
+
+That was why he built the sensor. It took him most of October: a hinge switch, a coin battery, a tiny transmitter salvaged from an old garage door opener. When the carrier opened the little metal door, Harold's phone would chirp in the kitchen. No more trips. No more standing at the curb in his cardigan, waving at cars that didn't wave back.
+
+He was proud enough to look into a patent. He typed the description into the government database with two fingers, slowly, double-checking the spelling of "transmitter."
+
+The result came up in under a second. Patent filed 2009. Then another, 2013. Then a whole scroll of them, with diagrams cleaner than his own pencil sketches, and a product page where the thing sold for nineteen dollars with free shipping.
+
+Harold sat back. The refrigerator hummed. Down the hall, the clock his wife had wound every Sunday for forty-one years ticked on, because he still wound it too.
+
+He thought about calling his daughter to tell her, then remembered it was a weekday, and she'd sound rushed, and he'd end up saying, "No, nothing important, go on."
+
+At 1:30, the phone chirped. His sensor worked perfectly.
+
+He looked at it for a long moment. Then he got up, pulled on his cardigan, and walked out to the curb anyway, slow, taking the long way around the hedge, in case Mrs. Okafor from across the street happened to be out with her dog.
+
+<NEW STORY>
+I moved to Minneapolis in February, which everyone told me was a mistake, and they were right about the cold but wrong about the reason it hurt.
+
+My apartment had good radiators and thin walls. At night I could hear the couple next door laughing at something on television. I'd lie on my side and listen to the shape of their voices, not the words, until I fell asleep. Some nights I didn't.
+
+So I made a pillow that breathes.
+
+I know how that sounds. It's a memory foam insert with a small air bladder and a pump quieter than a cat purring. It rises and falls, eight times a minute, the pace of someone deeply asleep. I tuned it by recording my own breathing and slowing it down. When I tested it the first time, I put my hand on it and felt my throat get tight for no reason I could name.
+
+I spent three hundred dollars on a consultation with a patent attorney named Greg, who had a glass desk and a bowl of mints no one ever ate. He'd done a search before our meeting.
+
+"There's a company in Osaka," he said, turning his monitor toward me. "Filed six years ago. Similar mechanism, similar purpose. They market it for, uh." He scrolled. "Sleep comfort."
+
+I looked at their diagram. Their pillow was shaped like a little torso. Someone over there had sat in their own apartment, maybe listening to their own neighbors, and come up with the exact same answer I had.
+
+"I'm sorry," Greg said. "You could try for a design patent on the shape, but honestly—"
+
+"No," I said. "It's okay." And strangely, it was. I took a mint on the way out, the first one from that bowl in a while, judging by the dust.
+
+That night, the pillow rose and fell beside me. I wondered what time it was in Osaka.
+
+<NEW STORY>
+The tennis courts behind Westbrook Middle School had a practice wall, and Teo had worn a pale circle into its center by Thanksgiving.
+
+He'd come out at lunch, after eating his sandwich in the stairwell where the echo made chewing sound enormous, and hit against the wall until the bell. Thwack, bounce, thwack. The wall never missed. It also never said "nice shot" or argued about whether something was out.
+
+For the science fair, he built a ball-return machine: a motorized wheel launcher fed by a ramp, so the ball came back at different angles, like a real person might hit it. He programmed it to vary the speed. He even gave it a two-second pause sometimes, as if it were thinking.
+
+Mr. Dunleavy, the science teacher, stayed after class to look at the schematic. He was quiet for a while, then pulled out his phone.
+
+"Teo, I want to show you something, and I don't want it to discourage you." He held up a listing for a commercial tennis ball machine. Then the patent number. Then three more.
+
+Teo nodded too quickly. "Yeah. No, that makes sense." He started rolling up the schematic, fingers clumsy, the paper crinkling at the corners. "I'll just do a volcano or something."
+
+"You'll do no such thing. Yours randomizes the pause. That's actually clever." Mr. Dunleavy paused. "Who do you usually play with?"
+
+Teo shrugged one shoulder and studied the floor tile. "The wall's pretty good."
+
+The next day at lunch, Teo was halfway through his warmup when the gate clanged. Mr. Dunleavy walked onto the court in a tie and loafers, holding a racket that looked like it had been in a closet since the nineties.
+
+"Fair warning," he said. "I'm terrible."
+
+He was. Teo laughed so hard he missed three easy returns in a row, and didn't mind at all.
+
+<NEW STORY>
+Every morning I set out two cups. Fifty-two years of habit doesn't leave just because a person does. I pour Walter's, then mine, and his goes cold on the windowsill while I do the crossword, and around ten I pour it down the sink.
+
+I got to thinking that tea shouldn't go cold so fast. That's all it was, at first. A little complaint.
+
+My grandson Eli sent me a soldering kit two Christmases ago, as a joke, because I'd once told him I wired our first house myself. It's not a joke anymore. I built a saucer with a heating coil in it and a thermostat I scavenged from an old aquarium. Keeps a cup at a hundred and forty degrees for three hours. I was so pleased I called Eli at college.
+
+"Grandma, that's awesome," he said, and I could hear other voices behind him, a door, someone shouting his name. "But, um. I think that exists? Hold on." Typing. "Yeah, there's a mug that does it with an app. It's patented. They're like a hundred bucks."
+
+"A hundred dollars for a teacup."
+
+"I know, right?" Another voice. "Hey, I gotta go, we've got a study group. Love you!"
+
+"Love you, sweetheart," I said, but the line had already clicked.
+
+I sat there with the phone warm against my ear for a minute. The radiator ticked. A hundred dollars and an app. Well. Mine cost me six dollars and an aquarium.
+
+I don't regret building it. Walter's cup stays hot now, all morning, steam curling up in the window light like somebody's just stepped out of the room and will be right back.
+
+I still pour it down the sink at ten. But I take longer about it.
+
+<NEW STORY>
+The supply plane landed at Eureka Station on the first clear Thursday in six weeks, and Ingrid met it on the airstrip with her hood up and her heart going faster than the cold could explain.
+
+There were three crates of food, a replacement anemometer, diesel, and a canvas mail bag. Inside the bag were fourteen envelopes for the four researchers. One had her name on it, typed, the return address an intellectual property office in Ottawa.
+
+She didn't open it on the airstrip. She carried it back inside, set it on her bunk, made coffee, drank half the coffee, and then opened it.
+
+Her ice-shear sensor, the one she'd spent the long dark designing to measure fracturing in sea ice without anyone having to walk out on it, had been anticipated by prior art. A Norwegian engineer named Bjørn Halvorsen had patented a nearly identical system four years earlier. The letter was polite and final. Two paragraphs.
+
+Ingrid read it again. Then again. She noticed she was running her thumb over her own typed name at the top, back and forth, the way you'd smooth a pet's ear.
+
+At dinner, Paulsen asked if she'd gotten good news, and she said, "Not really," and he said, "Ah, tough," and went back to talking with Marcus about hockey. She ate her stew and listened to the wind push against the walls of the module, a sound so constant she only heard it when she tried to.
+
+That night she looked up Bjørn Halvorsen. He worked at a research station in Svalbard. There was a photo: a bearded man in an orange parka, squinting against white light, standing on ice that looked exactly like hers.
+
+She opened a new email. Typed, deleted, typed again.
+
+*Dear Dr. Halvorsen, I think we may have spent the same winter thinking about the same problem.*
+
+She hesitated with her finger over the trackpad, the cursor blinking, the wind going on outside. Then she clicked send, and sat very still, watching the screen, as if a reply might arrive before the satellite had even caught the signal.
