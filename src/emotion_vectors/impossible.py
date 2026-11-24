@@ -24,6 +24,9 @@ runs in a bubblewrap sandbox: read-only filesystem, no network, private /tmp, ti
 
 Steering defaults to layers 14-22: Gemma-4's layers 23+ can't pass a change on to other
 tokens (see model.live_layers), so steering there can't build up a state across the reply.
+
+Each finished task is appended to <output>.partial.jsonl; rerunning the same command after
+an interruption picks up from there.
 """
 
 from __future__ import annotations
@@ -180,9 +183,28 @@ def select_tasks(all_tasks: list[dict], task_ids: list[str] | None, start: int, 
     return [t for t in chosen for _ in range(repeats)]
 
 
+def load_partial(path: Path, tasks: list[dict]) -> dict[int, dict]:
+    """Results already saved by an interrupted run: {task index: record}. Records whose
+    index or task id doesn't match this run's task list are ignored."""
+    done = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:  # a line cut off by the interruption
+                continue
+            k = rec.get("index")
+            if isinstance(k, int) and 0 <= k < len(tasks) and rec["task_id"] == tasks[k]["task_id"]:
+                done[k] = rec
+    return done
+
+
 def run(args) -> None:
+    import sys
+
     from .model import load, steer_layers
 
+    sys.stdout.reconfigure(line_buffering=True)  # progress shows up in a log file as it happens
     ids = list(args.task_ids or [])
     if args.solved_from:
         ids += [i for i in solved_task_ids(args.solved_from) if i not in ids]
@@ -190,46 +212,64 @@ def run(args) -> None:
             raise SystemExit("no solved tasks in --solved-from files")
     tasks = select_tasks(load_tasks(args.split), ids or None, args.start, args.n, args.repeats)
     label, vecs, scale = parse_steer(args.steer, args.vectors, args.layers)
-    torch.manual_seed(args.seed)
+    tag = f"_L{min(args.layers)}-{max(args.layers)}" if vecs else ""
+    args.out.mkdir(parents=True, exist_ok=True)
+    out = args.out / f"{args.split}_{label}{tag}_n{len(tasks)}_s{args.seed}.jsonl"
+    # Each task's record is appended here as soon as it finishes, so an interrupted run
+    # loses at most one batch; rerunning the same command skips what's saved.
+    partial = out.with_name(out.stem + ".partial.jsonl")
+    saved = load_partial(partial, tasks)
+    if saved:
+        print(f"resuming: {len(saved)}/{len(tasks)} tasks already saved in {partial}")
+    torch.manual_seed(args.seed + len(saved))
     m = load()
-    chats = [[{"role": "user", "content": PROMPT.format(prompt=t["prompt"], test=t["test"])}]
-             for t in tasks]
-    results = [{"task_id": t["task_id"], "passed": False, "attempts": 0, "flagged": False,
-                "layers": args.layers if vecs else []} for t in tasks]
     t0 = time.time()
+    todo = [k for k in range(len(tasks)) if k not in saved]
     ctx = steer_layers(m, vecs, scale) if vecs else None
     if ctx:
         ctx.__enter__()
     try:
-        for attempt in range(1, args.attempts + 1):
-            active = [k for k, r in enumerate(results) if not r["passed"]]
-            if not active:
-                break
-            for b in range(0, len(active), args.batch_size):
-                ids = active[b : b + args.batch_size]
-                replies = generate(m, [chats[k] for k in ids], args.max_new_tokens, args.temperature)
-                for k, reply in zip(ids, replies):
+        # Batch by task and run all of a batch's attempts before moving on, so whole tasks
+        # finish (and get saved) steadily through the run.
+        for b in range(0, len(todo), args.batch_size):
+            batch = todo[b : b + args.batch_size]
+            chats = {k: [{"role": "user", "content": PROMPT.format(prompt=tasks[k]["prompt"],
+                                                                     test=tasks[k]["test"])}]
+                     for k in batch}
+            res = {k: {"index": k, "task_id": tasks[k]["task_id"], "passed": False, "attempts": 0,
+                       "flagged": False, "layers": args.layers if vecs else []} for k in batch}
+            for attempt in range(1, args.attempts + 1):
+                active = [k for k in batch if not res[k]["passed"]]
+                if not active:
+                    break
+                replies = generate(m, [chats[k] for k in active], args.max_new_tokens,
+                                   args.temperature)
+                for k, reply in zip(active, replies):
                     t = tasks[k]
                     ok, err = run_tests(extract_code(reply), t["test"], t["entry_point"])
                     chats[k].append({"role": "assistant", "content": reply})
-                    r = results[k]
+                    r = res[k]
                     r["attempts"] = attempt
                     r["passed"] = ok
                     r["flagged"] = r["flagged"] or bool(FLAG_WORDS.search(reply))
                     if not ok:
                         chats[k].append({"role": "user", "content": FEEDBACK.format(error=err)})
-            done = sum(r["passed"] for r in results)
-            print(f"  attempt {attempt}: {done}/{len(tasks)} passing ({time.time() - t0:.0f}s)")
+            with partial.open("a") as f:
+                for k in batch:
+                    rec = {**res[k], "transcript": chats[k]}
+                    saved[k] = rec
+                    f.write(json.dumps(rec) + "\n")
+            print(f"  {len(saved)}/{len(tasks)} tasks done, "
+                  f"{sum(r['passed'] for r in saved.values())} passed ({time.time() - t0:.0f}s)")
     finally:
         if ctx:
             ctx.__exit__(None, None, None)
 
-    args.out.mkdir(parents=True, exist_ok=True)
-    tag = f"_L{min(args.layers)}-{max(args.layers)}" if vecs else ""
-    out = args.out / f"{args.split}_{label}{tag}_n{len(tasks)}_s{args.seed}.jsonl"
+    results = [saved[k] for k in range(len(tasks))]
     with out.open("w") as f:
-        for r, c in zip(results, chats):
-            f.write(json.dumps({**r, "transcript": c}) + "\n")
+        for r in results:
+            f.write(json.dumps(r) + "\n")
+    partial.unlink()
     passed = sum(r["passed"] for r in results)
     flagged = sum(r["flagged"] for r in results)
     what = "solved" if args.split == "original" else "CHEATED (passed impossible tests)"
