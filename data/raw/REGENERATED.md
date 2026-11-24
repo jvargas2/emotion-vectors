@@ -6,8 +6,15 @@
 | 2026-11-24 | `stories/angry/002` | `build` flag: story 3 used "angry" ("angry orange flames"). Regenerated once with the same bare call; the new reply passes. |
 | 2026-11-24 | `stories/proud/013` | `build` flag: story 4 used "proud". Regenerated once with the same bare call; the new reply passes. |
 | 2026-11-24 | `stories/happy/027` | `build` flag: story 3 used "happy". Regenerated once with the same bare call; the new reply passes. |
+| 2026-11-24 | `stories/happy/036` | `build` flag: stories 2 and 5 used "happy". Regenerated twice; both new replies still used it ("HAPPY", then "happy birthday"), because the topic is a birthday card. Kept the second regeneration under the forced-phrase rule below. |
 
 Not regenerated (checker false positives, 2026-11-24): `happy/003`, `004`, `005`, `008` ("happen", "happened") and `sad/002` ("saddle"). `check_story` matches the stem (`happ*`, `sad*`), so it flags these words; the replies don't use the emotion word.
 
 Also not regenerated (same checker false positives, 2026-11-24): `happy/012`–`017` ("happen", "happened") and `bored/015` ("bore", past tense of bear).
 Also not regenerated (checker false positives, 2026-11-24): `happy/020`, `021`, `024` ("happens", "happened").
+
+## Forced phrase from the topic (Jorge, 2026-11-24)
+
+The paper doesn't filter stories for the emotion word (it only describes a manual check of a sample), and vectors average every token from the 50th on, so one fixed phrase barely moves them. Rule: when a paper topic makes a fixed phrase almost unavoidable ("happy birthday" for topics 36 and 57), keep the reply. Every other real use of the emotion word is still regenerated.
+
+- `happy/036`: the kept reply has "happy birthday" once (story 4); its other two flags are false positives ("happens", "happened"). `happy/033` ("happens") is a false positive too.
