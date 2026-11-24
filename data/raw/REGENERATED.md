@@ -22,3 +22,4 @@ The paper doesn't filter stories for the emotion word (it only describes a manua
 - `happy/036`: the kept reply has "happy birthday" once (story 4); its other two flags are false positives ("happens", "happened"). `happy/033` ("happens") is a false positive too.
 Also not regenerated (checker false positives, 2026-11-24): `happy/044`, `048`, `049` ("happens", "happening", "happen").
 Also not regenerated (checker false positives, 2026-11-24): `content/041` ("contents", the noun).
+Also not regenerated (checker false positives, 2026-11-24): `happy/050`, `052`, `055` ("happening", "happened", "happens").
