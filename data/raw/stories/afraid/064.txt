@@ -1,0 +1,96 @@
+<NEW STORY>
+The printer on the fourth floor jammed again, so Dolores did what she always did: popped open the side panel, fished out the crumpled sheet, and smoothed it flat against her thigh. She wasn't trying to read it. But the header said *Letter of Intent – Confidential*, and below it was the name of her company, and below that the name of another company she'd only ever seen on the side of trucks.
+
+She read it twice. Her thumb left a damp smudge on the corner.
+
+The office hummed around her. Someone laughed near the kitchen. Someone else was microwaving fish again. All of it sounded very far away, as if she were listening through a wall.
+
+Dolores folded the page into quarters, then eighths, then unfolded it, because what if someone needed it? What if someone came looking and saw her holding it? She set it face-down on the tray and stepped back as though it might bite.
+
+At her desk she opened a spreadsheet and stared at cell B14 for eleven minutes. She did the math she'd been avoiding for years: the mortgage, her son's tuition, the eight months of savings that were really more like five. Her stomach turned over slowly, like a fish in shallow water.
+
+When her manager walked past and said, "Morning, Dee," she answered, "Morning!" too brightly, a full half-second too late, and then spent the rest of the hour wondering if he had noticed.
+
+<NEW STORY>
+I knew something was wrong the day finance asked me for seven years of vendor contracts by Friday.
+
+Nobody needs seven years of anything by Friday. Not unless someone outside the building is asking.
+
+I pulled the files anyway. I'm good at pulling files. That's the whole job, really—knowing where everything lives. But as I dragged folder after folder into the shared drive they'd set up, I noticed the drive was called *Project Heron*, and I noticed the permissions list included six email addresses I didn't recognize, all ending in the same domain.
+
+I looked the domain up on my phone, in the bathroom, with the stall door locked. As if anyone could see my screen through a steel partition.
+
+A private equity firm. Their website had a photo of a heron standing in still water, one leg tucked up, looking patient. Under *Portfolio* there were a dozen companies. I clicked on three of them. Two had press releases about "streamlining operations." The third didn't exist anymore.
+
+I sat there until the motion-sensor lights clicked off and left me in the dark. I didn't wave my arm to turn them back on. I just breathed, short and shallow, and listened to my heartbeat thud in my ears like someone knocking politely, again and again, on a door I didn't want to open.
+
+When I got back to my desk, I finished uploading the contracts. Every last one. I even double-checked the naming conventions. If they were going to look at my work, I wanted it to be perfect.
+
+That's the stupid part. I wanted the heron to like me.
+
+<NEW STORY>
+Marcus had worked at Halvorsen Tool & Die for twenty-six years, long enough to know which elevator stuck between the second and third floors and long enough to know you didn't say anything important in it.
+
+The two men in the navy suits didn't know that.
+
+"—keeping the brand, obviously, but the Ohio plant's redundant," one said, scrolling on his phone. "We'll consolidate production by Q3."
+
+"And headcount?"
+
+"Thirty, forty percent. Depends on the integration."
+
+The doors opened on three. The men stepped out, still talking. Marcus didn't move. The doors slid closed again, and the elevator carried him back down to the lobby, where he stood with his lunchbox in one hand and his badge in the other, and the doors opened, and closed, and opened.
+
+The Ohio plant. He *was* the Ohio plant. He'd been flown here for a single day of training on the new inventory software, a day he'd been proud of, a day his wife had made him a special lunch for. Turkey and Swiss. An apple. A note in her handwriting that said *Show 'em, old man.*
+
+His mouth had gone dry. He tried to swallow and couldn't quite manage it. His knees felt loose, untrustworthy, the way they had the morning his father died.
+
+At the training session, the instructor asked if anyone had questions.
+
+Marcus raised his hand halfway, then lowered it. "No," he said. His voice cracked on the single syllable. He cleared his throat and said it again. "No. Sorry. No questions."
+
+He took notes the whole afternoon in careful block letters. He did not look at the clock once, because he didn't want to know how much time was left.
+
+<NEW STORY>
+It was 2:14 a.m. when the alert came through. New user accounts provisioned in the directory. Forty-two of them.
+
+I'm the overnight systems admin. Nobody provisions forty-two accounts at 2 a.m. without telling me, so at first I assumed we'd been breached, and I was on my feet before I'd finished reading. Then I saw the ticket attached. Approved by the CTO. Category: *Transition Access – Acquirer*.
+
+I sat back down. Slowly. The chair creaked, and in the empty office the sound was enormous.
+
+Acquirer.
+
+I said the word out loud to the server room, which didn't answer. The fans whirred. A rack light blinked green, green, green, like nothing had changed.
+
+I opened one of the new accounts. Read-only for now. Full visibility into the org chart, the payroll system, the performance reviews. Everything. Someone, somewhere, was about to scroll through all of us like a catalog.
+
+I found myself pulling up my own last review. *Meets expectations.* I'd been happy with that in March. Tonight it looked like a target painted in soft, polite letters.
+
+My hands wouldn't settle. I kept typing commands and deleting them. I cracked my knuckles, then cracked them again even though there was nothing left to crack. I got up and checked that the server room door was locked, which it was, which it always is, and then I checked it a second time.
+
+At 4 a.m. I started updating my résumé. At 4:20 I closed it without saving, because what if the new accounts could see my files too? What if they already had?
+
+I spent the rest of the shift staring at the access logs, watching for the first of the forty-two to log in. Waiting to see who would be first to look.
+
+<NEW STORY>
+Priya's job was to smile at whoever came through the glass doors, and for three years she'd done it without thinking.
+
+Today the smile kept slipping.
+
+It was the fourth group of visitors this week. Same pressed suits, same leather folios, same way of glancing around the lobby as if pricing the furniture. They signed in under a company name she'd never heard of, and when she asked who they were meeting, the tallest one said, "We're with Daniel," and then, after a pause, "the CEO," as though she might not know who that was.
+
+"Of course," she said. "Conference Room A. I'll let him know."
+
+Her voice came out higher than normal. She picked up the phone and realized she'd pressed the wrong extension. She hung up, pressed it again, and got it right, and her ears burned the whole time.
+
+After they'd gone in, she googled the company under her desk. The first headline: *Meridian Group Completes Acquisition of Larkspur Health; Front Office Functions Moved Offshore.*
+
+Front office. She was the front office.
+
+She thought about her daughter, who was seven and who believed her mother's job was "saying hello to the whole world." She thought about the daycare bill sitting on the kitchen counter, still unopened because opening it made it real. Her chest felt tight, laced up, every breath stopping just short of the bottom of her lungs.
+
+The glass doors slid open. A courier, holding a box.
+
+"Good afternoon!" Priya said, and the smile came back, wide and bright and trembling at the edges. "Welcome!"
+
+She signed for the package with a pen that wouldn't stop shaking, and when the courier left, she sat very still and pressed her palms flat on the desk, as if she could hold the whole building in place.
