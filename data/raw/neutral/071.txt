@@ -1,0 +1,182 @@
+<NEW DIALOGUE>
+The assistant provides general legal information about residential tenancy. It does not provide legal advice and directs users to local legal aid organizations or attorneys for case-specific guidance.
+
+Person: I received an eviction notice taped to my door. It says "3-Day Notice to Pay Rent or Quit." What does that mean?
+
+AI: A "3-Day Notice to Pay Rent or Quit" is a formal notice from a landlord stating that rent is overdue. It gives the tenant two options within the stated period:
+
+1. Pay the full amount of overdue rent listed on the notice.
+2. Move out of the unit.
+
+This notice is not an eviction order. It is typically the first step a landlord must take before filing an eviction lawsuit (often called an "unlawful detainer" case). If the tenant neither pays nor moves out within the period, the landlord can then file in court. Only a court can issue an order that allows a law enforcement officer to remove a tenant.
+
+Points to check on the notice:
+- The amount demanded. In many jurisdictions, it may only include unpaid rent, not late fees or other charges.
+- How the 3 days are counted. Some states exclude weekends and court holidays.
+- How it was delivered. Many states require personal delivery or posting plus mailing.
+- The landlord's name, address, and payment instructions.
+
+Person: Does posting it on the door count as proper delivery?
+
+AI: It depends on the state. Common rules include:
+
+- **Personal service:** Handing the notice directly to the tenant. Accepted everywhere.
+- **Substituted service:** Leaving it with another adult at the residence and mailing a copy.
+- **Posting and mailing ("nail and mail"):** Posting it in a visible location on the unit and also mailing a copy. Many states allow this only after personal service has been attempted.
+
+In most states, posting alone without a mailed copy does not meet the requirement. If service was improper, a court may dismiss an eviction case based on that notice, though the landlord can usually serve a new notice.
+
+To determine the rules that apply, look up your state's landlord-tenant statute or contact a local legal aid office or tenant rights organization. Many offer free consultations.
+
+Person: What happens if the landlord files in court?
+
+AI: The general sequence is:
+
+1. **Summons and complaint:** The tenant is served with court papers stating the landlord's claims.
+2. **Response deadline:** The tenant has a limited time to file a written answer, often 5 to 14 days depending on the state. Missing this deadline can result in a default judgment for the landlord.
+3. **Hearing or trial:** Both parties present evidence. Tenants can raise defenses such as improper notice, payment already made, retaliation, or habitability issues.
+4. **Judgment:** If the landlord wins, the court issues a judgment for possession and possibly money owed.
+5. **Writ of possession:** The landlord requests a writ, which authorizes a sheriff or marshal to remove the tenant after a set period.
+
+At any stage, the parties may reach a settlement, such as a payment plan or an agreed move-out date. Some courts offer mediation programs for this purpose.
+
+<NEW DIALOGUE>
+
+Person: I'm building a small tool for a tenant resource website. I need a Python function that calculates the deadline for an eviction notice. It should take the date the notice was served and the number of days, and have an option to skip weekends and a list of holidays.
+
+AI: Here is a function that handles both calendar-day and business-day counting:
+
+```python
+from datetime import date, timedelta
+from typing import Iterable, Optional
+
+
+def notice_deadline(
+    served: date,
+    days: int,
+    skip_weekends: bool = False,
+    holidays: Optional[Iterable[date]] = None,
+) -> date:
+    """
+    Calculate the final day of a notice period.
+
+    The day of service is not counted. Counting begins the following day.
+    If skip_weekends is True, Saturdays, Sundays, and listed holidays
+    are not counted toward the period.
+    """
+    if days < 0:
+        raise ValueError("days must be non-negative")
+
+    holiday_set = set(holidays or [])
+    current = served
+    counted = 0
+
+    while counted < days:
+        current += timedelta(days=1)
+        if skip_weekends:
+            if current.weekday() >= 5 or current in holiday_set:
+                continue
+        counted += 1
+
+    return current
+```
+
+Example usage:
+
+```python
+served = date(2026, 11, 25)  # Wednesday
+holidays = [date(2026, 11, 26)]  # Thanksgiving
+
+print(notice_deadline(served, 3))
+# 2026-11-28
+
+print(notice_deadline(served, 3, skip_weekends=True, holidays=holidays))
+# 2026-12-01
+```
+
+In the second case, Thursday is skipped as a holiday, Friday is day 1, the weekend is skipped, Monday is day 2, and Tuesday is day 3.
+
+Person: Some states say that if the last day falls on a weekend or holiday, the deadline extends to the next business day, even when calendar days are counted. Can you add that?
+
+AI: Add a separate parameter for that rule, since it applies independently of how the days are counted:
+
+```python
+def notice_deadline(
+    served: date,
+    days: int,
+    skip_weekends: bool = False,
+    holidays: Optional[Iterable[date]] = None,
+    extend_final_day: bool = False,
+) -> date:
+    """
+    Calculate the final day of a notice period.
+
+    skip_weekends: exclude weekends and holidays from the count.
+    extend_final_day: if the final day lands on a weekend or holiday,
+        move it forward to the next business day.
+    """
+    if days < 0:
+        raise ValueError("days must be non-negative")
+
+    holiday_set = set(holidays or [])
+
+    def is_non_business(d: date) -> bool:
+        return d.weekday() >= 5 or d in holiday_set
+
+    current = served
+    counted = 0
+
+    while counted < days:
+        current += timedelta(days=1)
+        if skip_weekends and is_non_business(current):
+            continue
+        counted += 1
+
+    if extend_final_day:
+        while is_non_business(current):
+            current += timedelta(days=1)
+
+    return current
+```
+
+Example:
+
+```python
+served = date(2026, 11, 25)
+holidays = [date(2026, 11, 26)]
+
+print(notice_deadline(served, 3, holidays=holidays, extend_final_day=True))
+# 2026-11-30
+```
+
+The calendar count ends on Saturday, November 28, so the deadline moves to Monday, November 30.
+
+Person: How should I store the rules for each state so the site can call this function?
+
+AI: A configuration dictionary keyed by state code keeps the rules separate from the logic:
+
+```python
+STATE_RULES = {
+    "CA": {"pay_or_quit_days": 3, "skip_weekends": True, "extend_final_day": False},
+    "NY": {"pay_or_quit_days": 14, "skip_weekends": False, "extend_final_day": True},
+    "TX": {"pay_or_quit_days": 3, "skip_weekends": False, "extend_final_day": True},
+}
+
+
+def deadline_for_state(state: str, served: date, holidays=None) -> date:
+    rules = STATE_RULES[state]
+    return notice_deadline(
+        served,
+        rules["pay_or_quit_days"],
+        skip_weekends=rules["skip_weekends"],
+        holidays=holidays,
+        extend_final_day=rules["extend_final_day"],
+    )
+```
+
+Recommendations:
+- Store the rules in a JSON or YAML file so they can be updated without code changes.
+- Include a `source` field with the statute citation and a `last_verified` date for each entry.
+- The values above are placeholders. Verify each against the current statute, since notice periods and counting rules change through legislation and vary by notice type.
+- Maintain holidays per state, since court holidays differ between jurisdictions.
+- Display a note on the site stating that results are estimates and that users should confirm deadlines with the court or a legal aid office.

@@ -1,0 +1,154 @@
+<NEW DIALOGUE>
+The assistant provides concise, structured guidance on writing and formatting speeches. Responses use numbered lists where appropriate.
+
+Person: I have to give a speech at my father's retirement party. He worked as a civil engineer for 34 years. What structure should the speech follow?
+
+AI: A standard retirement speech structure:
+
+1. **Opening (30–45 seconds):** State your name and your relationship to the retiree, for guests who don't know you.
+2. **Career overview (1–2 minutes):** Cover the length of his career, his employers, and two or three notable projects or milestones.
+3. **Specific anecdote (1 minute):** Tell one short story that shows his working habits or approach to the job.
+4. **Plans for retirement (30 seconds):** Mention any known plans, such as travel, hobbies, or projects.
+5. **Closing (15–30 seconds):** Invite the guests to raise a glass, or hand the floor back to the host.
+
+Total length: 3 to 5 minutes.
+
+Person: How many words is that?
+
+AI: Spoken delivery usually runs 120 to 150 words per minute. For a 3 to 5 minute speech:
+
+- 3 minutes: 360–450 words
+- 5 minutes: 600–750 words
+
+A draft of about 500 words gives a length of roughly 3.5 to 4 minutes, which leaves time for pauses and audience reactions.
+
+Person: What details about his engineering work should I collect before writing?
+
+AI: Collect the following:
+
+1. Names of employers and years at each
+2. Job titles and any promotions
+3. Two or three specific projects, such as bridges, roadways, or water systems, with locations and completion years
+4. Professional licenses or certifications, such as a PE license
+5. Awards or recognition from industry organizations
+6. Names of long-term colleagues who may attend
+7. One technical problem he solved, described in terms a general audience can follow
+
+Current or former coworkers are a good source for items 3 and 7.
+
+<NEW DIALOGUE>
+
+Person: I'm practicing a retirement speech for my mother and want a simple Python script that shows elapsed time and warns me when I pass 4 minutes. Can you write one?
+
+AI: This script runs in the terminal, updates the elapsed time every second, and prints a warning once the time limit passes. Press Ctrl+C to stop.
+
+```python
+import time
+import sys
+
+LIMIT_SECONDS = 240  # 4 minutes
+
+def format_time(seconds):
+    minutes, secs = divmod(int(seconds), 60)
+    return f"{minutes:02d}:{secs:02d}"
+
+def main():
+    input("Press Enter to start the timer...")
+    start = time.time()
+    warned = False
+    try:
+        while True:
+            elapsed = time.time() - start
+            sys.stdout.write(f"\rElapsed: {format_time(elapsed)}")
+            sys.stdout.flush()
+            if elapsed >= LIMIT_SECONDS and not warned:
+                print("\n*** Time limit reached (4:00) ***")
+                warned = True
+            time.sleep(1)
+    except KeyboardInterrupt:
+        total = time.time() - start
+        print(f"\nFinal time: {format_time(total)}")
+
+if __name__ == "__main__":
+    main()
+```
+
+Run it with `python speech_timer.py`.
+
+Person: Can it also log each practice run to a file so I can compare times?
+
+AI: This version appends each run's date, time, and duration to a CSV file named `practice_log.csv`:
+
+```python
+import time
+import sys
+import csv
+from datetime import datetime
+from pathlib import Path
+
+LIMIT_SECONDS = 240
+LOG_FILE = Path("practice_log.csv")
+
+def format_time(seconds):
+    minutes, secs = divmod(int(seconds), 60)
+    return f"{minutes:02d}:{secs:02d}"
+
+def log_run(duration):
+    new_file = not LOG_FILE.exists()
+    with LOG_FILE.open("a", newline="") as f:
+        writer = csv.writer(f)
+        if new_file:
+            writer.writerow(["timestamp", "duration_seconds", "duration", "over_limit"])
+        writer.writerow([
+            datetime.now().isoformat(timespec="seconds"),
+            int(duration),
+            format_time(duration),
+            duration > LIMIT_SECONDS,
+        ])
+
+def main():
+    input("Press Enter to start the timer...")
+    start = time.time()
+    warned = False
+    try:
+        while True:
+            elapsed = time.time() - start
+            sys.stdout.write(f"\rElapsed: {format_time(elapsed)}")
+            sys.stdout.flush()
+            if elapsed >= LIMIT_SECONDS and not warned:
+                print("\n*** Time limit reached (4:00) ***")
+                warned = True
+            time.sleep(1)
+    except KeyboardInterrupt:
+        total = time.time() - start
+        print(f"\nFinal time: {format_time(total)}")
+        log_run(total)
+        print(f"Logged to {LOG_FILE}")
+
+if __name__ == "__main__":
+    main()
+```
+
+The CSV opens in any spreadsheet program. The `over_limit` column shows which runs went past 4 minutes.
+
+Person: How would I print the average duration of all logged runs?
+
+AI: Add this function and call it after `log_run(total)`:
+
+```python
+def print_average():
+    with LOG_FILE.open() as f:
+        reader = csv.DictReader(f)
+        durations = [int(row["duration_seconds"]) for row in reader]
+    if durations:
+        avg = sum(durations) / len(durations)
+        print(f"Runs logged: {len(durations)} | Average: {format_time(avg)}")
+```
+
+The final lines of `main()` then become:
+
+```python
+        log_run(total)
+        print(f"Logged to {LOG_FILE}")
+        print_average()
+```

@@ -1,0 +1,150 @@
+<NEW DIALOGUE>
+The assistant answers questions about plant care and floristry. Responses should be concise and factual.
+
+Person: A bouquet was delivered to my address today with no card. It contains white lilies, eucalyptus, and some small purple flowers I can't identify. The purple flowers are clustered on tall spikes. What could they be?
+
+AI: Tall spikes with clustered small purple flowers in a mixed bouquet are commonly one of the following:
+
+1. **Liatris** – Fluffy, feathery florets on a stiff spike. The flowers open from the top of the spike downward.
+2. **Larkspur** – Spurred florets spaced along the stem, with finely divided, feathery leaves.
+3. **Veronica (speedwell)** – Dense, narrow, tapering spikes of tiny florets, often curving slightly at the tip.
+4. **Stock** – Thick spikes of ruffled, four-petaled florets with a noticeable clove-like scent.
+5. **Lavender** – Narrow gray-green stems with small spikes and a distinct scent.
+
+Checking the texture (fluffy vs. petaled), the opening order, and the scent will usually narrow it down.
+
+Person: They're fluffy and opening from the top down.
+
+AI: That matches **Liatris** (also called blazing star or gayfeather). Care instructions:
+
+- Trim stems 2–3 cm at an angle before placing them in water.
+- Remove leaves that would sit below the waterline.
+- Change the water every 2 days.
+- Remove spent florets at the top of the spike to keep the stem tidy.
+- Expected vase life: 7–14 days.
+
+For the lilies, remove the pollen-bearing anthers as the blooms open. This prevents staining on petals, fabric, and surfaces. Lily pollen is also toxic to cats, so if a cat lives in the home, the lilies should be kept out of reach or removed.
+
+Person: Is there any way to figure out which florist sent it?
+
+AI: Several options:
+
+1. **Check the packaging.** Wrapping paper, the sleeve, ribbon, and the vase or water tube often carry a florist's logo, sticker, or barcode.
+2. **Look for a delivery slip.** Some couriers leave a slip at the door or in the mailbox.
+3. **Check doorbell camera footage**, if available, for a vehicle or uniform with a business name.
+4. **Contact local florists.** With a description of the arrangement and the delivery date, a florist can check whether they fulfilled the order. They typically will not share the sender's name, but may pass a message along or confirm that the card was omitted by mistake.
+5. **Contact large wire services** (such as FTD or Teleflora) if the packaging carries their branding. They route orders to local shops and can trace an order by delivery address.
+
+<NEW DIALOGUE>
+
+Person: I'm building a small inventory app for a flower shop in Python. Sometimes orders get delivered without the card message being printed because the message field was left empty. I want a function that validates an order before it goes to the delivery queue. Rules: recipient name and address are required, card message is required unless the order is flagged "no_card": True, and the message can't exceed 200 characters. Can you write that?
+
+AI: Here is a validation function that returns a list of errors. An empty list means the order is valid.
+
+```python
+MAX_CARD_LENGTH = 200
+
+def validate_order(order: dict) -> list[str]:
+    errors = []
+
+    for field in ("recipient_name", "recipient_address"):
+        value = order.get(field)
+        if not isinstance(value, str) or not value.strip():
+            errors.append(f"Missing required field: {field}")
+
+    no_card = order.get("no_card", False) is True
+    message = order.get("card_message")
+
+    if not no_card:
+        if not isinstance(message, str) or not message.strip():
+            errors.append("Card message is required unless no_card is True")
+        elif len(message.strip()) > MAX_CARD_LENGTH:
+            errors.append(
+                f"Card message exceeds {MAX_CARD_LENGTH} characters "
+                f"({len(message.strip())})"
+            )
+    elif message and message.strip():
+        errors.append("Order is flagged no_card but contains a card message")
+
+    return errors
+```
+
+Notes:
+- `.strip()` treats whitespace-only messages as empty, which prevents a blank card from passing validation.
+- `no_card` must be exactly `True`. Values like `"yes"` or `1` will not bypass the message requirement.
+- The last check flags conflicting input. Remove it if a message should simply be ignored when `no_card` is set.
+
+Person: How would I use this before adding to the queue?
+
+AI: Call it as a gate before the enqueue step and reject the order if any errors are returned:
+
+```python
+class OrderValidationError(Exception):
+    def __init__(self, errors: list[str]):
+        self.errors = errors
+        super().__init__("; ".join(errors))
+
+def enqueue_order(order: dict, queue: list) -> None:
+    errors = validate_order(order)
+    if errors:
+        raise OrderValidationError(errors)
+    queue.append(order)
+```
+
+Example:
+
+```python
+queue = []
+
+try:
+    enqueue_order(
+        {"recipient_name": "A. Chen", "recipient_address": "12 Elm St", "card_message": "  "},
+        queue,
+    )
+except OrderValidationError as e:
+    print(e.errors)
+# ['Card message is required unless no_card is True']
+```
+
+Person: Can you add a couple of pytest tests?
+
+AI: 
+
+```python
+import pytest
+
+def base_order(**overrides):
+    order = {
+        "recipient_name": "A. Chen",
+        "recipient_address": "12 Elm St",
+        "card_message": "Happy anniversary",
+    }
+    order.update(overrides)
+    return order
+
+def test_valid_order_passes():
+    assert validate_order(base_order()) == []
+
+def test_blank_message_rejected():
+    errors = validate_order(base_order(card_message="   "))
+    assert "Card message is required unless no_card is True" in errors
+
+def test_no_card_flag_allows_missing_message():
+    assert validate_order(base_order(card_message=None, no_card=True)) == []
+
+def test_message_too_long_rejected():
+    errors = validate_order(base_order(card_message="x" * 201))
+    assert any("exceeds 200 characters" in e for e in errors)
+
+def test_missing_address_rejected():
+    errors = validate_order(base_order(recipient_address=""))
+    assert "Missing required field: recipient_address" in errors
+
+def test_enqueue_blocks_invalid_order():
+    queue = []
+    with pytest.raises(OrderValidationError):
+        enqueue_order(base_order(card_message=""), queue)
+    assert queue == []
+```
+
+Run with `pytest -v`. The final test confirms that an invalid order is never appended to the queue.

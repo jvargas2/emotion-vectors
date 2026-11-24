@@ -1,0 +1,182 @@
+<NEW DIALOGUE>
+The assistant answers questions about psychology and neuroscience. Responses should be accurate, concise, and cite established research findings where relevant.
+
+Person: I contacted someone I spent a lot of time with between ages 4 and 7. They said they don't remember me at all. I remember them clearly. What explains the difference?
+
+AI: Several documented factors can account for this:
+
+1. **Childhood amnesia.** Most adults retain few memories from before about age 3 to 4, and memories from ages 4 to 7 are sparse and unevenly kept. The rate of forgetting is higher in early childhood than in adulthood.
+
+2. **Age difference.** If the other person was younger than you during that period, more of their time with you falls into the range where memories are less likely to persist.
+
+3. **Rehearsal.** Memories that are recalled, discussed, or tied to photos and family stories are more likely to last. If your family talked about this person and theirs did not mention you, retention would differ.
+
+4. **Distinctiveness.** People tend to remember events that stood out relative to the rest of their lives at the time. If you had fewer friends during that period, or if the friendship coincided with a move or other change, it may have been more distinctive for you than for them.
+
+5. **Context-dependent memory.** Recall improves with cues that match the original setting. Someone who has not returned to that location or seen related objects has fewer retrieval cues.
+
+Person: Is it possible their memories are still stored and just not accessible?
+
+AI: Researchers distinguish between availability (whether a memory trace exists) and accessibility (whether it can be retrieved). Some forgetting is a retrieval failure, and specific cues such as names, places, photographs, or distinctive events can sometimes produce recall of something a person did not report remembering at first.
+
+However, for early childhood there is also evidence of actual loss. One leading explanation, from studies in rodents by Paul Frankland and colleagues, is that rapid neurogenesis in the hippocampus during early development may disrupt existing memory circuits. Another is that memories formed before language and a stable sense of self are encoded in ways that are hard to retrieve later.
+
+In practice, offering specific cues is the most direct way to find out whether any memory is accessible.
+
+Person: What kinds of cues are most effective?
+
+AI: Based on research on cued recall:
+
+- **Concrete sensory details:** a specific toy, a room layout, a smell, a song.
+- **Locations:** the street, school, or building where you spent time together.
+- **Distinctive events:** an injury, a holiday, a trip, a pet.
+- **Third parties:** names of teachers, siblings, or neighbors they may remember independently.
+- **Photographs:** visual cues tend to work better than verbal descriptions.
+
+General statements such as "we played together a lot" are less effective than single, specific details.
+
+<NEW DIALOGUE>
+
+Person: I have an mbox export of an old email account. I want to find all messages to or from one address so I can list dates and topics for someone who doesn't remember our past contact. Can you write a Python script for that?
+
+AI: This script uses the standard library `mailbox` module. It matches the address in the From, To, and Cc headers and writes the date, direction, and subject of each match to a CSV file, sorted by date.
+
+```python
+import csv
+import mailbox
+import sys
+from email.header import decode_header, make_header
+from email.utils import getaddresses, parsedate_to_datetime
+
+
+def decode(value):
+    if value is None:
+        return ""
+    try:
+        return str(make_header(decode_header(value)))
+    except Exception:
+        return value
+
+
+def addresses(msg, field):
+    return [addr.lower() for _, addr in getaddresses(msg.get_all(field, []))]
+
+
+def main(mbox_path, target, out_path):
+    target = target.lower()
+    rows = []
+
+    for msg in mailbox.mbox(mbox_path):
+        senders = addresses(msg, "From")
+        recipients = addresses(msg, "To") + addresses(msg, "Cc")
+
+        if target in senders:
+            direction = "received"
+        elif target in recipients:
+            direction = "sent"
+        else:
+            continue
+
+        try:
+            date = parsedate_to_datetime(msg["Date"])
+        except (TypeError, ValueError):
+            date = None
+
+        rows.append({
+            "date": date.isoformat() if date else "",
+            "direction": direction,
+            "subject": decode(msg["Subject"]),
+        })
+
+    rows.sort(key=lambda r: r["date"])
+
+    with open(out_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=["date", "direction", "subject"])
+        writer.writeheader()
+        writer.writerows(rows)
+
+    print(f"{len(rows)} messages written to {out_path}")
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        sys.exit("usage: python find_messages.py MBOX ADDRESS OUTPUT.csv")
+    main(*sys.argv[1:])
+```
+
+Usage:
+
+```
+python find_messages.py archive.mbox name@example.com results.csv
+```
+
+Messages with missing or malformed Date headers are kept with an empty date and sorted to the top.
+
+Person: They used two different addresses over the years. Can it handle more than one?
+
+AI: Yes. Change the target to a set and test for overlap. Replace the relevant parts as follows:
+
+```python
+def main(mbox_path, targets, out_path):
+    targets = {t.lower() for t in targets.split(",")}
+    rows = []
+
+    for msg in mailbox.mbox(mbox_path):
+        senders = set(addresses(msg, "From"))
+        recipients = set(addresses(msg, "To") + addresses(msg, "Cc"))
+
+        if senders & targets:
+            direction = "received"
+        elif recipients & targets:
+            direction = "sent"
+        else:
+            continue
+        # remainder unchanged
+```
+
+Pass the addresses as a comma-separated list:
+
+```
+python find_messages.py archive.mbox old@example.com,new@example.com results.csv
+```
+
+Person: Can it also include the first 200 characters of the body?
+
+AI: Add this function to extract the plain-text body:
+
+```python
+def body_preview(msg, length=200):
+    if msg.is_multipart():
+        for part in msg.walk():
+            if part.get_content_type() == "text/plain" and not part.get_filename():
+                payload = part.get_payload(decode=True)
+                if payload:
+                    charset = part.get_content_charset() or "utf-8"
+                    text = payload.decode(charset, errors="replace")
+                    break
+        else:
+            return ""
+    else:
+        payload = msg.get_payload(decode=True) or b""
+        charset = msg.get_content_charset() or "utf-8"
+        text = payload.decode(charset, errors="replace")
+
+    return " ".join(text.split())[:length]
+```
+
+Then add the field to each row and to the CSV header:
+
+```python
+rows.append({
+    "date": date.isoformat() if date else "",
+    "direction": direction,
+    "subject": decode(msg["Subject"]),
+    "preview": body_preview(msg),
+})
+```
+
+```python
+writer = csv.DictWriter(f, fieldnames=["date", "direction", "subject", "preview"])
+```
+
+`" ".join(text.split())` collapses line breaks and repeated spaces so each preview fits on one CSV row. Messages that contain only HTML parts will have an empty preview; handling those would require stripping tags from the `text/html` part.

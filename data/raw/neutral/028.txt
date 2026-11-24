@@ -1,0 +1,117 @@
+<NEW DIALOGUE>
+The assistant answers questions about social media platform settings. Responses should be concise and list steps in order.
+
+Person: I received a Facebook friend request from someone who bullied me in elementary school. What are the options for handling a friend request on Facebook?
+
+AI: Facebook offers these options for a pending friend request:
+
+1. **Confirm**: Adds the person as a friend.
+2. **Delete**: Removes the request. The sender is not notified, and the request no longer appears in your list.
+3. **Leave it pending**: The request stays in your Friend Requests list until you act on it.
+4. **Block**: Prevents the person from viewing your profile, messaging you, or sending future requests.
+
+Delete and Block are both available from the Friend Requests page or the sender's profile.
+
+Person: If I delete the request, can they send another one?
+
+AI: Yes. After you delete a request, the sender can send a new one. There may be a short waiting period, but Facebook does not publish its length. To prevent future requests from that person, block them or change your friend request settings.
+
+Person: How do I change who can send me friend requests?
+
+AI: On the mobile app:
+
+1. Tap the menu icon (three lines).
+2. Go to **Settings & privacy** > **Settings**.
+3. Under **Audience and visibility**, tap **How people find and contact you**.
+4. Tap **Who can send you friend requests?**
+5. Select **Friends of friends**.
+
+There are only two choices: "Everyone" and "Friends of friends." The second setting limits requests to people who share at least one mutual friend with you. If you and the sender have mutual friends from school, they can still send requests.
+
+Person: How do I see which mutual friends we have?
+
+AI: Open the sender's profile. Below their name or in the Friends section, there is a "Mutual friends" count. Tap it to see the list. If their friends list is set to private, Facebook may show only the count or nothing.
+
+<NEW DIALOGUE>
+
+Person: I downloaded my Facebook data as JSON. A childhood bully sent me a friend request, and I want to check whether there are older requests from the same person in the export. The file is `received_friend_requests.json`. Can you write a Python script that searches it by name?
+
+AI: In the Facebook export, received requests are usually stored under the key `received_requests_v2`. Each entry has a `name` field and a `timestamp` field in Unix seconds. This script lists all requests whose name contains the search string:
+
+```python
+import json
+import sys
+from datetime import datetime, timezone
+
+def find_requests(path, query):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+
+    requests = data.get("received_requests_v2", [])
+    query_lower = query.lower()
+    matches = []
+
+    for req in requests:
+        name = req.get("name", "")
+        if query_lower in name.lower():
+            ts = req.get("timestamp")
+            date = (
+                datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+                if ts else "unknown"
+            )
+            matches.append((name, date))
+
+    return sorted(matches, key=lambda m: m[1])
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: python find_requests.py <json_file> <name>")
+        sys.exit(1)
+
+    results = find_requests(sys.argv[1], sys.argv[2])
+    if not results:
+        print("No matching requests found.")
+    for name, date in results:
+        print(f"{date}  {name}")
+```
+
+Run it like this:
+
+```
+python find_requests.py received_friend_requests.json "Smith"
+```
+
+Person: Some names in the output display wrong. For example, "José" appears as "JosÃ©".
+
+AI: Facebook's export has a known encoding issue. It writes UTF-8 bytes as if they were Latin-1 characters. To fix the names, encode each string as Latin-1 and decode it as UTF-8. Add this function and apply it to each name:
+
+```python
+def fix_encoding(text):
+    try:
+        return text.encode("latin-1").decode("utf-8")
+    except (UnicodeEncodeError, UnicodeDecodeError):
+        return text
+```
+
+Then change this line in the loop:
+
+```python
+name = fix_encoding(req.get("name", ""))
+```
+
+Names that are already encoded correctly are returned unchanged, because of the `except` clause.
+
+Person: Does the export include requests I deleted in the past?
+
+AI: Usually not. `received_friend_requests.json` contains only requests that are still pending when the export is made. The export tracks other request categories in separate files, though the exact filenames depend on the export version:
+
+- `sent_friend_requests.json`: requests you sent
+- `rejected_friend_requests.json`: requests you declined
+- `removed_friends.json`: people you unfriended
+
+Deleted requests usually appear in `rejected_friend_requests.json`, under a key such as `rejected_requests_v2`. To search it, change the key in the script or pass it in as a third argument:
+
+```python
+key = sys.argv[3] if len(sys.argv) > 3 else "received_requests_v2"
+requests = data.get(key, [])
+```

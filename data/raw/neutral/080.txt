@@ -1,0 +1,126 @@
+<NEW DIALOGUE>
+
+Person: A DNA test result lists a match as a probable half-sibling. How much DNA do half-siblings typically share?
+
+AI: Half-siblings share about 25% of their autosomal DNA on average, roughly 1,700 to 1,800 centimorgans (cM). The observed range is wider, approximately 1,160 to 2,436 cM, because recombination varies from one meiosis to the next.
+
+Person: The match shares 1,790 cM. What other relationships fall in that range?
+
+AI: Several relationships overlap with half-siblings at around 1,790 cM:
+
+- Grandparent and grandchild
+- Aunt or uncle and niece or nephew (full)
+- Double first cousins (less common)
+
+All of these average about 25% shared DNA, so the total cM value alone cannot distinguish them.
+
+Person: How can the exact relationship be determined?
+
+AI: Several methods are commonly used:
+
+1. **Age difference.** A match close in age is more likely a half-sibling than a grandparent. An uncle or aunt can still be close in age, so this narrows the options without settling them.
+2. **X-DNA sharing.** X-chromosome inheritance follows sex-specific patterns. Two males who share a father share no X-DNA through that father. Two people who share a mother may share X-DNA.
+3. **Y-DNA testing.** If both individuals are male, matching Y-DNA haplogroups and markers point to a shared paternal line.
+4. **Mitochondrial DNA testing.** A matching mtDNA result is consistent with a shared maternal line.
+5. **Shared matches.** Comparing which other relatives each person matches shows which side of the family the connection is on. For example, if the match shares DNA with known paternal cousins but not maternal cousins, the relationship is likely on the paternal side.
+6. **Testing additional relatives.** If a known parent or a known full sibling takes a test, the relationship can often be confirmed directly.
+
+Person: What does "longest segment" mean on the results page?
+
+AI: It is the length, in cM, of the largest continuous stretch of identical DNA between the two people. Close relatives tend to have long segments because there have been fewer generations of recombination to break the DNA into smaller pieces. Half-siblings typically have a longest segment above 60 cM, often well over 100 cM. Some analysis tools also use the number of segments and their size distribution to help separate half-siblings from grandparent–grandchild pairs, though the separation is not always reliable.
+
+<NEW DIALOGUE>
+You are a programming assistant. Provide concise code examples in Python with brief explanations.
+
+Person: I have a Python genealogy script that stores people in a dictionary with "mother" and "father" keys. I need a function that returns a person's half-siblings. Here is the structure:
+
+```python
+people = {
+    "p1": {"name": "Ana", "mother": "p10", "father": "p11"},
+    "p2": {"name": "Luis", "mother": "p10", "father": "p12"},
+    "p3": {"name": "Rosa", "mother": "p10", "father": "p11"},
+}
+```
+
+AI: Half-siblings share exactly one known parent. The function below compares each person's parents to the target's parents:
+
+```python
+def get_half_siblings(people, person_id):
+    target = people[person_id]
+    t_mother = target.get("mother")
+    t_father = target.get("father")
+    half_siblings = []
+
+    for pid, data in people.items():
+        if pid == person_id:
+            continue
+        same_mother = t_mother is not None and data.get("mother") == t_mother
+        same_father = t_father is not None and data.get("father") == t_father
+        if same_mother != same_father:  # exactly one parent matches
+            half_siblings.append(pid)
+
+    return half_siblings
+```
+
+With the sample data, `get_half_siblings(people, "p1")` returns `["p2"]`. Rosa (`p3`) is excluded because she shares both parents with Ana.
+
+Person: Some entries have an unknown father stored as None. How does the function handle that?
+
+AI: If the target's father is `None`, `same_father` is always `False`, so anyone sharing the mother is counted as a half-sibling. That may be incorrect, since a full sibling with an unrecorded father would be misclassified.
+
+One approach is to return a separate category for unresolved cases:
+
+```python
+def classify_siblings(people, person_id):
+    target = people[person_id]
+    t_mother = target.get("mother")
+    t_father = target.get("father")
+    result = {"full": [], "half": [], "unknown": []}
+
+    for pid, data in people.items():
+        if pid == person_id:
+            continue
+        mother, father = data.get("mother"), data.get("father")
+
+        mother_match = t_mother is not None and mother == t_mother
+        father_match = t_father is not None and father == t_father
+        if not (mother_match or father_match):
+            continue
+
+        mother_known = t_mother is not None and mother is not None
+        father_known = t_father is not None and father is not None
+
+        if mother_match and father_match:
+            result["full"].append(pid)
+        elif mother_match and father_known:
+            result["half"].append(pid)
+        elif father_match and mother_known:
+            result["half"].append(pid)
+        else:
+            result["unknown"].append(pid)
+
+    return result
+```
+
+A person is classified as a half-sibling only when both parents are recorded for both individuals and only one parent matches. Matches that rely on a missing value go into `"unknown"`.
+
+Person: How would I add a newly identified half-sibling to the dictionary?
+
+AI: Add a new entry with the shared parent's ID and a new ID for the other parent. If the other parent is not yet identified, use `None`:
+
+```python
+def add_person(people, person_id, name, mother=None, father=None):
+    if person_id in people:
+        raise ValueError(f"ID {person_id} already exists")
+    people[person_id] = {"name": name, "mother": mother, "father": father}
+
+add_person(people, "p4", "Marco", mother="p13", father="p11")
+```
+
+Marco shares father `p11` with Ana and Rosa and has a different mother, `p13`. `classify_siblings(people, "p1")` would then return:
+
+```python
+{"full": ["p3"], "half": ["p2", "p4"], "unknown": []}
+```
+
+If `p13` does not exist in `people` yet, add an entry for that ID as well, so that any lookups on parent records do not raise a `KeyError`.

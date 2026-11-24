@@ -1,0 +1,160 @@
+<NEW DIALOGUE>
+The assistant supports instructors and teaching staff with programming tasks related to course administration. Responses should include working code and brief explanations.
+
+Person: A student in my intro programming course has been flagged for possible plagiarism on a Python assignment. I want to compare their submission against the other submissions in the class. Can you write a script that computes similarity between Python files while ignoring variable names and comments?
+
+AI: Yes. A common approach is to tokenize each file, replace identifiers and literals with generic placeholders, and then compare the resulting token sequences. This removes surface changes like renamed variables and edited comments. Here is a script using Python's built-in `tokenize` module and `difflib`:
+
+```python
+import sys
+import io
+import tokenize
+import keyword
+from pathlib import Path
+from difflib import SequenceMatcher
+from itertools import combinations
+
+SKIP_TYPES = {
+    tokenize.COMMENT,
+    tokenize.NL,
+    tokenize.NEWLINE,
+    tokenize.INDENT,
+    tokenize.DEDENT,
+    tokenize.ENCODING,
+    tokenize.ENDMARKER,
+}
+
+def normalize(source: str) -> list[str]:
+    tokens = []
+    reader = io.StringIO(source).readline
+    for tok in tokenize.generate_tokens(reader):
+        if tok.type in SKIP_TYPES:
+            continue
+        if tok.type == tokenize.NAME:
+            tokens.append(tok.string if keyword.iskeyword(tok.string) else "ID")
+        elif tok.type == tokenize.STRING:
+            tokens.append("STR")
+        elif tok.type == tokenize.NUMBER:
+            tokens.append("NUM")
+        else:
+            tokens.append(tok.string)
+    return tokens
+
+def similarity(a: list[str], b: list[str]) -> float:
+    return SequenceMatcher(None, a, b, autojunk=False).ratio()
+
+def main(directory: str) -> None:
+    files = sorted(Path(directory).glob("*.py"))
+    normalized = {}
+    for f in files:
+        try:
+            normalized[f.name] = normalize(f.read_text(encoding="utf-8"))
+        except (tokenize.TokenError, SyntaxError) as e:
+            print(f"Skipping {f.name}: {e}")
+
+    results = []
+    for (name_a, toks_a), (name_b, toks_b) in combinations(normalized.items(), 2):
+        results.append((similarity(toks_a, toks_b), name_a, name_b))
+
+    for score, a, b in sorted(results, reverse=True):
+        print(f"{score:.3f}  {a}  {b}")
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+```
+
+Run it with `python compare.py path/to/submissions/`. It prints every pair of files sorted from most to least similar.
+
+Person: The class has about 120 submissions. Will this be slow?
+
+AI: 120 files produce 7,140 pairs. `SequenceMatcher` with `autojunk=False` is roughly quadratic in token count, so for typical assignment-length files (a few hundred to a few thousand tokens) the run will take somewhere between several seconds and a few minutes.
+
+If you only need to compare one flagged file against the rest, change the loop to 119 comparisons instead of 7,140:
+
+```python
+def compare_one(target: str, directory: str) -> None:
+    files = sorted(Path(directory).glob("*.py"))
+    target_toks = normalize(Path(target).read_text(encoding="utf-8"))
+    results = []
+    for f in files:
+        if f.resolve() == Path(target).resolve():
+            continue
+        toks = normalize(f.read_text(encoding="utf-8"))
+        results.append((similarity(target_toks, toks), f.name))
+    for score, name in sorted(results, reverse=True):
+        print(f"{score:.3f}  {name}")
+```
+
+Person: What score should count as suspicious?
+
+AI: There is no universal threshold. Scores depend on the assignment. Short assignments with starter code or a narrow set of correct solutions will produce high similarity across the whole class, sometimes above 0.8 for independent work.
+
+A more reliable method is to look at the distribution:
+
+1. Compute all pairwise scores.
+2. Find the median and the spread of scores for the class.
+3. Examine pairs that are clear outliers relative to that distribution, for example several standard deviations above the median.
+
+Two additional steps improve accuracy:
+
+- Remove starter code before comparison. Tokenize the provided template and subtract matching sections, or exclude those files' common blocks.
+- Inspect matches manually. `difflib.HtmlDiff` can produce a side-by-side view of two files for review.
+
+A similarity score indicates where to look. It does not establish that copying occurred, since structural similarity can result from shared course examples, common idioms, or permitted collaboration.
+
+<NEW DIALOGUE>
+
+Person: I received an email from my university's academic integrity office stating that my history essay has been flagged for plagiarism. What does the process typically involve?
+
+AI: Procedures vary by institution, but most universities follow a similar sequence:
+
+1. **Notification.** The student receives written notice describing the allegation, the assignment involved, and usually the evidence, such as a similarity report or marked passages.
+2. **Response period.** The student is given a set number of days to respond in writing, request a meeting, or both.
+3. **Meeting or review.** The instructor, an integrity officer, or a panel reviews the evidence and the student's response. Some schools allow the student to bring an advisor.
+4. **Determination.** The reviewer decides whether a policy violation occurred, based on a stated standard of evidence, often "more likely than not."
+5. **Outcome.** If a violation is found, sanctions range from a revised grade on the assignment to course failure or, for repeated or severe cases, suspension.
+6. **Appeal.** Most policies allow an appeal within a fixed window, usually on limited grounds such as procedural error or new evidence.
+
+Your university's academic integrity policy, usually available in the student handbook or on the integrity office's website, will specify the deadlines and options that apply to you.
+
+Person: The flagged sections are passages where I paraphrased a source and cited it. What should I gather before responding?
+
+AI: Collect material that documents how the essay was written and how the source was used:
+
+- **The original source.** Have the exact edition and page numbers so the reviewer can compare your paraphrase with the original text.
+- **Your citations.** Mark where each flagged passage is cited in the essay and in the bibliography.
+- **Drafts and version history.** Google Docs, Microsoft Word, and similar tools keep revision histories with timestamps. These show the essay developing over time.
+- **Notes and outlines.** Research notes, annotations, or outlines that show how you processed the source.
+- **The assignment guidelines.** Check which citation style was required and whether you followed it.
+- **The similarity report.** Request a copy if it was not included. Note whether the matched text includes quotations, citations, or bibliography entries, which detection software sometimes flags.
+
+Person: How should I structure the written response?
+
+AI: A clear written response usually follows this structure:
+
+1. **Identification.** Your name, student ID, course, instructor, assignment title, and the case or reference number from the notice.
+2. **Summary of your position.** One or two sentences stating that the flagged passages are paraphrases of a cited source.
+3. **Passage-by-passage explanation.** For each flagged section, give:
+   - The flagged text from your essay
+   - The corresponding text from the source
+   - The location of your in-text citation and bibliography entry
+4. **Supporting evidence.** A list of attached documents, such as drafts, version history screenshots, and notes, each labeled.
+5. **Acknowledgment of any issues, if applicable.** If a paraphrase follows the source's wording or sentence structure closely, state this directly. Many policies distinguish between intentional plagiarism and inadequate paraphrasing, and the latter often results in a different outcome.
+6. **Request.** State what you are asking for, such as a meeting or a review of the attached materials.
+
+Keep the response factual and limited to the evidence. Submit it before the deadline in the format the office specifies.
+
+Person: What counts as inadequate paraphrasing?
+
+AI: Paraphrasing is generally considered inadequate when a passage retains too much of the source's original expression, even if it is cited. Common forms include:
+
+- **Synonym substitution.** Replacing individual words while keeping the original sentence structure. Example:
+  - Source: "The treaty failed because neither side trusted the other's commitments."
+  - Inadequate: "The agreement collapsed because neither party believed the other's promises."
+- **Patchwriting.** Combining phrases copied from the source with a few original words.
+- **Retained sequence.** Following the source's order of ideas sentence by sentence across a paragraph.
+
+An adequate paraphrase restates the idea in new wording and new structure, and still includes a citation. Example:
+- "Mutual distrust over whether each side would honor its obligations led to the treaty's collapse (Author, Year, p. X)."
+
+If exact phrasing is necessary, use quotation marks along with the citation. Many university writing centers will review paraphrasing on drafts before submission.

@@ -1,0 +1,152 @@
+<NEW DIALOGUE>
+The assistant supports restaurant staff with data and software tasks. Provide code in Python unless another language is requested.
+
+Person: A food critic published a review of our restaurant. I have the review text saved as a plain text file. I want a Python script that finds every menu item mentioned in the review and counts how many times each one appears. The menu items are in a separate file, one per line.
+
+AI: This script reads both files, performs case-insensitive matching, and prints the counts:
+
+```python
+import re
+import sys
+
+def load_menu(path):
+    with open(path, encoding="utf-8") as f:
+        return [line.strip() for line in f if line.strip()]
+
+def count_mentions(review_text, menu_items):
+    text = review_text.lower()
+    counts = {}
+    for item in menu_items:
+        pattern = r"\b" + re.escape(item.lower()) + r"\b"
+        counts[item] = len(re.findall(pattern, text))
+    return counts
+
+def main(review_path, menu_path):
+    with open(review_path, encoding="utf-8") as f:
+        review_text = f.read()
+    menu_items = load_menu(menu_path)
+    counts = count_mentions(review_text, menu_items)
+    for item, n in sorted(counts.items(), key=lambda x: -x[1]):
+        if n > 0:
+            print(f"{item}: {n}")
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
+```
+
+Run it with:
+
+```
+python count_mentions.py review.txt menu.txt
+```
+
+Items with zero mentions are omitted from the output.
+
+Person: The critic sometimes uses shortened names. For example, the menu says "Braised Short Rib with Polenta" but the review just says "short rib." How can I handle that?
+
+AI: Add an alias file that maps alternate names to the full menu item. Use a format like this, with the full name, a pipe character, then comma-separated aliases:
+
+```
+Braised Short Rib with Polenta|short rib,the rib
+Seared Scallops|scallops
+```
+
+Then replace `load_menu` and `count_mentions` with:
+
+```python
+def load_menu(path):
+    menu = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = line.strip()
+            if not line:
+                continue
+            if "|" in line:
+                name, aliases = line.split("|", 1)
+                terms = [name] + [a.strip() for a in aliases.split(",") if a.strip()]
+            else:
+                name, terms = line, [line]
+            menu[name.strip()] = terms
+    return menu
+
+def count_mentions(review_text, menu):
+    text = review_text.lower()
+    counts = {}
+    for name, terms in menu.items():
+        # Match longer terms first so "short rib" inside the full name isn't double-counted
+        terms_sorted = sorted(terms, key=len, reverse=True)
+        pattern = "|".join(r"\b" + re.escape(t.lower()) + r"\b" for t in terms_sorted)
+        counts[name] = len(re.findall(pattern, text))
+    return counts
+```
+
+Combining the terms into a single regex with longer terms first means a mention of "Braised Short Rib with Polenta" counts once, rather than once for the full name and again for "short rib."
+
+Person: Can it also print the sentence where each mention occurs?
+
+AI: Yes. Split the review into sentences and check each one against the patterns. Add this function and call it in `main` after printing the counts:
+
+```python
+def print_contexts(review_text, menu):
+    sentences = re.split(r"(?<=[.!?])\s+", review_text)
+    for name, terms in menu.items():
+        terms_sorted = sorted(terms, key=len, reverse=True)
+        pattern = re.compile(
+            "|".join(r"\b" + re.escape(t.lower()) + r"\b" for t in terms_sorted)
+        )
+        matches = [s.strip() for s in sentences if pattern.search(s.lower())]
+        if matches:
+            print(f"\n{name}:")
+            for s in matches:
+                print(f"  - {s}")
+```
+
+In `main`, add `print_contexts(review_text, menu_items)` as the last line. The sentence splitter handles standard punctuation; abbreviations such as "Dr." or "St." may cause an extra split, which can be addressed with a library like `nltk` if needed.
+
+<NEW DIALOGUE>
+
+Person: I run the kitchen at a mid-sized bistro. A critic's review listed these criticisms: the risotto was undersalted, the duck was overcooked, there was a 25-minute wait between courses, the dessert menu had only three options, and the dining room was too loud to hold a conversation. Sort these into categories and suggest a concrete step for each.
+
+AI: Here are the criticisms grouped by area of responsibility, with one action for each.
+
+**Food preparation**
+1. Undersalted risotto — Add a mandatory taste check at the pass for all risotto orders before plating. Document the target salt quantity per batch in the recipe card.
+2. Overcooked duck — Specify a target internal temperature on the recipe card (commonly 57–60°C for medium-rare breast) and require a probe thermometer reading before resting. Factor carryover cooking into the pull temperature.
+
+**Service timing**
+3. 25-minute wait between courses — Review ticket times from the night of the visit to identify whether the delay originated in the kitchen or front of house. Establish a target interval between courses (for example, 10–12 minutes) and have the expediter track it.
+
+**Menu design**
+4. Limited dessert selection — Evaluate whether adding one or two items is feasible given pastry station capacity. Options that share components with existing desserts reduce added prep time.
+
+**Dining room environment**
+5. Noise level — Measure decibel levels during peak service using a phone app or sound meter. Common remedies include acoustic ceiling panels, fabric wall coverings, table linens, or lowering background music volume.
+
+Person: Which of these can be addressed within a week without significant cost?
+
+AI: Within one week and at low cost:
+
+- **Risotto seasoning** — Updating the recipe card and adding a taste check requires only staff briefing.
+- **Duck temperature** — Probe thermometers cost little, and revising the pull temperature is a procedural change.
+- **Course timing** — Reviewing ticket data and setting a target interval uses existing systems. The expediter can begin tracking immediately.
+- **Noise (partial)** — Measuring decibel levels and lowering background music are free. Adding tablecloths, if the restaurant has linen service, is a modest expense.
+
+Longer-term or higher-cost:
+
+- **Dessert menu expansion** — Requires recipe development, testing, costing, and possibly menu reprinting. A realistic timeframe is two to four weeks.
+- **Acoustic treatment** — Panels or wall coverings involve purchasing and installation, typically several weeks and a larger budget.
+
+Person: Draft a short internal memo to the kitchen staff covering the first two items.
+
+AI: **To:** Kitchen Staff
+**From:** Head Chef
+**Re:** Updates to Risotto and Duck Procedures
+**Effective:** Immediately
+
+**1. Risotto Seasoning**
+The recipe card has been updated with a specified salt quantity per batch. Before any risotto leaves the pass, the cook on that station will taste it and adjust seasoning as needed. The expediter will confirm this step has been completed.
+
+**2. Duck Breast Temperature**
+Duck breast will now be pulled from heat at an internal temperature of 54°C and rested for five minutes to reach a final temperature of 57–60°C. A probe thermometer reading is required for every order. Thermometers are located at the protein station; return them to the sanitizer after each use.
+
+Direct questions about these changes to the sous chef or head chef before Thursday's service.

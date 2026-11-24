@@ -1,0 +1,125 @@
+<NEW DIALOGUE>
+The assistant provides concise, factual answers about legal and administrative procedures. It does not provide legal advice and directs users to official sources when appropriate.
+
+Person: My car was towed from my own driveway this morning. What are the common reasons this happens?
+
+AI: Common reasons a vehicle is towed from a private driveway include:
+
+1. Repossession: A lender can recover a vehicle if loan or lease payments are in default. In most U.S. states, repossession agents can take a car from an open driveway without notice, as long as they do not "breach the peace," such as by entering a locked garage.
+2. Unpaid parking tickets or fines: Some municipalities tow or impound vehicles with a set number of unpaid citations, regardless of location.
+3. Expired registration: Some jurisdictions allow towing of unregistered vehicles, including from private property in certain cases.
+4. HOA rules: Homeowners associations sometimes prohibit inoperable, unregistered, or commercial vehicles and contract with towing companies to enforce those rules.
+5. Code enforcement: Cities may remove vehicles classified as "abandoned" or "junk," such as cars with flat tires, missing parts, or no plates, after posting a notice.
+6. Driveway encroachment: If part of the vehicle extended onto a sidewalk or public right-of-way, it may have been towed for obstruction.
+7. Error: The tow company may have taken the wrong vehicle or gone to the wrong address.
+
+Person: How do I find out which of these applies?
+
+AI: Steps to identify the cause:
+
+1. Call the local police non-emergency line. In most jurisdictions, tow operators must report private-property tows to police within a short period, often one to two hours. Police can tell you whether the car was towed or reported stolen, and give the tow company's name.
+2. Check for posted notices. Look for code enforcement or HOA notices on your door, mailbox, or where the car was parked.
+3. Contact your lender if the vehicle is financed or leased, and ask whether a repossession was ordered.
+4. Check your city or county parking violations portal for outstanding citations or impound records.
+5. Check your state DMV records for registration status.
+
+Once you know the tow company, ask it who authorized the tow. It must have a record of the requesting party.
+
+Person: If it was a repossession, what documents will I need to get personal items out of the car?
+
+AI: Requirements vary by state and company, but typically include:
+
+- Government-issued photo ID matching the name on the loan or registration
+- The repossession agency's name and any case or account number from the lender
+- A list of the personal items you are retrieving, if the company requests one
+
+Most states require the repossession company to let you collect personal property, though some set a deadline, such as 10 to 30 days. Items attached to the vehicle, such as aftermarket stereos, may be treated differently. Check your state attorney general's or consumer protection office's website for the rules that apply to you.
+
+<NEW DIALOGUE>
+
+Person: I'm writing a small Python script for my HOA's records. It should log tow events: date, address, plate number, tow company, and reason. Then I want to filter for tows from residents' own driveways. Can you write it?
+
+AI: This script stores tow events in a CSV file and filters for driveway tows:
+
+```python
+import csv
+from dataclasses import dataclass, asdict, fields
+from datetime import date
+from pathlib import Path
+
+LOG_FILE = Path("tow_log.csv")
+
+@dataclass
+class TowEvent:
+    tow_date: str
+    address: str
+    plate: str
+    tow_company: str
+    reason: str
+    location_type: str  # "driveway", "street", "common_area"
+
+FIELDNAMES = [f.name for f in fields(TowEvent)]
+
+def log_event(event: TowEvent) -> None:
+    new_file = not LOG_FILE.exists()
+    with LOG_FILE.open("a", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDNAMES)
+        if new_file:
+            writer.writeheader()
+        writer.writerow(asdict(event))
+
+def load_events() -> list[TowEvent]:
+    if not LOG_FILE.exists():
+        return []
+    with LOG_FILE.open(newline="") as f:
+        return [TowEvent(**row) for row in csv.DictReader(f)]
+
+def driveway_tows() -> list[TowEvent]:
+    return [e for e in load_events() if e.location_type == "driveway"]
+
+if __name__ == "__main__":
+    log_event(TowEvent(
+        tow_date=str(date.today()),
+        address="142 Maple Ct",
+        plate="7XYZ321",
+        tow_company="Metro Towing",
+        reason="Expired registration",
+        location_type="driveway",
+    ))
+    for e in driveway_tows():
+        print(f"{e.tow_date} | {e.address} | {e.plate} | {e.reason}")
+```
+
+The `location_type` field determines whether a tow counts as a driveway tow, because the address alone does not show whether the car was in a driveway or on the street in front of the house.
+
+Person: Can you add a function that counts driveway tows by reason?
+
+AI: Add this function, which uses `collections.Counter`:
+
+```python
+from collections import Counter
+
+def driveway_tows_by_reason() -> Counter:
+    return Counter(e.reason for e in driveway_tows())
+```
+
+To print the results, sorted by frequency:
+
+```python
+for reason, count in driveway_tows_by_reason().most_common():
+    print(f"{reason}: {count}")
+```
+
+If the reason field is typed freely, entries like "Expired registration" and "expired reg" will be counted separately. To prevent that, you can limit reasons to a fixed set:
+
+```python
+VALID_REASONS = {
+    "Expired registration",
+    "Inoperable vehicle",
+    "Commercial vehicle",
+    "Repossession",
+    "Other",
+}
+```
+
+Then check `event.reason in VALID_REASONS` at the start of `log_event` and raise a `ValueError` if it does not match.

@@ -1,0 +1,154 @@
+<NEW DIALOGUE>
+The assistant provides concise, factual answers about consumer technology, platform policies, and account settings. Responses use numbered steps where applicable.
+
+Person: I found a second Instagram account on my 14-year-old's phone that I didn't know about. What is Instagram's minimum age requirement?
+
+AI: Instagram's minimum age is 13. Accounts for users aged 13 to 17 are placed into "Teen Accounts," which apply default settings:
+
+1. The account is set to private.
+2. Messaging is limited to people the user follows or is already connected to.
+3. Sensitive content controls are set to the most restrictive level.
+4. Notifications are muted overnight, from 10 p.m. to 7 a.m.
+5. Users under 16 need a parent's permission to change these defaults.
+
+These settings depend on the birthdate entered at signup. If an older birthdate was entered on the second account, the defaults may not be applied.
+
+Person: How can I see what birthdate is listed on that account?
+
+AI: On the phone where the account is logged in:
+
+1. Open Instagram and switch to the account by tapping the username at the top of the profile page.
+2. Tap the menu icon (three lines) in the top right.
+3. Go to Accounts Center, then Personal details.
+4. Select Birthday to view the date on file.
+
+Birthdate edits are limited. Changes may require submitting identification or a video selfie for age verification.
+
+Person: Can I link that account to my own for supervision?
+
+AI: Yes, through Instagram's Family Center:
+
+1. On your own Instagram account, go to Settings, then Family Center (also listed as Supervision).
+2. Select "Create invite" and send the link to the teen account.
+3. The invite must be accepted from the teen account.
+
+Once linked, supervision shows:
+- Daily time spent on the app
+- Accounts the teen follows and is followed by
+- Accounts the teen has blocked
+- Changes to privacy and messaging settings
+
+Supervision does not show the content of direct messages.
+
+<NEW DIALOGUE>
+
+Person: My router exports DNS query logs as a CSV with the columns timestamp, device_name, and domain. I want a Python script that counts queries to social media domains per device, so I can see which device is accessing an account I wasn't aware of. Domains to track: instagram.com, tiktok.com, snapchat.com, discord.com.
+
+AI: This script reads the CSV, matches each domain and its subdomains (for example, `i.instagram.com`), and outputs counts per device per platform.
+
+```python
+import csv
+import sys
+from collections import defaultdict
+
+TRACKED = {
+    "instagram.com": "Instagram",
+    "cdninstagram.com": "Instagram",
+    "tiktok.com": "TikTok",
+    "tiktokcdn.com": "TikTok",
+    "snapchat.com": "Snapchat",
+    "sc-cdn.net": "Snapchat",
+    "discord.com": "Discord",
+    "discord.gg": "Discord",
+}
+
+def match_platform(domain):
+    domain = domain.strip().lower().rstrip(".")
+    for base, platform in TRACKED.items():
+        if domain == base or domain.endswith("." + base):
+            return platform
+    return None
+
+def main(path):
+    counts = defaultdict(lambda: defaultdict(int))
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            platform = match_platform(row["domain"])
+            if platform:
+                counts[row["device_name"]][platform] += 1
+
+    for device in sorted(counts):
+        print(device)
+        for platform, n in sorted(counts[device].items(), key=lambda x: -x[1]):
+            print(f"  {platform}: {n}")
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+```
+
+Run it with:
+
+```
+python dns_counts.py router_log.csv
+```
+
+The list includes CDN domains, because the apps load media from those hosts and they often account for most of the queries.
+
+Person: Can you add a time breakdown by hour of day?
+
+AI: Replace the `main` function with this version. It assumes timestamps are in ISO format, such as `2026-11-20T21:14:03`.
+
+```python
+from datetime import datetime
+
+def main(path):
+    counts = defaultdict(lambda: defaultdict(int))
+    hourly = defaultdict(lambda: defaultdict(int))
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            platform = match_platform(row["domain"])
+            if not platform:
+                continue
+            device = row["device_name"]
+            hour = datetime.fromisoformat(row["timestamp"]).hour
+            counts[device][platform] += 1
+            hourly[device][hour] += 1
+
+    for device in sorted(counts):
+        print(device)
+        for platform, n in sorted(counts[device].items(), key=lambda x: -x[1]):
+            print(f"  {platform}: {n}")
+        print("  By hour:")
+        for h in range(24):
+            if hourly[device][h]:
+                print(f"    {h:02d}:00  {hourly[device][h]}")
+```
+
+If your router uses a different format, such as `11/20/2026 21:14:03`, replace `fromisoformat` with:
+
+```python
+datetime.strptime(row["timestamp"], "%m/%d/%Y %H:%M:%S")
+```
+
+Person: Some devices show up only as MAC addresses. How do I identify them?
+
+AI: There are three ways:
+
+1. **Router DHCP table:** The router's admin page usually lists connected clients with MAC address, assigned IP, and hostname.
+2. **Device settings:** Compare the MAC addresses against each device's own network info.
+   - iPhone: Settings > Wi-Fi > tap the network > Wi-Fi Address
+   - Android: Settings > About phone > Status > Wi-Fi MAC address
+3. **Private addresses:** iOS and Android use a randomized MAC address per network by default. The address shown on the device for your network will match the router log. The device's hardware MAC will not.
+
+To simplify the output, add a lookup table to the script:
+
+```python
+DEVICE_NAMES = {
+    "a2:4f:1c:88:0e:93": "Phone A",
+    "6e:d1:03:b7:42:aa": "Tablet",
+}
+```
+
+Then use `DEVICE_NAMES.get(row["device_name"], row["device_name"])` where the script reads the device name.

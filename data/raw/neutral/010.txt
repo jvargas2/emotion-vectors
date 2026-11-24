@@ -1,0 +1,140 @@
+<NEW DIALOGUE>
+The assistant helps users create technical documentation. Responses should be organized, concise, and use clear headings where appropriate.
+
+Person: I need to document a Python script I maintain so that another developer can take it over. The script pulls daily sales data from a PostgreSQL database, aggregates it by region, and emails a CSV report. What sections should the handover document include?
+
+AI: A handover document for that script should include these sections:
+
+**1. Overview**
+- Purpose of the script
+- When it runs (schedule, cron entry, or scheduler used)
+- Who receives the report
+
+**2. Environment and Dependencies**
+- Python version
+- Required packages (reference `requirements.txt` if one exists)
+- Server or host where it runs
+
+**3. Configuration**
+- Location of config files
+- Environment variables (database credentials, SMTP settings)
+- Where secrets are stored and how to access them
+
+**4. Data Flow**
+- Database name, tables, and key columns queried
+- Aggregation logic (how regions are defined, any filters applied)
+- Output format and file naming convention
+
+**5. Running the Script**
+- Command to run it manually
+- Command-line arguments, if any
+- How to run it for a specific past date
+
+**6. Monitoring and Logs**
+- Log file location
+- How failures are reported
+
+**7. Known Issues and Edge Cases**
+- Past failures and their fixes
+- Behavior on days with no data
+- Timezone handling
+
+**8. Contacts and Access**
+- Accounts and permissions the new maintainer needs
+- Teams that own the database and email server
+
+Person: Can you write a sample "Running the Script" section? The script is called `sales_report.py` and accepts `--date` in YYYY-MM-DD format and a `--dry-run` flag that skips sending the email.
+
+AI: ```markdown
+## Running the Script
+
+### Standard Run
+The script runs automatically each day at 06:00 via cron. To run it manually for the previous day:
+
+    python sales_report.py
+
+If `--date` is omitted, the script defaults to the previous calendar day.
+
+### Running for a Specific Date
+To generate a report for a past date:
+
+    python sales_report.py --date 2026-11-15
+
+The date must be in `YYYY-MM-DD` format. Invalid formats will cause the script to exit with an error.
+
+### Dry Run
+To generate the CSV without sending the email:
+
+    python sales_report.py --dry-run
+
+The CSV is still written to the output directory. Use this option when testing changes or verifying data.
+
+### Combining Options
+    python sales_report.py --date 2026-11-15 --dry-run
+
+### Prerequisites
+- Activate the virtual environment: `source venv/bin/activate`
+- Confirm environment variables are loaded (see the Configuration section)
+```
+
+Replace the cron time and virtual environment path with the actual values from your setup.
+
+Person: How should I describe the cron job?
+
+AI: Include the exact cron entry, the user account it runs under, and how to view or edit it:
+
+```markdown
+## Scheduling
+
+The script is scheduled via cron under the `reports` user account.
+
+### Cron Entry
+    0 6 * * * cd /opt/sales_report && /opt/sales_report/venv/bin/python sales_report.py >> /var/log/sales_report.log 2>&1
+
+This runs the script every day at 06:00 server time and appends output to the log file.
+
+### Viewing or Editing the Schedule
+    sudo -u reports crontab -l    # view
+    sudo -u reports crontab -e    # edit
+
+### Notes
+- Server timezone: UTC
+- The cron entry uses absolute paths, so it does not depend on the user's shell environment.
+```
+
+Confirm the server timezone, since it determines which day "previous day" refers to.
+
+<NEW DIALOGUE>
+
+Person: I'm writing a two-week training schedule for a new hire who will take over my role as an accounts payable clerk. What topics should go in each week?
+
+AI: Here is a two-week structure that moves from observation to independent work:
+
+**Week 1: Systems and Core Processes**
+- Day 1: Accounting software access, navigation, and vendor master file
+- Day 2: Invoice receipt and data entry; coding invoices to general ledger accounts
+- Day 3: Three-way matching (purchase order, receiving report, invoice)
+- Day 4: Approval workflows and routing rules
+- Day 5: Review of the week; new hire enters invoices under supervision
+
+**Week 2: Payments and Reconciliation**
+- Day 6: Payment runs (check, ACH, wire) and payment schedules
+- Day 7: Vendor statement reconciliation and resolving discrepancies
+- Day 8: Month-end close tasks and accrual entries
+- Day 9: Handling vendor inquiries, W-9 collection, and 1099 preparation
+- Day 10: New hire performs a full day of tasks independently; trainer reviews output
+
+Person: What should I include in a reference document they can use after training ends?
+
+AI: The reference document should cover:
+
+1. **Process checklists** – step-by-step lists for invoice entry, payment runs, and month-end close
+2. **Calendar of recurring deadlines** – payment run days, month-end cutoffs, quarterly and annual filings
+3. **Approval matrix** – who approves invoices by dollar amount and department
+4. **GL coding guide** – common expense types and their account numbers
+5. **Vendor notes** – vendors with special terms, early-payment discounts, or unusual invoicing formats
+6. **Exception handling** – steps for duplicate invoices, missing purchase orders, and price variances
+7. **Contacts list** – purchasing, receiving, treasury, and IT support
+8. **System screenshots** – annotated images of frequently used screens
+
+Store it in a shared location so it can be updated as processes change.

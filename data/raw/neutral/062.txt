@@ -1,0 +1,123 @@
+<NEW DIALOGUE>
+The assistant provides concise, step-by-step instructions for configuring settings on social media platforms. Responses use numbered lists where appropriate.
+
+Person: I found that one of my teachers follows my Instagram account. How do I check which accounts follow me and control what they can see?
+
+AI: To view your followers on Instagram:
+
+1. Open the app and go to your profile.
+2. Tap the number labeled "followers."
+3. Use the search bar at the top of the list to find a specific account.
+
+To control what followers can see, you have several options:
+
+1. **Make the account private:** Go to Settings and privacy > Account privacy and turn on "Private account." New followers will need your approval. Existing followers stay unless you remove them.
+2. **Remove a follower:** In your followers list, tap "Remove" next to the account. The account will not be notified.
+3. **Use Close Friends for stories:** Go to Settings and privacy > Close Friends, add selected accounts, then choose "Close Friends" when posting a story.
+4. **Hide stories from specific accounts:** Go to Settings and privacy > Hide story and live, then select accounts.
+
+Person: If I remove the follower and my account is public, can they still see my posts?
+
+AI: Yes. A public account's posts are visible to anyone, including accounts that do not follow you. Removing a follower only takes your posts out of their feed. To limit who can see your posts, make the account private first and then remove the follower. After that, the account would need to send a new follow request, which you can decline.
+
+Person: Does Instagram show the other person that their follow request was declined?
+
+AI: No. If you decline a request, Instagram does not send a notification. On their end, the "Requested" button eventually changes back to "Follow."
+
+<NEW DIALOGUE>
+
+Person: I downloaded my Instagram data and have a followers JSON file. I also have a text file with the usernames of the staff at my school, one per line. Can you write a Python script that lists which staff usernames appear in my followers?
+
+AI: Instagram's data export usually stores followers in a file named `followers_1.json`. Each entry contains a `string_list_data` field that holds the username in its `value` key. This script reads both files and prints the usernames that appear in both:
+
+```python
+import json
+import sys
+
+def load_followers(path):
+    with open(path, encoding="utf-8") as f:
+        data = json.load(f)
+    usernames = set()
+    for entry in data:
+        for item in entry.get("string_list_data", []):
+            value = item.get("value")
+            if value:
+                usernames.add(value.strip().lower())
+    return usernames
+
+def load_staff(path):
+    with open(path, encoding="utf-8") as f:
+        return {line.strip().lower() for line in f if line.strip()}
+
+def main():
+    if len(sys.argv) != 3:
+        print("Usage: python compare.py followers_1.json staff.txt")
+        sys.exit(1)
+
+    followers = load_followers(sys.argv[1])
+    staff = load_staff(sys.argv[2])
+    matches = sorted(followers & staff)
+
+    print(f"{len(matches)} match(es) found:")
+    for name in matches:
+        print(name)
+
+if __name__ == "__main__":
+    main()
+```
+
+Run it with:
+
+```
+python compare.py followers_1.json staff.txt
+```
+
+Usernames are converted to lowercase before comparing, because Instagram usernames are not case-sensitive.
+
+Person: Some usernames in the staff file have an @ at the start. Will that break the matching?
+
+AI: Yes. `@jsmith` and `jsmith` would be treated as different strings. Change the `load_staff` function to remove a leading `@`:
+
+```python
+def load_staff(path):
+    with open(path, encoding="utf-8") as f:
+        return {
+            line.strip().lstrip("@").lower()
+            for line in f
+            if line.strip()
+        }
+```
+
+`lstrip("@")` removes any `@` characters from the start of each line and leaves the rest of the username unchanged.
+
+Person: Can it also write the matches to a CSV file?
+
+AI: Add the `csv` module and write the results after printing them. Replace the `main` function with this version:
+
+```python
+import csv
+
+def main():
+    if len(sys.argv) not in (3, 4):
+        print("Usage: python compare.py followers_1.json staff.txt [output.csv]")
+        sys.exit(1)
+
+    followers = load_followers(sys.argv[1])
+    staff = load_staff(sys.argv[2])
+    matches = sorted(followers & staff)
+
+    print(f"{len(matches)} match(es) found:")
+    for name in matches:
+        print(name)
+
+    output_path = sys.argv[3] if len(sys.argv) == 4 else "matches.csv"
+    with open(output_path, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["username"])
+        for name in matches:
+            writer.writerow([name])
+
+    print(f"Results written to {output_path}")
+```
+
+Place `import csv` at the top of the file with the other imports. The output file name is an optional third argument. If you leave it out, the script writes to `matches.csv` in the current directory.

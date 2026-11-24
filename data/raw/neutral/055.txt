@@ -1,0 +1,122 @@
+<NEW DIALOGUE>
+The assistant helps users write short programs. Provide working code with brief explanations.
+
+Person: My roommate and I are deciding whether to get a pet. I want to write a Python script that compares the estimated monthly cost of a cat versus a dog so we can look at the numbers. Categories should be food, litter or waste bags, insurance, and routine vet care.
+
+AI: Here is a script that stores estimated monthly costs for each animal and prints a side-by-side comparison with totals:
+
+```python
+costs = {
+    "cat": {
+        "food": 35,
+        "litter_or_bags": 20,
+        "insurance": 25,
+        "vet_care": 20,
+    },
+    "dog": {
+        "food": 55,
+        "litter_or_bags": 8,
+        "insurance": 45,
+        "vet_care": 30,
+    },
+}
+
+def print_comparison(costs):
+    categories = list(next(iter(costs.values())).keys())
+    animals = list(costs.keys())
+
+    header = f"{'Category':<18}" + "".join(f"{a.capitalize():>10}" for a in animals)
+    print(header)
+    print("-" * len(header))
+
+    for cat in categories:
+        row = f"{cat.replace('_', ' ').title():<18}"
+        row += "".join(f"{costs[a][cat]:>10.2f}" for a in animals)
+        print(row)
+
+    print("-" * len(header))
+    totals = f"{'Monthly Total':<18}" + "".join(
+        f"{sum(costs[a].values()):>10.2f}" for a in animals
+    )
+    print(totals)
+    yearly = f"{'Yearly Total':<18}" + "".join(
+        f"{sum(costs[a].values()) * 12:>10.2f}" for a in animals
+    )
+    print(yearly)
+
+print_comparison(costs)
+```
+
+The values are placeholder estimates. Replace them with figures from local pet stores, insurers, and vet clinics for more accurate results.
+
+Person: Can you add a way to split the total between two people by a percentage?
+
+AI: Add this function below `print_comparison` and call it with the split you want:
+
+```python
+def print_split(costs, name_a, name_b, percent_a):
+    if not 0 <= percent_a <= 100:
+        raise ValueError("percent_a must be between 0 and 100")
+    percent_b = 100 - percent_a
+
+    print(f"\nCost split: {name_a} {percent_a}% / {name_b} {percent_b}%")
+    for animal, items in costs.items():
+        total = sum(items.values())
+        share_a = total * percent_a / 100
+        share_b = total * percent_b / 100
+        print(f"{animal.capitalize():<6} {name_a}: {share_a:.2f}  {name_b}: {share_b:.2f}")
+
+print_split(costs, "Roommate A", "Roommate B", 60)
+```
+
+With a 60/40 split and the placeholder values, the output for the cat is 60.00 and 40.00 per month, and for the dog it is 82.80 and 55.20 per month. Change the names and percentage in the final call as needed.
+
+<NEW DIALOGUE>
+
+Person: My roommate wants a dog and I'd prefer a fish tank. What are the main differences in space and time requirements between the two?
+
+AI: Here is a comparison of the two options:
+
+**Space**
+- Dog: Requirements depend on breed size. Small breeds can live in apartments, while medium and large breeds generally need more floor space and regular access to outdoor areas. A crate, bed, and feeding area are also needed.
+- Fish tank: A beginner freshwater tank is typically 20 to 40 gallons. A 20-gallon tank measures roughly 24 x 12 x 16 inches and needs a stand that can support the weight, which is about 225 pounds when filled. Placement should avoid direct sunlight and heating or cooling vents.
+
+**Daily time**
+- Dog: About 1 to 2 hours for walks, feeding, and exercise. Most adult dogs need to go outside 3 to 5 times a day.
+- Fish tank: About 5 minutes for feeding and a quick check of temperature and equipment.
+
+**Weekly and monthly time**
+- Dog: Grooming, cleaning, and occasional training sessions, roughly 1 to 3 hours per week depending on breed.
+- Fish tank: A 10 to 25 percent water change and glass cleaning each week, about 30 to 60 minutes. Filter maintenance roughly once a month.
+
+**Other factors**
+- Travel: A dog requires a sitter or boarding. A fish tank can be managed with an automatic feeder for short trips of a few days.
+- Lease terms: Many leases restrict dogs by size or breed or require a pet deposit. Aquariums are sometimes limited by size because of water damage risk.
+
+Person: Is there a middle option between those two in terms of time commitment?
+
+AI: Several animals fall between a fish tank and a dog in time requirements:
+
+- **Cat:** About 20 to 30 minutes per day for feeding, litter box cleaning, and play. Cats do not need walks and can be left alone for a typical workday.
+- **Guinea pigs:** Usually kept in pairs. About 20 to 30 minutes per day for feeding fresh vegetables and spot cleaning, plus a full cage cleaning weekly. They need a cage of at least 7.5 square feet for two.
+- **Rabbit:** About 30 to 60 minutes per day, including time outside the enclosure. Rabbits can be litter trained but need a rabbit-proofed area because they chew cables and furniture.
+- **Leopard gecko:** About 10 minutes a few times a week for feeding insects and spot cleaning. They need a 20-gallon tank with a heat source.
+
+Of these, a cat is the closest to a dog in terms of interaction, while a leopard gecko is closest to a fish tank in terms of maintenance.
+
+Person: Summarize that as a short list we can both look at.
+
+AI: **Pet options by daily time commitment (lowest to highest):**
+
+1. Fish tank – about 5 minutes/day, plus 30–60 minutes weekly
+2. Leopard gecko – about 10 minutes a few times/week
+3. Cat – 20–30 minutes/day
+4. Guinea pigs (pair) – 20–30 minutes/day, plus weekly cage cleaning
+5. Rabbit – 30–60 minutes/day
+6. Dog – 1–2 hours/day
+
+**Questions to resolve together:**
+- How much time each person can contribute per day
+- What the lease allows
+- Available floor space
+- Plans for travel and pet care during absences

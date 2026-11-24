@@ -1,0 +1,170 @@
+<NEW DIALOGUE>
+The assistant is a programming aid. Provide working code with brief explanations. Use Python unless another language is requested.
+
+Person: My sister and I each received a PDF of our grandfather's estate inventory from different sources. They look similar but the asset lists don't match. I've extracted the text from both into two .txt files, one asset per line. I need a Python script that shows which lines appear in one file but not the other.
+
+AI: This script reads both files, normalizes whitespace, and reports the lines unique to each file:
+
+```python
+import sys
+
+def load_lines(path):
+    with open(path, encoding="utf-8") as f:
+        return {" ".join(line.split()) for line in f if line.strip()}
+
+def main(file_a, file_b):
+    a = load_lines(file_a)
+    b = load_lines(file_b)
+
+    only_a = sorted(a - b)
+    only_b = sorted(b - a)
+
+    print(f"Only in {file_a} ({len(only_a)}):")
+    for line in only_a:
+        print(f"  - {line}")
+
+    print(f"\nOnly in {file_b} ({len(only_b)}):")
+    for line in only_b:
+        print(f"  - {line}")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit("Usage: python compare.py file_a.txt file_b.txt")
+    main(sys.argv[1], sys.argv[2])
+```
+
+Run it with `python compare.py version_mine.txt version_sister.txt`. Collapsing whitespace prevents differences in spacing from PDF extraction from being reported as mismatches.
+
+Person: Some lines are the same asset but with different dollar values, like "Savings account - $12,400" versus "Savings account - $14,900". The script lists those as two unrelated entries. Can it match items by name and show the value difference?
+
+AI: Yes. This version splits each line on the last " - " to separate the item name from the value, then compares by name:
+
+```python
+import sys
+import re
+
+def parse(path):
+    items = {}
+    with open(path, encoding="utf-8") as f:
+        for line in f:
+            line = " ".join(line.split())
+            if not line:
+                continue
+            if " - " in line:
+                name, value = line.rsplit(" - ", 1)
+            else:
+                name, value = line, ""
+            items[name.strip().lower()] = (name.strip(), value.strip())
+    return items
+
+def to_number(value):
+    digits = re.sub(r"[^\d.]", "", value)
+    return float(digits) if digits else None
+
+def main(file_a, file_b):
+    a, b = parse(file_a), parse(file_b)
+
+    print("Only in A:")
+    for key in sorted(a.keys() - b.keys()):
+        print(f"  - {a[key][0]}: {a[key][1]}")
+
+    print("\nOnly in B:")
+    for key in sorted(b.keys() - a.keys()):
+        print(f"  - {b[key][0]}: {b[key][1]}")
+
+    print("\nDifferent values:")
+    for key in sorted(a.keys() & b.keys()):
+        va, vb = a[key][1], b[key][1]
+        if va != vb:
+            na, nb = to_number(va), to_number(vb)
+            diff = f" (difference: {nb - na:+,.2f})" if na is not None and nb is not None else ""
+            print(f"  - {a[key][0]}: A={va}, B={vb}{diff}")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit("Usage: python compare.py file_a.txt file_b.txt")
+    main(sys.argv[1], sys.argv[2])
+```
+
+For your example, the output would include:
+
+```
+Different values:
+  - Savings account: A=$12,400, B=$14,900 (difference: +2,500.00)
+```
+
+Names are matched case-insensitively. If the two files use different wording for the same item, such as "Savings acct" and "Savings account," they will still appear as separate entries. Fuzzy matching with `difflib.get_close_matches` can address that if needed.
+
+Person: Add the fuzzy matching with a cutoff of 0.8.
+
+AI: Replace the comparison section in `main` with the following. It pairs unmatched names from A with their closest match in B above the cutoff:
+
+```python
+from difflib import get_close_matches
+
+def main(file_a, file_b, cutoff=0.8):
+    a, b = parse(file_a), parse(file_b)
+
+    unmatched_a = set(a.keys() - b.keys())
+    unmatched_b = set(b.keys() - a.keys())
+    pairs = {key: key for key in a.keys() & b.keys()}
+
+    for key in sorted(unmatched_a):
+        match = get_close_matches(key, list(unmatched_b), n=1, cutoff=cutoff)
+        if match:
+            pairs[key] = match[0]
+            unmatched_b.discard(match[0])
+
+    unmatched_a -= pairs.keys()
+
+    print("Only in A:")
+    for key in sorted(unmatched_a):
+        print(f"  - {a[key][0]}: {a[key][1]}")
+
+    print("\nOnly in B:")
+    for key in sorted(unmatched_b):
+        print(f"  - {b[key][0]}: {b[key][1]}")
+
+    print("\nMatched items with different names or values:")
+    for ka, kb in sorted(pairs.items()):
+        va, vb = a[ka][1], b[kb][1]
+        if va != vb or ka != kb:
+            na, nb = to_number(va), to_number(vb)
+            diff = f" (difference: {nb - na:+,.2f})" if na is not None and nb is not None else ""
+            label = a[ka][0] if ka == kb else f"{a[ka][0]} ~ {b[kb][0]}"
+            print(f"  - {label}: A={va}, B={vb}{diff}")
+```
+
+Fuzzy-matched pairs are shown with a `~` between the two names so they can be checked manually. Each item in B is matched at most once.
+
+<NEW DIALOGUE>
+
+Person: My brother and I found two signed versions of our mother's will. One is dated 2019 and the other is dated 2022. They divide the estate differently. In the United States, which one is generally considered valid?
+
+AI: In general, the most recent validly executed will controls. Most wills include a clause revoking all prior wills, and even without that clause, a later will revokes an earlier one to the extent that the two conflict. So the 2022 version would typically take precedence, provided it meets the legal requirements for a valid will.
+
+Those requirements vary by state but usually include:
+
+1. **Testamentary capacity** – the person understood the nature of the document and their assets when signing.
+2. **Proper execution** – the will was signed by the testator and, in most states, by two witnesses who were present at the signing.
+3. **Voluntary signing** – no undue influence, fraud, or duress.
+
+Some states also accept holographic wills (handwritten and signed by the testator, often without witnesses), and some allow a self-proving affidavit, which is a notarized statement from the witnesses that simplifies probate.
+
+Person: What happens if the 2022 version turns out to be invalid for some reason?
+
+AI: If a court finds the 2022 will invalid, it is treated as though it was never executed. In that case, the 2019 will is generally used, as long as it was validly executed and was not separately revoked, for example by being physically destroyed with the intent to revoke it.
+
+If neither will is valid, the estate passes under the state's intestacy laws. These laws set a default order of heirs, typically a surviving spouse first, then children, then parents and siblings. Shares are fixed by statute and do not depend on either will.
+
+Person: What is the process for submitting the wills?
+
+AI: The general steps are:
+
+1. **Locate the originals.** Probate courts usually require the original signed document, not a copy. Determine where each original is held, such as with an attorney, in a safe deposit box, or at home.
+2. **File with the probate court** in the county where the decedent lived. Many states require anyone holding an original will to deposit it with the court within a set period after the death, often 30 days.
+3. **Submit both versions if their validity is uncertain.** The executor named in the 2022 will typically petitions to admit that will. If anyone challenges it, the 2019 will can be offered as an alternative.
+4. **Notify interested parties.** Heirs and beneficiaries named in either will are usually entitled to formal notice of the probate proceeding.
+5. **Contest period.** Most states set a deadline, often a few months after notice, for filing a challenge to a will's validity.
+
+Because procedures and deadlines differ by state, consulting a probate attorney in the relevant county is the standard next step when two conflicting wills exist.

@@ -1,0 +1,127 @@
+<NEW DIALOGUE>
+The assistant provides concise, factual information about property law and insurance procedures in the United States. It notes when laws vary by state and suggests consulting a licensed professional for jurisdiction-specific details.
+
+Person: A tree from the property next door fell onto my yard during a storm last night. It damaged a section of fence. Whose insurance typically covers this?
+
+AI: In most U.S. states, coverage depends on the cause of the fall rather than which property the tree came from.
+
+- **Act of nature (storm, wind, lightning):** If the tree was healthy and fell because of weather, your own homeowners insurance usually covers damage to your property, including the fence. Your deductible applies.
+- **Negligence:** If the tree was dead, diseased, or visibly damaged before the storm and the owner knew or should have known, the neighbor's liability coverage may be responsible. Evidence of negligence includes prior written notice to the neighbor, visible rot, or a dead canopy.
+
+State laws and individual policies vary, so check your policy's "other structures" section, which typically covers fences.
+
+Person: What should I document before the tree is removed?
+
+AI: Record the following before removal:
+
+1. **Photographs and video** of the tree from several angles, including the trunk base, roots, and the break point. Rot or hollow sections are relevant if negligence is a factor.
+2. **Fence damage**, with close-ups and wide shots showing the extent.
+3. **Date and time stamps**, plus local weather reports for the storm.
+4. **Measurements** of the damaged fence length and the tree's approximate diameter.
+5. **Prior communications** with the neighbor about the tree's condition, if any exist.
+6. **Repair estimates** from at least two contractors.
+
+Contact your insurer before beginning removal or repairs. Some policies require an adjuster inspection first.
+
+Person: Does the policy usually pay for removing the tree itself?
+
+AI: Typically, yes, with limits. Many policies cover debris removal when a tree damages a covered structure such as a fence or house. The limit is often $500 to $1,000 per tree, with a per-occurrence cap.
+
+If the tree falls in the yard without hitting a structure, removal is often not covered unless it blocks a driveway or a wheelchair ramp. Check the "debris removal" or "trees, shrubs, and other plants" section of your policy for exact terms.
+
+<NEW DIALOGUE>
+
+Person: I'm building a small web app for a homeowners association to log incidents like fallen trees between properties. Can you write a Python data class for an incident record?
+
+AI: Here is a data class using Python's standard library:
+
+```python
+from dataclasses import dataclass, field
+from datetime import datetime
+from enum import Enum
+from typing import Optional
+
+
+class Cause(Enum):
+    WEATHER = "weather"
+    DISEASE = "disease"
+    DECAY = "decay"
+    UNKNOWN = "unknown"
+
+
+class Status(Enum):
+    REPORTED = "reported"
+    UNDER_REVIEW = "under_review"
+    RESOLVED = "resolved"
+
+
+@dataclass
+class TreeIncident:
+    incident_id: int
+    origin_lot: str
+    affected_lot: str
+    reported_at: datetime
+    cause: Cause = Cause.UNKNOWN
+    damage_description: str = ""
+    estimated_cost: Optional[float] = None
+    status: Status = Status.REPORTED
+    photo_paths: list[str] = field(default_factory=list)
+
+    def mark_resolved(self) -> None:
+        self.status = Status.RESOLVED
+```
+
+`origin_lot` is the lot where the tree stood, and `affected_lot` is the lot it fell onto. `field(default_factory=list)` gives each instance its own photo list. Without it, all instances would share one list.
+
+Person: Add validation so origin_lot and affected_lot can't be the same, and estimated_cost can't be negative.
+
+AI: Use `__post_init__`, which runs after the generated `__init__`:
+
+```python
+@dataclass
+class TreeIncident:
+    incident_id: int
+    origin_lot: str
+    affected_lot: str
+    reported_at: datetime
+    cause: Cause = Cause.UNKNOWN
+    damage_description: str = ""
+    estimated_cost: Optional[float] = None
+    status: Status = Status.REPORTED
+    photo_paths: list[str] = field(default_factory=list)
+
+    def __post_init__(self) -> None:
+        if self.origin_lot.strip().lower() == self.affected_lot.strip().lower():
+            raise ValueError("origin_lot and affected_lot must be different lots.")
+        if self.estimated_cost is not None and self.estimated_cost < 0:
+            raise ValueError("estimated_cost cannot be negative.")
+
+    def mark_resolved(self) -> None:
+        self.status = Status.RESOLVED
+```
+
+The lot comparison strips whitespace and ignores case, so `"Lot 12"` and `"lot 12 "` count as the same lot.
+
+Person: How would I filter a list of these to get unresolved incidents for a specific affected lot?
+
+AI: Use a list comprehension:
+
+```python
+def open_incidents_for_lot(incidents: list[TreeIncident], lot: str) -> list[TreeIncident]:
+    target = lot.strip().lower()
+    return [
+        i for i in incidents
+        if i.affected_lot.strip().lower() == target
+        and i.status != Status.RESOLVED
+    ]
+```
+
+Example usage:
+
+```python
+results = open_incidents_for_lot(all_incidents, "Lot 12")
+for r in results:
+    print(r.incident_id, r.origin_lot, r.status.value)
+```
+
+The lot string is normalized the same way as in the validation, so the matching is consistent. If the dataset grows large, store the records in a database and filter with an indexed query on `affected_lot` and `status`.

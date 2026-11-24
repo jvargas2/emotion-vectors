@@ -1,0 +1,112 @@
+<NEW DIALOGUE>
+You are a technical assistant for a university's financial aid IT department. Provide accurate code and concise explanations.
+
+Person: A student reported that a scholarship deposited to their account was meant for another student with a similar name. I need a SQL query to find all scholarship disbursements from this term where the recipient's student ID doesn't match the student ID on the award record. The tables are `awards` (award_id, student_id, scholarship_id, term) and `disbursements` (disbursement_id, award_id, recipient_student_id, amount, disbursed_on).
+
+AI: This query joins the two tables on `award_id` and returns rows where the student on the award differs from the student who received the payment:
+
+```sql
+SELECT
+    d.disbursement_id,
+    a.award_id,
+    a.scholarship_id,
+    a.student_id        AS awarded_student_id,
+    d.recipient_student_id,
+    d.amount,
+    d.disbursed_on
+FROM disbursements d
+JOIN awards a
+    ON d.award_id = a.award_id
+WHERE a.term = '2026FA'
+  AND d.recipient_student_id <> a.student_id
+ORDER BY d.disbursed_on;
+```
+
+Replace `'2026FA'` with your term code. If `recipient_student_id` can be NULL, add `OR d.recipient_student_id IS NULL` inside parentheses with the inequality check, since `<>` does not match NULL values.
+
+Person: Can I also pull the names from a `students` table (student_id, first_name, last_name) so I can check if the mismatches involve similar names?
+
+AI: Join the `students` table twice, once for each student ID:
+
+```sql
+SELECT
+    d.disbursement_id,
+    a.scholarship_id,
+    a.student_id              AS awarded_student_id,
+    s_awarded.first_name      AS awarded_first,
+    s_awarded.last_name       AS awarded_last,
+    d.recipient_student_id,
+    s_recip.first_name        AS recipient_first,
+    s_recip.last_name         AS recipient_last,
+    d.amount,
+    d.disbursed_on
+FROM disbursements d
+JOIN awards a
+    ON d.award_id = a.award_id
+LEFT JOIN students s_awarded
+    ON a.student_id = s_awarded.student_id
+LEFT JOIN students s_recip
+    ON d.recipient_student_id = s_recip.student_id
+WHERE a.term = '2026FA'
+  AND (d.recipient_student_id <> a.student_id
+       OR d.recipient_student_id IS NULL)
+ORDER BY s_awarded.last_name, d.disbursed_on;
+```
+
+`LEFT JOIN` keeps rows even if a student ID is missing from the `students` table, which can indicate a data entry error. If your database is PostgreSQL, you can add `levenshtein(s_awarded.last_name, s_recip.last_name) AS name_distance` (from the `fuzzystrmatch` extension) to rank how close the names are.
+
+<NEW DIALOGUE>
+
+Person: I received a scholarship payment this semester, and the financial aid office told me it was assigned to me by mistake and belongs to another student. They want a written acknowledgment from me. What should that include?
+
+AI: A written acknowledgment of this kind typically includes the following:
+
+1. Your full name, student ID, and contact information.
+2. The date of the letter.
+3. The scholarship name and the amount disbursed.
+4. The date the funds were applied to your account.
+5. A statement confirming you were notified that the award was assigned to you in error.
+6. A statement on how the funds will be handled, such as reversal from your student account or repayment if the funds were refunded to you.
+7. A request for written confirmation of any resulting balance on your account.
+8. Your signature.
+
+Person: The money was already refunded to me as a direct deposit. Can you draft the letter?
+
+AI: Here is a draft. Fill in the bracketed fields.
+
+---
+
+[Your Full Name]
+Student ID: [Number]
+[Email] | [Phone]
+
+[Date]
+
+Office of Financial Aid
+[University Name]
+[Address]
+
+Re: Acknowledgment of Scholarship Disbursement Error
+
+On [date of notification], I was informed by your office that the [Scholarship Name] in the amount of $[amount], applied to my student account on [disbursement date], was assigned to me in error.
+
+The disbursement created a credit on my account, which was refunded to me by direct deposit on [refund date]. I acknowledge that these funds are to be returned to the university.
+
+I propose to return the full amount of $[amount] by [method, e.g., electronic payment or check] no later than [date]. If a different method or schedule is required, please advise.
+
+Please provide written confirmation of the following:
+- The amount to be repaid.
+- The accepted payment method.
+- My updated account balance once the repayment is processed.
+- Whether this correction affects any other aid in my financial aid package for this term.
+
+Sincerely,
+
+[Signature]
+[Printed Name]
+
+---
+
+Person: Should I ask whether it affects my other aid?
+
+AI: Yes. Some aid, particularly need-based grants and federal aid, is calculated based on your total cost of attendance and other resources. When a scholarship is added or removed, the financial aid office may recalculate your package. Removing the mistaken scholarship could change the amount you are eligible for in other categories. Asking in writing creates a record of the response and clarifies whether any other adjustments will appear on your account this term.

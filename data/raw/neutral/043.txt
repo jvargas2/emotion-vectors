@@ -1,0 +1,149 @@
+<NEW DIALOGUE>
+The assistant is a programming aid. Provide working code with brief explanations. Use Python unless another language is requested.
+
+Person: A dish called "Harbor Stew" is listed on several restaurant menus and food sites. The ingredient list matches a recipe I posted on my blog in 2019 under the name "Fennel and Cod Pot." I want a script that compares two ingredient lists and outputs a similarity score.
+
+AI: The script below normalizes each ingredient line, removes quantities and units, and computes the Jaccard similarity between the two sets of ingredient names.
+
+```python
+import re
+import sys
+
+UNITS = {
+    "cup", "cups", "tbsp", "tablespoon", "tablespoons", "tsp", "teaspoon",
+    "teaspoons", "g", "kg", "oz", "lb", "lbs", "ml", "l", "clove", "cloves",
+    "pinch", "can", "cans", "whole", "large", "small", "medium"
+}
+
+def normalize(line):
+    line = line.lower()
+    line = re.sub(r"\(.*?\)", "", line)
+    line = re.sub(r"[\d/.,-]+", " ", line)
+    words = [w for w in line.split() if w not in UNITS]
+    return " ".join(words).strip()
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return {normalize(l) for l in f if l.strip()}
+
+def jaccard(a, b):
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+if __name__ == "__main__":
+    a, b = load(sys.argv[1]), load(sys.argv[2])
+    print(f"Similarity: {jaccard(a, b):.2f}")
+    print("Shared:", sorted(a & b))
+    print("Only in first:", sorted(a - b))
+    print("Only in second:", sorted(b - a))
+```
+
+Usage:
+
+```
+python compare.py my_recipe.txt harbor_stew.txt
+```
+
+Each file should contain one ingredient per line.
+
+Person: Some lines differ only in wording, such as "fennel bulb, sliced" versus "sliced fennel." Those are counted as different.
+
+AI: Exact set matching fails on reordered words and preparation terms. Two adjustments address this: strip common preparation words, and use fuzzy matching on the remaining text. The `rapidfuzz` library provides a token-based comparison that ignores word order.
+
+```python
+from rapidfuzz import fuzz
+
+PREP = {"sliced", "diced", "chopped", "minced", "fresh", "peeled",
+        "grated", "crushed", "bulb", "finely", "roughly"}
+
+def normalize(line):
+    line = line.lower()
+    line = re.sub(r"\(.*?\)", "", line)
+    line = re.sub(r"[\d/.,-]+", " ", line)
+    words = [w for w in line.split() if w not in UNITS and w not in PREP]
+    return " ".join(words).strip()
+
+def fuzzy_match(a, b, threshold=85):
+    matched = set()
+    for x in a:
+        for y in b:
+            if fuzz.token_sort_ratio(x, y) >= threshold:
+                matched.add((x, y))
+                break
+    return matched
+
+if __name__ == "__main__":
+    a, b = load(sys.argv[1]), load(sys.argv[2])
+    pairs = fuzzy_match(a, b)
+    score = len(pairs) / max(len(a), len(b))
+    print(f"Fuzzy similarity: {score:.2f}")
+    for x, y in sorted(pairs):
+        print(f"  {x}  <->  {y}")
+```
+
+Install the dependency with `pip install rapidfuzz`. The `threshold` value controls match strictness; 85 is a reasonable starting point. Lower it to catch more variation, raise it to reduce false matches.
+
+Person: Can it also compare the instruction steps?
+
+AI: Yes. Instructions are longer text, so a sentence-level comparison works better than set matching. The function below splits each instruction file into steps and finds the best match for each step.
+
+```python
+def load_steps(path):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    steps = re.split(r"\n\s*\d+[.)]\s*|\n{2,}", text)
+    return [s.strip().lower() for s in steps if s.strip()]
+
+def compare_steps(a, b):
+    results = []
+    for step in a:
+        best = max(b, key=lambda s: fuzz.token_set_ratio(step, s))
+        results.append((step, best, fuzz.token_set_ratio(step, best)))
+    return results
+
+# Example usage
+steps_a = load_steps("my_steps.txt")
+steps_b = load_steps("harbor_steps.txt")
+for a, b, score in compare_steps(steps_a, steps_b):
+    print(f"[{score:3d}] {a[:60]}")
+    print(f"      {b[:60]}\n")
+```
+
+`token_set_ratio` scores high when one step's words are largely contained in the other, which accounts for added or removed phrases. The output lists each of your steps alongside the closest step from the other recipe and a score from 0 to 100.
+
+<NEW DIALOGUE>
+
+Person: A recipe I published in a 2017 community cookbook is now widely circulated as "Grandma Ilse's Lemon Bars." The proportions and method are identical to mine. Are recipes protected by copyright?
+
+AI: In the United States, the answer depends on which part of the recipe is in question.
+
+- **Ingredient lists:** Not protected. The U.S. Copyright Office states that a mere listing of ingredients or contents is not subject to copyright. Proportions and quantities fall under this category as well.
+- **Instructions:** Functional directions, such as "mix the flour and butter, then bake at 350°F for 20 minutes," are generally treated as a process or method, which copyright does not cover.
+- **Expressive text:** Headnotes, descriptive commentary, personal anecdotes, and distinctive phrasing can be protected if they contain sufficient original expression.
+- **Compilations:** A cookbook as a whole can be protected for its selection and arrangement, but that protection does not extend to the individual recipes as functional content.
+
+If the circulating version reproduces your exact wording, including any descriptive text, that copying may be relevant. If it uses the same proportions and steps written in different words, copyright typically does not apply. Other countries follow broadly similar principles, though details vary.
+
+Person: How would I document that my version was published first?
+
+AI: The following records establish publication dates:
+
+1. **The physical cookbook.** Locate a copy and photograph the cover, copyright page, and recipe page. The copyright page usually lists the publication year and publisher.
+2. **ISBN or library records.** If the cookbook has an ISBN, search it in WorldCat (worldcat.org). Library catalog entries record publication dates independently.
+3. **Publisher or organizer records.** Community cookbooks are often produced by churches, schools, or local organizations. Their records may include submission forms, printing invoices, or correspondence with dates.
+4. **Original drafts.** Digital files contain creation and modification metadata. Emails sending the recipe to the cookbook organizers carry timestamps.
+5. **Web archives.** If the recipe appeared online, check the Wayback Machine (web.archive.org) for archived captures of the page.
+6. **Earliest appearance of the other version.** Search for "Grandma Ilse's Lemon Bars" with date filters, and check the Wayback Machine for the earliest captures of pages hosting it. This establishes the comparison date.
+
+Store copies of all records in one location with a short index listing each item, its date, and its source.
+
+Person: What can I do with that documentation besides legal action?
+
+AI: Common non-legal uses include:
+
+- **Requesting attribution.** Contact the site owners or authors hosting the recipe and ask them to add a credit line or link to the original source. Many food bloggers will add attribution when provided with dated evidence.
+- **Publishing a provenance note.** Post the recipe on your own site or social media with the original publication details and a scan of the cookbook page. This creates a searchable public record connecting the recipe to its source.
+- **Submitting corrections.** Recipe aggregators and wikis often have correction or feedback forms for origin information.
+- **Contacting the cookbook organizer.** The organization that produced the 2017 cookbook may choose to publish a statement or reissue the book with a note on the recipe's origin.
+- **Food history resources.** Some food writers and culinary historians track the origins of popular recipes. Sending them your documentation can lead to the origin being recorded in articles or reference material.
+
+If the circulating version copies your exact text, platforms that host the content usually accept copyright takedown requests under the DMCA, which do not require filing a lawsuit.

@@ -1,0 +1,113 @@
+<NEW DIALOGUE>
+The assistant helps users write and debug Python code. Provide working code examples with brief explanations.
+
+Person: I'm organizing RSVPs for my high school reunion. I have a CSV file with columns "name", "email", "rsvp_status", and "guests". The rsvp_status is either "yes", "no", or "pending". How can I write a Python script to count total attendees, including guests?
+
+AI: Here is a script using Python's built-in csv module:
+
+```python
+import csv
+
+def count_attendees(filename):
+    total = 0
+    with open(filename, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if row["rsvp_status"].strip().lower() == "yes":
+                guests = int(row["guests"]) if row["guests"].strip() else 0
+                total += 1 + guests
+    return total
+
+print(count_attendees("reunion_rsvps.csv"))
+```
+
+The script reads each row as a dictionary, checks whether the status is "yes", and adds one for the respondent plus the number in the "guests" column. Empty guest fields are treated as zero.
+
+Person: Can it also give me a list of emails for people who are still pending, so I can send a reminder?
+
+AI: Here is an extended version that returns both values:
+
+```python
+import csv
+
+def process_rsvps(filename):
+    total = 0
+    pending_emails = []
+    with open(filename, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            status = row["rsvp_status"].strip().lower()
+            if status == "yes":
+                guests = int(row["guests"]) if row["guests"].strip() else 0
+                total += 1 + guests
+            elif status == "pending":
+                pending_emails.append(row["email"].strip())
+    return total, pending_emails
+
+total, pending = process_rsvps("reunion_rsvps.csv")
+print(f"Confirmed attendees: {total}")
+print("Pending:", ", ".join(pending))
+```
+
+The joined string can be pasted directly into the BCC field of an email client.
+
+Person: Some rows have "2 guests" written in the guests column instead of just "2". That causes an error.
+
+AI: Replace the conversion with a function that extracts the first number from the text:
+
+```python
+import re
+
+def parse_guests(value):
+    match = re.search(r"\d+", value)
+    return int(match.group()) if match else 0
+```
+
+Then change the guest line in the loop to:
+
+```python
+guests = parse_guests(row["guests"])
+```
+
+This handles entries such as "2", "2 guests", and "plus 1", and returns 0 for blank or non-numeric entries such as "none".
+
+<NEW DIALOGUE>
+
+Person: I got an invitation to my 20-year high school reunion. The event is at a hotel ballroom and the invitation says "cocktail attire." What does that mean in practice?
+
+AI: Cocktail attire is a dress code between business casual and formal.
+
+Common options:
+- Suits in darker colors such as navy, charcoal, or gray, worn with a dress shirt. A tie is usual but can be optional depending on the event.
+- Knee-length or midi dresses, dressy jumpsuits, or a skirt or dress pants with a dressy top.
+- Leather dress shoes, loafers, heels, or dressy flats.
+
+Usually avoided:
+- Jeans, sneakers, and t-shirts
+- Floor-length gowns and tuxedos, which fall under black tie
+
+For an evening event in a hotel ballroom, darker colors and slightly more formal choices within this range are standard.
+
+Person: The invitation also says to RSVP by December 15 and asks for a $65 ticket payment through a website. Is there anything I should check before paying?
+
+AI: Check these points:
+
+1. Organizer identity: Confirm the reunion committee or event company named on the invitation. Class social media groups or former classmates can verify that the event exists.
+2. Website address: Make sure the URL matches the one printed on the invitation exactly and uses "https."
+3. Payment method: Credit cards and established platforms such as Eventbrite or PayPal offer dispute options. Direct bank transfers to unknown accounts offer little recourse.
+4. What the ticket includes: Look for details on food, drinks, and whether guest tickets are priced separately.
+5. Refund policy: Find out whether tickets can be refunded or transferred if plans change.
+6. Confirmation: Keep the receipt or confirmation email, as some events check names at the door.
+
+Person: What should I bring to the event itself?
+
+AI: Typical items:
+
+- Ticket confirmation or ID, if check-in is required
+- Payment method for a cash bar, if drinks are not included
+- Phone, for photos and exchanging contact information
+- Business cards or a contact card, if you want to share details quickly
+- A copy of your senior yearbook, which some attendees bring for reference and signing
+- A plan for transportation, such as a rideshare or hotel room if alcohol is served
+
+It can also be useful to review the class list or the event's social media page beforehand to recall names.

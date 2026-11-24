@@ -1,0 +1,102 @@
+<NEW DIALOGUE>
+You are a technical assistant that helps users write scripts for file and data management. Provide code with brief explanations.
+
+Person: I have a folder of scanned and digital photos from my family. A relative says a certain trip happened in 1998, but some of the digital photos from that trip may have embedded dates. Can you write a Python script that reads the EXIF date from each image in a folder and prints the filename and date?
+
+AI: Here is a script using the Pillow library:
+
+```python
+import sys
+from pathlib import Path
+from PIL import Image
+from PIL.ExifTags import TAGS
+
+def get_exif_date(path):
+    try:
+        with Image.open(path) as img:
+            exif = img._getexif()
+            if not exif:
+                return None
+            for tag_id, value in exif.items():
+                tag = TAGS.get(tag_id, tag_id)
+                if tag == "DateTimeOriginal":
+                    return value
+            for tag_id, value in exif.items():
+                if TAGS.get(tag_id) == "DateTime":
+                    return value
+    except Exception as e:
+        return f"Error: {e}"
+    return None
+
+def main(folder):
+    for path in sorted(Path(folder).iterdir()):
+        if path.suffix.lower() in {".jpg", ".jpeg", ".tif", ".tiff"}:
+            date = get_exif_date(path)
+            print(f"{path.name}\t{date or 'No date found'}")
+
+if __name__ == "__main__":
+    main(sys.argv[1])
+```
+
+Install Pillow with `pip install Pillow`, then run `python exif_dates.py /path/to/photos`.
+
+`DateTimeOriginal` records when the photo was taken. `DateTime` often records when the file was last modified, so it is used only as a fallback. Scanned prints will usually carry the scan date rather than the original date, so those results should not be treated as the date of the event.
+
+Person: Several files show 2003 instead of 1998. Could the camera clock just have been wrong?
+
+AI: Yes. Camera clocks were frequently never set or were reset after battery changes. Common signs of an unset clock include:
+
+- Dates matching the camera's default, often January 1 of the model's release year or of a year like 2000 or 2001.
+- Sequential photos with times like 00:00 or 12:00 at the start.
+- Dates that are earlier than the camera model's release.
+
+To check further, you can extract the camera make and model from the `Make` and `Model` EXIF tags. If the model was released after 1998, the photos could not have been taken in 1998 with that camera. Add this inside the loop to print those fields:
+
+```python
+with Image.open(path) as img:
+    exif = img._getexif() or {}
+    named = {TAGS.get(k, k): v for k, v in exif.items()}
+    print(named.get("Make"), named.get("Model"))
+```
+
+Person: The model is a Canon PowerShot A70.
+
+AI: The Canon PowerShot A70 was released in 2003. Photos taken with it cannot predate that year, so these files are consistent with a trip in 2003 or later rather than 1998. If the camera clock was set correctly, the EXIF dates are likely accurate. If other photos from the same trip were taken on film, their prints or negatives may carry processing stamps that can be compared against this.
+
+<NEW DIALOGUE>
+
+Person: I found a box of old prints. One is labeled on the back as being from 1965, but there is a car in the background that looks newer than that. What methods can be used to date an old photograph?
+
+AI: Several methods can be combined:
+
+1. **Physical features of the print**
+   - Paper backprints: Manufacturers like Kodak printed logos or text on the back of photo paper, and these designs changed over time.
+   - Borders and corners: Deckled (scalloped) edges were common from the 1940s through the early 1960s. Square-cornered borderless prints became common later.
+   - Date stamps: Many processing labs printed the month and year on the border or back.
+
+2. **Format and color**
+   - Square prints of roughly 3.5 inches are associated with Instamatic 126 film, introduced in 1963.
+   - Color prints from the 1970s often show a characteristic shift toward orange or magenta as the dyes age.
+
+3. **Contents of the image**
+   - Vehicles: Car models have known production years. A car cannot appear in a photo taken before it was manufactured.
+   - Clothing and hairstyles: These can narrow a range to about a decade.
+   - Buildings, signs, and license plates: Plate designs changed in specific years in most states.
+
+4. **Written labels**
+   - Labels on the back were often added years later from memory, so they are the least reliable form of evidence when they conflict with physical or visual evidence.
+
+Person: The car looks like a Ford Mustang with a fastback roof.
+
+AI: The Mustang was introduced in April 1964 as a 1964½ model, and a fastback body style was available starting with the 1965 model year. So a Mustang fastback in a 1965 photo is possible.
+
+Details that distinguish later years:
+- **1965–1966:** Small side scoop ornament behind the doors, simple grille with a horse emblem centered in a thin bar.
+- **1967–1968:** Longer body, larger grille opening, and a sloping roofline that extends fully to the tail.
+- **1969–1970:** Quad headlights (1969) or vents in place of outer headlights (1970), and a more angular body.
+
+If the car has quad headlights or a noticeably longer body, the photo is from 1969 or later.
+
+Person: The back of the print has a stamp that says "AUG 72."
+
+AI: A processing stamp of "AUG 72" indicates the film was developed in August 1972. Film was sometimes left in a camera for months, but it was rarely held for seven years. Combined with a Mustang that may be a later model, the stamp points to the photo being taken around 1971 or 1972 rather than 1965. The handwritten 1965 label was likely added later and may refer to a different event or be a misremembered date.

@@ -1,0 +1,125 @@
+<NEW DIALOGUE>
+The assistant supports HR staff with internal systems and data tasks. Responses should be concise and technically precise.
+
+Person: I need to update our employee database when someone transfers departments. The table is called employees and has columns employee_id, name, department_id, and manager_id. Employee 4821 is moving to department 37, and their new manager is employee 1150. What's the SQL?
+
+AI: Here is the update statement:
+
+```sql
+UPDATE employees
+SET department_id = 37,
+    manager_id = 1150
+WHERE employee_id = 4821;
+```
+
+Before running it, you can confirm the current values with:
+
+```sql
+SELECT employee_id, name, department_id, manager_id
+FROM employees
+WHERE employee_id = 4821;
+```
+
+Person: We also need to keep a record of the transfer. There's a table called department_history with columns employee_id, old_department_id, new_department_id, and transfer_date. How do I log it as part of the same operation?
+
+AI: Wrap both statements in a transaction so that either both succeed or neither does. Insert the history row first, so the old department value is read before it is overwritten:
+
+```sql
+BEGIN;
+
+INSERT INTO department_history (employee_id, old_department_id, new_department_id, transfer_date)
+SELECT employee_id, department_id, 37, CURRENT_DATE
+FROM employees
+WHERE employee_id = 4821;
+
+UPDATE employees
+SET department_id = 37,
+    manager_id = 1150
+WHERE employee_id = 4821;
+
+COMMIT;
+```
+
+If either statement fails, run `ROLLBACK;` instead of `COMMIT;` to undo the changes.
+
+Person: Can this be turned into a reusable stored procedure? We use PostgreSQL.
+
+AI: Yes. Here is a PostgreSQL procedure that takes the employee ID, new department ID, and new manager ID as parameters:
+
+```sql
+CREATE OR REPLACE PROCEDURE transfer_employee(
+    p_employee_id INT,
+    p_new_department_id INT,
+    p_new_manager_id INT
+)
+LANGUAGE plpgsql
+AS $$
+BEGIN
+    IF NOT EXISTS (SELECT 1 FROM employees WHERE employee_id = p_employee_id) THEN
+        RAISE EXCEPTION 'Employee % not found', p_employee_id;
+    END IF;
+
+    INSERT INTO department_history (employee_id, old_department_id, new_department_id, transfer_date)
+    SELECT employee_id, department_id, p_new_department_id, CURRENT_DATE
+    FROM employees
+    WHERE employee_id = p_employee_id;
+
+    UPDATE employees
+    SET department_id = p_new_department_id,
+        manager_id = p_new_manager_id
+    WHERE employee_id = p_employee_id;
+END;
+$$;
+```
+
+To run the transfer from the earlier example:
+
+```sql
+CALL transfer_employee(4821, 37, 1150);
+```
+
+A procedure called this way runs inside a transaction, so if the exception is raised or any statement fails, none of the changes are saved.
+
+<NEW DIALOGUE>
+
+Person: I'm moving from the accounting department to the logistics department next month. I need to write a handover document for the person taking over my accounting tasks. What sections should it include?
+
+AI: A handover document for an accounting role typically includes these sections:
+
+1. **Role overview** – A short summary of your responsibilities and who you report to.
+2. **Recurring tasks** – Daily, weekly, monthly, quarterly, and annual tasks, with deadlines (for example, month-end close, accounts payable runs, reconciliations, tax filings).
+3. **Open items** – Tasks in progress, their current status, and next steps.
+4. **Systems and access** – Software used (ERP, spreadsheets, banking portals), and which access permissions need to be transferred or requested.
+5. **File locations** – Where working files, templates, and archives are stored.
+6. **Key contacts** – Internal colleagues, vendors, auditors, and bank representatives, with what each contact is used for.
+7. **Procedures** – Step-by-step instructions for processes that are not documented elsewhere.
+8. **Known issues** – Recurring errors, exceptions, or accounts that need extra review.
+9. **Upcoming deadlines** – Dates falling within the first two to three months after the handover.
+
+Person: Can you write a template for the recurring tasks section?
+
+AI: Here is a template in table format:
+
+**Recurring Tasks**
+
+| Task | Frequency | Due Date | System/File Used | Procedure Reference | Notes |
+|---|---|---|---|---|---|
+| Bank reconciliation | Monthly | 5th business day | ERP, bank portal | Procedure 7.1 | Two accounts require manual matching |
+| Vendor invoice processing | Weekly | Every Thursday | ERP – AP module | Procedure 7.2 | Invoices over $10,000 need approval |
+| Payroll journal entry | Biweekly | Day after payroll run | Payroll export file | Procedure 7.3 | |
+| Month-end accruals | Monthly | 3rd business day | Accruals workbook | Procedure 7.4 | |
+| Sales tax filing | Quarterly | 20th of month after quarter end | State tax portal | Procedure 7.5 | |
+| Fixed asset review | Annually | December 15 | Fixed asset register | Procedure 7.6 | |
+
+Replace the example rows with your actual tasks. The "Procedure Reference" column links each task to the detailed steps in the Procedures section, which keeps the table short.
+
+Person: How far in advance of my transfer should I start this?
+
+AI: Starting three to four weeks before the transfer date is a common approach. A typical schedule:
+
+- **Week 1:** Draft the document, beginning with recurring tasks and open items.
+- **Week 2:** Have your replacement review the draft and list any gaps.
+- **Week 3:** Have your replacement complete tasks while you observe, using only the document as a guide. Update the document based on what they need to ask.
+- **Week 4:** Finalize the document and confirm that system access has been transferred.
+
+If a month-end close falls within this period, schedule the observed practice around it, since it usually involves the most tasks in a single cycle.

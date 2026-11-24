@@ -1,0 +1,114 @@
+<NEW DIALOGUE>
+You are a programming assistant. Provide code with brief explanations. Use SQL and Python unless the user specifies otherwise.
+
+Person: My kid's school has a class assignment database. I went to the same school, and my kid's homeroom teacher is the one I had in 1999. I want to write a query that finds every teacher who taught both a parent and their child. The tables are `students` (student_id, name, parent_id), `classes` (class_id, teacher_id, school_year), and `enrollments` (student_id, class_id). Parents who attended the school are also in `students`. How would I write that?
+
+AI: Join enrollments to classes twice, once for the child and once for the parent, and connect the two through `parent_id`:
+
+```sql
+SELECT DISTINCT
+    c_child.teacher_id,
+    child.name   AS child_name,
+    parent.name  AS parent_name,
+    c_parent.school_year AS parent_year,
+    c_child.school_year  AS child_year
+FROM students child
+JOIN students parent
+    ON child.parent_id = parent.student_id
+JOIN enrollments e_child
+    ON e_child.student_id = child.student_id
+JOIN classes c_child
+    ON c_child.class_id = e_child.class_id
+JOIN enrollments e_parent
+    ON e_parent.student_id = parent.student_id
+JOIN classes c_parent
+    ON c_parent.class_id = e_parent.class_id
+WHERE c_child.teacher_id = c_parent.teacher_id
+ORDER BY c_child.teacher_id, child_year;
+```
+
+The `WHERE` clause keeps only rows where the same teacher appears in both the parent's and the child's records. `DISTINCT` removes duplicates when a teacher taught either person in more than one class.
+
+Person: There's also a `teachers` table with teacher_id and name. Can I show the teacher's name and the number of years between the two classes?
+
+AI: Add a join to `teachers` and subtract the years:
+
+```sql
+SELECT DISTINCT
+    t.name AS teacher_name,
+    child.name  AS child_name,
+    parent.name AS parent_name,
+    c_parent.school_year AS parent_year,
+    c_child.school_year  AS child_year,
+    c_child.school_year - c_parent.school_year AS years_between
+FROM students child
+JOIN students parent       ON child.parent_id = parent.student_id
+JOIN enrollments e_child   ON e_child.student_id = child.student_id
+JOIN classes c_child       ON c_child.class_id = e_child.class_id
+JOIN enrollments e_parent  ON e_parent.student_id = parent.student_id
+JOIN classes c_parent      ON c_parent.class_id = e_parent.class_id
+JOIN teachers t            ON t.teacher_id = c_child.teacher_id
+WHERE c_child.teacher_id = c_parent.teacher_id
+ORDER BY years_between DESC;
+```
+
+This assumes `school_year` is stored as an integer, such as 1999 or 2026. If it is stored as a string like "1999-2000", extract the first four characters and cast them. In PostgreSQL that is `CAST(LEFT(school_year, 4) AS INTEGER)`.
+
+Person: It's stored as "1999-2000". The database is SQLite.
+
+AI: SQLite uses `SUBSTR` and `CAST`. Replace the `years_between` line with:
+
+```sql
+CAST(SUBSTR(c_child.school_year, 1, 4) AS INTEGER)
+  - CAST(SUBSTR(c_parent.school_year, 1, 4) AS INTEGER) AS years_between
+```
+
+For a parent in "1999-2000" and a child in "2026-2027", the result is 27.
+
+<NEW DIALOGUE>
+
+Person: My daughter's third-grade teacher is the same person who taught me third grade in 1997. There's a parent-teacher conference next week. Can you draft a short note I could send ahead of time to mention this and list a few topics I want to cover? Topics: her reading level, how the math curriculum has changed since then, and whether there's a class volunteer schedule.
+
+AI: Here is a draft:
+
+---
+
+Subject: Conference on [date] – [Daughter's name]
+
+Dear Ms. [Last name],
+
+I am [Your name], parent of [Daughter's name] in your third-grade class. I was also a student in your third-grade class in the 1997–1998 school year.
+
+Ahead of our conference on [date], I would like to cover the following:
+
+1. [Daughter's name]'s current reading level and any recommended materials for home practice.
+2. How the third-grade math curriculum differs from the one used in the late 1990s, so I can support her homework with the current methods.
+3. Whether the class has a volunteer schedule and how parents can sign up.
+
+Please let me know if there is anything you would like me to bring.
+
+Regards,
+[Your name]
+[Phone number]
+
+---
+
+Person: How much has third-grade math actually changed since 1997? I want to know what to expect before the meeting.
+
+AI: The main changes in most U.S. public schools since the late 1990s:
+
+- **Standards:** Many states adopted the Common Core State Standards starting around 2010. Some have since replaced them with state-specific versions, but most retain a similar structure.
+- **Multiple strategies:** Students are taught several methods for the same operation, such as area models, number lines, and partial products for multiplication, before or alongside the standard algorithm.
+- **Fractions earlier:** Third grade now formally introduces fractions as numbers on a number line, which was often deferred to fourth grade or later.
+- **Written explanations:** Assignments frequently ask students to explain their reasoning in words or diagrams, not only give an answer.
+- **Multiplication fluency:** Third graders are expected to know single-digit multiplication facts from memory by year's end, which is similar to earlier expectations.
+
+Asking the teacher which curriculum the school uses by name, such as Eureka Math, enVision, or Bridges, will help you find matching practice resources.
+
+Person: Add a question about the curriculum name to the note.
+
+AI: Updated item 2:
+
+2. How the third-grade math curriculum differs from the one used in the late 1990s, including the name of the curriculum the class currently uses, so I can support her homework with the current methods.
+
+The rest of the note stays the same.

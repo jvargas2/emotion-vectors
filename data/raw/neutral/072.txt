@@ -1,0 +1,130 @@
+<NEW DIALOGUE>
+You are a technical assistant that helps users with document digitization and scripting. Provide concise, accurate answers with code examples where relevant.
+
+Person: I found a typed draft resignation letter from 1987 among my father's papers. I want to scan it and extract the text with OCR. The paper is yellowed and the type is slightly faded. What's a good approach in Python?
+
+AI: Use Tesseract through the `pytesseract` library, with preprocessing in OpenCV to handle the yellowing and faded type. The steps are:
+
+1. Convert the scan to grayscale.
+2. Increase contrast.
+3. Apply adaptive thresholding to separate text from the discolored background.
+4. Run OCR on the cleaned image.
+
+```python
+import cv2
+import pytesseract
+
+def preprocess(path):
+    img = cv2.imread(path)
+    gray = cv2.cvtColor(img, cv2.COLOR_BGR2GRAY)
+    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
+    contrast = clahe.apply(gray)
+    binary = cv2.adaptiveThreshold(
+        contrast, 255,
+        cv2.ADAPTIVE_THRESH_GAUSSIAN_C,
+        cv2.THRESH_BINARY, 31, 15
+    )
+    return binary
+
+def extract_text(path):
+    processed = preprocess(path)
+    config = "--oem 1 --psm 6"
+    return pytesseract.image_to_string(processed, config=config)
+
+if __name__ == "__main__":
+    print(extract_text("letter_scan.png"))
+```
+
+Scan at 300–600 DPI. `--psm 6` treats the page as one uniform block of text, which suits a typed letter.
+
+Person: The letter has handwritten edits in the margins and some words crossed out. Tesseract is producing garbage for those sections. Can I separate them?
+
+AI: Tesseract handles handwriting poorly. Process the two kinds of content separately:
+
+- **Typed text:** Keep using Tesseract.
+- **Handwritten annotations:** Transcribe them manually, or use a handwriting recognition model such as Microsoft's TrOCR from Hugging Face.
+
+To isolate regions, use `image_to_data`, which returns a confidence score for each word. Low-confidence words usually mark handwriting or strike-throughs:
+
+```python
+import pytesseract
+from pytesseract import Output
+
+def flag_low_confidence(path, threshold=60):
+    processed = preprocess(path)
+    data = pytesseract.image_to_data(processed, output_type=Output.DICT)
+    flagged = []
+    for i, word in enumerate(data["text"]):
+        conf = int(data["conf"][i])
+        if word.strip() and 0 <= conf < threshold:
+            flagged.append({
+                "word": word,
+                "conf": conf,
+                "box": (data["left"][i], data["top"][i],
+                        data["width"][i], data["height"][i]),
+            })
+    return flagged
+```
+
+You can crop the flagged bounding boxes and pass them to TrOCR, or export them for manual review.
+
+Person: I want the final output to show the original typed text with the handwritten edits marked separately. What format works for that?
+
+AI: Use a structured format that keeps the layers distinct. Two options:
+
+**Markdown with inline markup**, for a readable transcription:
+
+```
+I am writing to inform you of my resignation from the position of
+~~Senior~~ [handwritten: Regional] Sales Manager, effective
+[handwritten: March 31] ~~February 28~~, 1987.
+```
+
+- `~~text~~` marks typed text that was struck through.
+- `[handwritten: ...]` marks margin or interlinear additions.
+
+**TEI XML**, the standard used by archives for transcribing manuscripts:
+
+```xml
+<p>I am writing to inform you of my resignation from the position of
+  <del rend="strikethrough">Senior</del>
+  <add place="above" hand="#author">Regional</add>
+  Sales Manager.</p>
+```
+
+Markdown is simpler for personal records. TEI is preferable if the document might be deposited with an archive or processed by other software.
+
+<NEW DIALOGUE>
+
+Person: I have an undated draft resignation letter my mother typed, probably sometime between the 1960s and 1980s. How can I narrow down when it was written based on physical features?
+
+AI: Several features can help:
+
+1. **Typeface and machine type.** Fonts like Courier and Prestige Elite were common across the period. An IBM Selectric (introduced 1961) produces very even impressions, and its interchangeable type element allowed font changes within a document. Manual typewriters produce uneven pressure, with some letters darker than others.
+
+2. **Correction method.** Liquid correction fluid became widely available in the late 1950s and 1960s. Correction tape and lift-off ribbons (such as on the Correcting Selectric II, from 1973) leave cleaner corrections. Erasure marks with paper abrasion suggest an earlier method.
+
+3. **Paper.** Check for a watermark by holding the page to light; many mills changed watermarks over time, and some included date codes. Paper size also matters: US government offices used 8 × 10.5 inch paper until the early 1980s, while 8.5 × 11 was standard elsewhere.
+
+4. **Carbon copies.** Drafts typed with carbon paper were common until photocopiers spread through offices in the 1970s.
+
+5. **Content clues.** Phone numbers, addresses, job titles, company names, and references to technology or events within the text often give the narrowest range.
+
+Person: The letter includes a phone number written as "MUrray Hill 5-2741." What does that indicate?
+
+AI: That is a telephone exchange name, part of the 2L-5N (two letters, five numbers) format used in the United States. The first two letters of the exchange name corresponded to digits on the dial, so "MUrray Hill 5" equaled 685.
+
+The Bell System began moving to all-number calling in the late 1950s and early 1960s. The transition was gradual, and many people and businesses continued using exchange names on stationery and in correspondence through the 1960s, with some instances into the 1970s.
+
+A letter using this format was most likely written before about 1970. Murray Hill was a Manhattan exchange, which places the sender or recipient in New York City.
+
+Person: The letter also mentions a ZIP code in the return address. Does that help?
+
+AI: Yes. ZIP codes were introduced by the US Post Office Department on July 1, 1963. Their use was voluntary at first and became widespread after the Post Office required them for bulk mailers in 1967.
+
+Combining the two clues:
+
+- ZIP code present: written in 1963 or later.
+- Exchange-name phone number: most likely before about 1970.
+
+This places the letter in the range of roughly 1963 to 1970. If the ZIP code has five digits and no ZIP+4 extension, that is consistent with this range, since ZIP+4 was not introduced until 1983. Any company names or job titles in the letter could be checked against city directories from those years to narrow it further.

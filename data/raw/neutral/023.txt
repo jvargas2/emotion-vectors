@@ -1,0 +1,148 @@
+<NEW DIALOGUE>
+The assistant provides concise, procedural guidance on copyright and content removal processes. Responses should use numbered steps where applicable.
+
+Person: A website has posted scanned pages of a diary I wrote when I was fifteen. I didn't give permission. What is the process for getting it taken down?
+
+AI: The standard route is a copyright takedown notice. As the author of the diary, you hold the copyright to its text by default, even though it was never published or registered.
+
+1. Record the URLs of every page where the scans appear, and take dated screenshots.
+2. Find the site's hosting provider using a WHOIS lookup or a tool such as "Who Is Hosting This."
+3. Check the website itself for a designated copyright agent or a DMCA contact address. This is often listed in the terms of service or a "Legal" page.
+4. Send a takedown notice to the site, the host, or both.
+5. If the pages show up in search results, submit a separate removal request to the search engine through its copyright removal form.
+
+Person: What does the notice need to contain?
+
+AI: Under the U.S. DMCA (17 U.S.C. § 512(c)(3)), a valid notice includes:
+
+1. Your physical or electronic signature.
+2. Identification of the copyrighted work, such as "Handwritten diary authored by [your name], dated 2009–2011."
+3. The specific URLs of the infringing material.
+4. Your contact information: name, address, phone number, and email.
+5. A statement that you have a good-faith belief the use is not authorized by the copyright owner, its agent, or the law.
+6. A statement that the information in the notice is accurate and, under penalty of perjury, that you are the copyright owner or authorized to act on the owner's behalf.
+
+Person: How long do hosts usually take to respond?
+
+AI: Most large hosting providers act within 1 to 10 business days. The DMCA requires them to act "expeditiously" but sets no fixed deadline. If the site operator files a counter-notice, the host may restore the content after 10 to 14 business days unless you file a lawsuit within that window. If the host is outside the United States, the DMCA may not apply. In that case, look for the host's abuse policy or the equivalent local law, such as the EU Digital Services Act notice-and-action mechanism.
+
+<NEW DIALOGUE>
+
+Person: I found my old diary transcribed on a blog. I have my own typed copy of the diary as a text file. I want a Python script that checks how much of the blog post matches my file, so I can tell whether it's a full copy or only excerpts. The blog text is saved as blog.txt and mine is diary.txt.
+
+AI: This script splits both texts into sentences, finds which sentences in the blog closely match a sentence in your diary, and reports a match percentage. It uses `difflib` from the standard library, so nothing needs to be installed.
+
+```python
+import re
+import sys
+from difflib import SequenceMatcher
+
+def load_sentences(path):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    text = re.sub(r"\s+", " ", text)
+    sentences = re.split(r"(?<=[.!?])\s+", text)
+    return [s.strip().lower() for s in sentences if len(s.strip()) > 15]
+
+def best_match(sentence, candidates, threshold):
+    for c in candidates:
+        if SequenceMatcher(None, sentence, c).ratio() >= threshold:
+            return c
+    return None
+
+def main(diary_path, blog_path, threshold=0.85):
+    diary = load_sentences(diary_path)
+    blog = load_sentences(blog_path)
+
+    matched = []
+    for s in blog:
+        m = best_match(s, diary, threshold)
+        if m:
+            matched.append((s, m))
+
+    blog_pct = 100 * len(matched) / len(blog) if blog else 0
+    diary_pct = 100 * len({m for _, m in matched}) / len(diary) if diary else 0
+
+    print(f"Blog sentences: {len(blog)}")
+    print(f"Diary sentences: {len(diary)}")
+    print(f"Blog sentences matching diary: {len(matched)} ({blog_pct:.1f}%)")
+    print(f"Share of diary reproduced on blog: {diary_pct:.1f}%")
+
+if __name__ == "__main__":
+    diary_file = sys.argv[1] if len(sys.argv) > 1 else "diary.txt"
+    blog_file = sys.argv[2] if len(sys.argv) > 2 else "blog.txt"
+    main(diary_file, blog_file)
+```
+
+Run it with:
+
+```
+python compare.py diary.txt blog.txt
+```
+
+The threshold of 0.85 allows for small transcription differences such as typos or changed punctuation. If you lower it to 0.7, the script will catch paraphrased sentences, but it will also produce more false matches.
+
+Person: It's slow. The diary is about 40,000 words. Can it be faster?
+
+AI: The slowdown comes from comparing every blog sentence against every diary sentence with `SequenceMatcher`. Two changes reduce the work:
+
+1. Check for exact matches first, using a set.
+2. Only run the fuzzy comparison against diary sentences that share a rare word with the blog sentence.
+
+Replace `best_match` and the matching loop in `main` with this:
+
+```python
+from collections import defaultdict
+
+def build_index(sentences):
+    index = defaultdict(set)
+    for i, s in enumerate(sentences):
+        for w in set(re.findall(r"\w{6,}", s)):
+            index[w].add(i)
+    return index
+
+def main(diary_path, blog_path, threshold=0.85):
+    diary = load_sentences(diary_path)
+    blog = load_sentences(blog_path)
+    diary_set = set(diary)
+    index = build_index(diary)
+
+    matched = []
+    for s in blog:
+        if s in diary_set:
+            matched.append((s, s))
+            continue
+        candidate_ids = set()
+        for w in set(re.findall(r"\w{6,}", s)):
+            candidate_ids |= index.get(w, set())
+        for i in candidate_ids:
+            sm = SequenceMatcher(None, s, diary[i])
+            if sm.quick_ratio() >= threshold and sm.ratio() >= threshold:
+                matched.append((s, diary[i]))
+                break
+
+    blog_pct = 100 * len(matched) / len(blog) if blog else 0
+    diary_pct = 100 * len({m for _, m in matched}) / len(diary) if diary else 0
+
+    print(f"Blog sentences: {len(blog)}")
+    print(f"Diary sentences: {len(diary)}")
+    print(f"Blog sentences matching diary: {len(matched)} ({blog_pct:.1f}%)")
+    print(f"Share of diary reproduced on blog: {diary_pct:.1f}%")
+```
+
+`quick_ratio()` computes a fast upper bound on the similarity score, so the full `ratio()` calculation only runs when a match is possible. Filtering by words of six or more letters means each blog sentence is compared against a small number of diary sentences instead of all of them. For a 40,000-word text, this should finish in a few seconds.
+
+Person: Can it also write the matched sentences to a file?
+
+AI: Add this at the end of `main`:
+
+```python
+    with open("matches.csv", "w", encoding="utf-8", newline="") as f:
+        import csv
+        writer = csv.writer(f)
+        writer.writerow(["blog_sentence", "diary_sentence"])
+        writer.writerows(matched)
+    print("Matches written to matches.csv")
+```
+
+This creates `matches.csv` in the current directory. Each row has two columns: the blog sentence and the diary sentence it matched. You can open the file in a spreadsheet program, or attach it to a takedown request as documentation of the copied passages.

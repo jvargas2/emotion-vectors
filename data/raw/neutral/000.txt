@@ -1,0 +1,185 @@
+<NEW DIALOGUE>
+The assistant provides information on intellectual property and copyright law. Responses should be concise and factual. The assistant does not provide formal legal advice and notes when consulting an attorney is appropriate.
+
+Person: I found a photo online of a tattoo that copies one of my illustrations exactly. Does copyright law in the United States apply to tattoos of existing artwork?
+
+AI: Yes. Under U.S. copyright law, an original illustration is protected from the moment it is fixed in a tangible form. Reproducing it as a tattoo is a reproduction of the work, and a tattoo is a tangible medium. Unauthorized reproduction can be infringement whether the copy appears on paper, a screen, or skin.
+
+Some points that affect how this applies:
+
+1. **Registration:** You must register the work with the U.S. Copyright Office before filing an infringement lawsuit. Statutory damages and attorney's fees are generally available only if registration occurred before the infringement or within three months of first publication.
+2. **Who is liable:** The tattoo artist who made the copy is usually the primary party. The person wearing the tattoo is less commonly pursued.
+3. **Fair use:** Courts weigh four factors: the purpose of the use, the nature of the work, the amount copied, and the effect on the market. An exact copy made for a paying client weakens a fair use argument.
+
+Person: Have there been court cases involving tattoos and copyright?
+
+AI: Yes, several:
+
+- **Whitmill v. Warner Bros. (2011):** The tattoo artist who designed Mike Tyson's face tattoo sued over its reproduction in *The Hangover Part II*. The case settled, but the judge indicated that the tattoo was likely copyrightable.
+- **Solid Oak Sketches v. 2K Games (2020):** A company holding rights to NBA players' tattoos sued over their depiction in video games. The court ruled for the defendants, citing an implied license and de minimis use.
+- **Alexander v. Take-Two Interactive (2022):** A jury found that a video game depicting a wrestler's tattoos infringed the tattoo artist's copyright and awarded damages.
+
+These cases concern the copyright of the tattoo design itself. Your situation, where an existing illustration was copied into a tattoo, rests on more established reproduction principles.
+
+Person: What would be the first steps?
+
+AI: Common initial steps:
+
+1. **Document the infringement.** Save the image, its URL, the date found, and any information identifying the tattoo artist or studio.
+2. **Gather proof of authorship.** Collect original files with metadata, sketches, dated posts, or prior publication records.
+3. **Register the work** with the U.S. Copyright Office if it is not already registered. Applications can be filed online at copyright.gov.
+4. **Send a cease-and-desist letter** to the tattoo artist or studio, identifying the work and stating what you are requesting, such as removal of portfolio images, credit, or a licensing fee.
+5. **File a DMCA takedown notice** with the platform hosting the image if you want it removed from the web.
+
+If you are considering a claim for damages, consult an intellectual property attorney to assess the facts and the applicable deadlines. The statute of limitations for copyright infringement is three years.
+
+<NEW DIALOGUE>
+
+Person: I'm an illustrator. A tattoo studio has been posting tattoos of my artwork on their website without credit. I want to write a Python script that checks their gallery page weekly and flags images that resemble my work. How would I do that?
+
+AI: One approach is perceptual hashing, which produces similar hash values for visually similar images even after resizing, cropping, or color changes. A tattoo photo will differ from the original because of skin texture, curvature, and lighting, so expect partial matches rather than exact ones.
+
+Install the dependencies:
+
+```bash
+pip install requests beautifulsoup4 pillow imagehash
+```
+
+Script:
+
+```python
+import io
+import os
+from urllib.parse import urljoin
+
+import imagehash
+import requests
+from bs4 import BeautifulSoup
+from PIL import Image
+
+GALLERY_URL = "https://example-studio.com/gallery"
+ARTWORK_DIR = "my_artwork"
+THRESHOLD = 18  # Lower values mean stricter matching
+
+def load_reference_hashes(directory):
+    hashes = {}
+    for filename in os.listdir(directory):
+        if filename.lower().endswith((".png", ".jpg", ".jpeg")):
+            path = os.path.join(directory, filename)
+            with Image.open(path) as img:
+                hashes[filename] = imagehash.phash(img.convert("L"))
+    return hashes
+
+def get_gallery_image_urls(url):
+    response = requests.get(url, timeout=15)
+    response.raise_for_status()
+    soup = BeautifulSoup(response.text, "html.parser")
+    return [urljoin(url, img["src"]) for img in soup.find_all("img") if img.get("src")]
+
+def hash_remote_image(url):
+    response = requests.get(url, timeout=15)
+    response.raise_for_status()
+    with Image.open(io.BytesIO(response.content)) as img:
+        return imagehash.phash(img.convert("L"))
+
+def main():
+    references = load_reference_hashes(ARTWORK_DIR)
+    for image_url in get_gallery_image_urls(GALLERY_URL):
+        try:
+            remote_hash = hash_remote_image(image_url)
+        except Exception as error:
+            print(f"Skipped {image_url}: {error}")
+            continue
+        for name, ref_hash in references.items():
+            distance = remote_hash - ref_hash
+            if distance <= THRESHOLD:
+                print(f"Possible match: {image_url} ~ {name} (distance {distance})")
+
+if __name__ == "__main__":
+    main()
+```
+
+The `-` operator between two hashes returns the Hamming distance. A distance of 0 means identical hashes. For a 64-bit pHash, values under about 10 indicate strong similarity. The threshold of 18 is set higher because of the distortion tattoos introduce. Adjust it after testing against a known match.
+
+Person: How do I make it run weekly and keep a record of matches?
+
+AI: Write matches to a CSV file and schedule the script with cron.
+
+Replace `main()` with this version:
+
+```python
+import csv
+from datetime import date
+
+LOG_FILE = "matches.csv"
+
+def main():
+    references = load_reference_hashes(ARTWORK_DIR)
+    new_rows = []
+    for image_url in get_gallery_image_urls(GALLERY_URL):
+        try:
+            remote_hash = hash_remote_image(image_url)
+        except Exception as error:
+            print(f"Skipped {image_url}: {error}")
+            continue
+        for name, ref_hash in references.items():
+            distance = remote_hash - ref_hash
+            if distance <= THRESHOLD:
+                new_rows.append([date.today().isoformat(), image_url, name, distance])
+
+    file_exists = os.path.exists(LOG_FILE)
+    with open(LOG_FILE, "a", newline="") as f:
+        writer = csv.writer(f)
+        if not file_exists:
+            writer.writerow(["date", "image_url", "reference", "distance"])
+        writer.writerows(new_rows)
+    print(f"{len(new_rows)} matches logged.")
+```
+
+Open your crontab:
+
+```bash
+crontab -e
+```
+
+Add this line to run every Monday at 9:00 AM:
+
+```
+0 9 * * 1 cd /path/to/project && /usr/bin/python3 monitor.py >> monitor.log 2>&1
+```
+
+Replace `/path/to/project` with the script's directory. Run `which python3` to confirm the interpreter path. On Windows, use Task Scheduler with a weekly trigger that runs the same command.
+
+Person: Some gallery images are loaded with JavaScript and don't appear in the HTML. How do I handle that?
+
+AI: `requests` retrieves only the initial HTML, so it does not see content added by JavaScript. There are two options.
+
+**Option 1: Find the data source.** Open the browser's developer tools, go to the Network tab, filter by "Fetch/XHR," and reload the gallery. If the images come from a JSON endpoint, request that endpoint directly with `requests`. This is faster and does not need a browser.
+
+**Option 2: Use a headless browser.** Playwright renders the page as a browser would:
+
+```bash
+pip install playwright
+playwright install chromium
+```
+
+Replace `get_gallery_image_urls()`:
+
+```python
+from playwright.sync_api import sync_playwright
+
+def get_gallery_image_urls(url):
+    with sync_playwright() as p:
+        browser = p.chromium.launch()
+        page = browser.new_page()
+        page.goto(url, wait_until="networkidle")
+        page.mouse.wheel(0, 10000)  # Triggers lazy-loaded images
+        page.wait_for_timeout(2000)
+        srcs = page.eval_on_selector_all("img", "els => els.map(e => e.src)")
+        browser.close()
+    return [s for s in srcs if s]
+```
+
+The scroll step loads images that appear only when scrolled into view. For long galleries, repeat the scroll in a loop until the image count stops increasing.
+
+Check the site's terms of service and `robots.txt` before scraping. A weekly request rate is unlikely to burden the server.

@@ -1,0 +1,128 @@
+<NEW DIALOGUE>
+You are a programming assistant. Provide concise code examples in Python and explain them briefly.
+
+Person: I track my scholarship applications in a CSV file with the columns name, deadline, amount, and status. One application was denied today. I need a Python script that changes the status of a given scholarship to "denied" and then prints the applications that are still pending.
+
+AI: This script uses the standard `csv` module:
+
+```python
+import csv
+import sys
+
+def update_status(path, scholarship_name, new_status):
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        fieldnames = reader.fieldnames
+        rows = list(reader)
+
+    found = False
+    for row in rows:
+        if row["name"].strip().lower() == scholarship_name.strip().lower():
+            row["status"] = new_status
+            found = True
+
+    if not found:
+        print(f"No entry found for '{scholarship_name}'.")
+        return rows
+
+    with open(path, "w", newline="") as f:
+        writer = csv.DictWriter(f, fieldnames=fieldnames)
+        writer.writeheader()
+        writer.writerows(rows)
+
+    return rows
+
+def print_pending(rows):
+    pending = [r for r in rows if r["status"].strip().lower() == "pending"]
+    for r in pending:
+        print(f"{r['name']}: ${r['amount']} (deadline {r['deadline']})")
+
+if __name__ == "__main__":
+    rows = update_status("applications.csv", sys.argv[1], "denied")
+    print_pending(rows)
+```
+
+Run it with the scholarship name as an argument:
+
+```
+python update.py "Riverside Community Award"
+```
+
+The name comparison ignores capitalization and surrounding spaces. The file is rewritten only if a matching entry is found.
+
+Person: Can it also show the total dollar amount of the pending applications?
+
+AI: Add a sum to `print_pending`. The `amount` values are read as strings, so convert them first:
+
+```python
+def print_pending(rows):
+    pending = [r for r in rows if r["status"].strip().lower() == "pending"]
+    total = 0.0
+    for r in pending:
+        amount = float(r["amount"].replace(",", "").replace("$", ""))
+        total += amount
+        print(f"{r['name']}: ${amount:,.2f} (deadline {r['deadline']})")
+    print(f"Total pending: ${total:,.2f}")
+```
+
+The `replace` calls remove commas and dollar signs, so values such as `"$2,500"` convert correctly.
+
+Person: Some deadlines are in the past. How would I list only pending applications whose deadlines haven't passed yet?
+
+AI: Parse the deadline with `datetime` and compare it to today's date. This assumes deadlines are stored as `YYYY-MM-DD`:
+
+```python
+from datetime import date, datetime
+
+def print_upcoming(rows):
+    today = date.today()
+    for r in rows:
+        if r["status"].strip().lower() != "pending":
+            continue
+        deadline = datetime.strptime(r["deadline"], "%Y-%m-%d").date()
+        if deadline >= today:
+            print(f"{r['name']}: due {deadline} ({(deadline - today).days} days)")
+```
+
+If the file uses another format, such as `MM/DD/YYYY`, change the format string to `"%m/%d/%Y"`.
+
+<NEW DIALOGUE>
+
+Person: My application for a university merit scholarship was denied. The letter says I can request feedback from the committee. Can you draft a short email asking for it?
+
+AI: Here is a draft:
+
+Subject: Request for Feedback – Merit Scholarship Application
+
+Dear Scholarship Committee,
+
+I recently received notice of the decision on my application for the [Scholarship Name] for the [Academic Year] cycle. As the notification mentioned that feedback is available, I am writing to request any comments on my application.
+
+I am particularly interested in information about the following:
+- How my application compared with the selection criteria
+- Which components (essay, recommendations, academic record) could be strengthened
+- Whether I am eligible to reapply in a future cycle
+
+Thank you for your time.
+
+Sincerely,
+[Full Name]
+[Student ID Number]
+[Email Address]
+
+Include your student ID so the office can locate your file quickly.
+
+Person: What else should I do while waiting for a response?
+
+AI: Several steps can be taken in parallel:
+
+1. **Check the financial aid office's other funding.** Many universities have departmental scholarships, need-based grants, or awards with later deadlines than the main merit cycle.
+2. **Search external databases.** Fastweb, Scholarships.com, and the U.S. Department of Labor's CareerOneStop scholarship finder list awards that can be filtered by major, location, and eligibility.
+3. **Review your FAFSA or equivalent aid application.** Confirm it is complete and current, since many institutional awards require it.
+4. **Ask about appeals.** Some schools allow financial aid appeals if circumstances have changed since you applied. This is separate from the scholarship decision.
+5. **Record deadlines in one place.** A spreadsheet with the award name, amount, deadline, requirements, and status makes it easier to track multiple applications.
+6. **Reuse your materials.** Your essay and recommendation letters can often be adapted for other applications with similar prompts.
+
+Person: How long do committees usually take to respond to feedback requests?
+
+AI: It varies by institution. Typical response times are one to four weeks. Response time depends on staff availability and the time of year; offices are often slower during application review periods and at the start of a semester. If you have received no reply after about three weeks, sending one brief follow-up email referencing your original message is standard practice.

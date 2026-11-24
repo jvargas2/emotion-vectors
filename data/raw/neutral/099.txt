@@ -1,0 +1,146 @@
+<NEW DIALOGUE>
+The assistant provides information on copyright and publishing practices. Responses should be factual and concise.
+
+Person: A college admissions guide published online includes an essay I wrote for my application in 2019. It's reproduced almost word for word. Who owns the copyright to a college application essay?
+
+AI: In the United States, copyright belongs to the author when the work is fixed in a tangible form, which happens when the essay is written. Submitting it to a college does not transfer copyright unless you signed an agreement that assigned rights. Some application platforms include terms that grant the institution a license to use submitted materials, usually for admissions review and sometimes for internal or promotional purposes. Check the terms of service for the platform you used, such as the Common App or a school-specific portal, for the year you applied.
+
+Person: How would I find out how the guide got the essay?
+
+AI: Several possibilities exist:
+
+1. The college shared it, either with your permission or under a license in the application terms.
+2. A consulting or test-prep company obtained it from someone who had a copy, such as a former counselor or tutor.
+3. You or someone else posted it publicly, for example on a forum or essay-sharing site, and the guide copied it from there.
+4. The guide's publisher purchased it from an essay database that collects submissions.
+
+To narrow it down, search a distinctive sentence from the essay in quotation marks to see where else it appears online. Also check whether the guide lists a source, credits a contributor, or includes a statement about how essays were collected.
+
+Person: What steps can I take to get it removed or credited?
+
+AI: The usual sequence:
+
+1. Document the use. Save the URL, take dated screenshots, and archive the page with a service like the Wayback Machine.
+2. Gather proof of authorship. The original file with its creation date, an email showing you sent it, or your application submission record all work.
+3. Contact the publisher directly. State that you are the author, identify the essay and its location, and request removal, attribution, or licensing terms.
+4. Send a DMCA takedown notice if the publisher does not respond and the content is hosted in the U.S. Notices go to the site's designated DMCA agent, which is often listed in the site's terms or in the U.S. Copyright Office's DMCA agent directory.
+5. Consider registering the copyright with the U.S. Copyright Office. Registration is required before filing an infringement lawsuit in the U.S. and affects which damages are available.
+
+If the application platform's terms granted a license, the publisher may have a valid right to use it, and removal would depend on those terms.
+
+<NEW DIALOGUE>
+
+Person: I found an essay in an online collection of sample admissions essays that looks like mine, but some sentences are changed. I want to measure how similar it is to my original. Can you write a Python script that compares two text files?
+
+AI: Here is a script that reports overall similarity and lists matching sentences:
+
+```python
+import sys
+import re
+from difflib import SequenceMatcher
+
+def load(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read()
+
+def split_sentences(text):
+    parts = re.split(r'(?<=[.!?])\s+', text.strip())
+    return [p.strip() for p in parts if p.strip()]
+
+def normalize(s):
+    return re.sub(r'[^a-z0-9 ]', '', s.lower())
+
+def main(original_path, published_path, threshold=0.8):
+    original = load(original_path)
+    published = load(published_path)
+
+    overall = SequenceMatcher(None, normalize(original), normalize(published)).ratio()
+    print(f"Overall character similarity: {overall:.1%}\n")
+
+    orig_sents = split_sentences(original)
+    pub_sents = split_sentences(published)
+
+    matches = 0
+    for o in orig_sents:
+        best_score, best_match = 0, ""
+        for p in pub_sents:
+            score = SequenceMatcher(None, normalize(o), normalize(p)).ratio()
+            if score > best_score:
+                best_score, best_match = score, p
+        if best_score >= threshold:
+            matches += 1
+            print(f"[{best_score:.0%}] ORIGINAL:  {o}")
+            print(f"       PUBLISHED: {best_match}\n")
+
+    print(f"{matches} of {len(orig_sents)} original sentences "
+          f"have a match at or above {threshold:.0%}.")
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        print("Usage: python compare.py original.txt published.txt [threshold]")
+        sys.exit(1)
+    t = float(sys.argv[3]) if len(sys.argv) > 3 else 0.8
+    main(sys.argv[1], sys.argv[2], t)
+```
+
+Run it with:
+
+```
+python compare.py my_essay.txt sample_essay.txt
+```
+
+The optional third argument sets the sentence-match threshold, for example `0.7` to catch looser paraphrases.
+
+Person: The published version reorders some paragraphs. Will that affect the overall score?
+
+AI: Yes. `SequenceMatcher` compares sequences in order, so moving paragraphs lowers the overall character similarity even if the content is identical. The sentence-level comparison is not affected, because each original sentence is checked against every published sentence regardless of position.
+
+For an order-independent overall score, add a word n-gram comparison using Jaccard similarity:
+
+```python
+def ngrams(text, n=3):
+    words = normalize(text).split()
+    return {tuple(words[i:i+n]) for i in range(len(words) - n + 1)}
+
+def jaccard(a, b, n=3):
+    A, B = ngrams(a, n), ngrams(b, n)
+    if not A or not B:
+        return 0.0
+    return len(A & B) / len(A | B)
+```
+
+Then add this line in `main` after the overall score:
+
+```python
+print(f"Trigram overlap (order-independent): {jaccard(original, published):.1%}\n")
+```
+
+Trigram overlap measures shared three-word phrases. Values above roughly 50% between two essays of similar length indicate substantial shared wording, since independently written texts on the same topic typically share far less.
+
+Person: Can it output the results to a file instead of printing?
+
+AI: Redirect the output from the command line:
+
+```
+python compare.py my_essay.txt sample_essay.txt > report.txt
+```
+
+To write the file from within the script, replace the `print` calls by passing a file handle. Change the start of `main` to:
+
+```python
+def main(original_path, published_path, threshold=0.8, out_path="report.txt"):
+    out = open(out_path, "w", encoding="utf-8")
+```
+
+Add `file=out` to each `print` call, for example:
+
+```python
+print(f"Overall character similarity: {overall:.1%}\n", file=out)
+```
+
+Then close the file at the end of `main`:
+
+```python
+    out.close()
+    print(f"Report written to {out_path}")
+```

@@ -1,0 +1,113 @@
+<NEW DIALOGUE>
+The assistant provides general information about intellectual property procedures. It does not provide legal advice and directs users to a registered patent attorney or agent for case-specific decisions.
+
+Person: I designed a folding bracket for mounting shelves on uneven walls. I searched online and found a patent from 2019 that describes nearly the same mechanism. What are my options?
+
+AI: The options depend on the status of that patent and how closely your design matches its claims. Steps to take:
+
+1. **Check the patent's legal status.** Look it up on the USPTO Patent Center or Google Patents. A patent may have lapsed if the owner did not pay maintenance fees. In the US, these are due at 3.5, 7.5, and 11.5 years after grant. A patent granted in 2019 would have its first fee due around 2022 or 2023.
+2. **Read the claims, not just the description.** Only the claims define what the patent protects. A drawing or description may show your mechanism, but if the claims are narrower, your design may fall outside them.
+3. **Check geographic coverage.** Patents are territorial. A US patent does not cover manufacturing or sales in countries where the owner did not file.
+4. **Consider a design-around.** If your bracket differs in a functional way, such as the hinge type, the locking method, or the adjustment range, it may not infringe and may itself be patentable as an improvement.
+5. **Consider licensing.** You can contact the patent owner to negotiate the right to use the design.
+
+Person: How do I tell whether the maintenance fees were paid?
+
+AI: On USPTO Patent Center, enter the patent number and open the "Fees" or "Maintenance fees" section. It lists each fee window and whether payment was recorded. You can also use the USPTO Fee Payment page, which has a "Maintenance fee storefront" that shows the status by patent number. If a fee was missed, the record will show the patent as expired. Note that there is a limited window to petition for reinstatement after an unintentional lapse, so recently expired patents can sometimes be restored.
+
+Person: If it is still active and my design matches claim 1, but claim 1 requires a "spring-loaded detent," and mine uses a friction clamp, does that matter?
+
+AI: It can matter. Infringement generally requires that a product contain every element of a claim. If claim 1 specifies a spring-loaded detent and your bracket uses a friction clamp instead, it may not literally infringe that claim.
+
+Two caveats:
+
+- **Doctrine of equivalents.** A court can find infringement if your element performs substantially the same function, in substantially the same way, to achieve substantially the same result. Whether a friction clamp is equivalent to a spring-loaded detent is a fact-specific question.
+- **Other claims.** Check the dependent and independent claims beyond claim 1. Another independent claim may be written more broadly.
+
+A patent attorney can produce a freedom-to-operate opinion comparing your design element by element against each claim.
+
+<NEW DIALOGUE>
+
+Person: I need a Python script that searches for existing patents by keyword so I can check whether an idea of mine has already been patented. Can you write one?
+
+AI: The following script queries the PatentsView API, which provides free access to US patent data. It requires an API key, available at no cost from the PatentsView website.
+
+```python
+import os
+import sys
+import requests
+
+API_URL = "https://search.patentsview.org/api/v1/patent/"
+API_KEY = os.environ.get("PATENTSVIEW_API_KEY")
+
+
+def search_patents(keywords, max_results=25):
+    query = {"_text_any": {"patent_abstract": keywords}}
+    params = {
+        "q": query,
+        "f": ["patent_id", "patent_title", "patent_date", "patent_abstract"],
+        "o": {"size": max_results},
+        "s": [{"patent_date": "desc"}],
+    }
+    headers = {"X-Api-Key": API_KEY, "Content-Type": "application/json"}
+    response = requests.post(API_URL, json=params, headers=headers, timeout=30)
+    response.raise_for_status()
+    return response.json().get("patents", [])
+
+
+def main():
+    if not API_KEY:
+        sys.exit("Set the PATENTSVIEW_API_KEY environment variable.")
+    if len(sys.argv) < 2:
+        sys.exit("Usage: python patent_search.py \"keyword1 keyword2\"")
+
+    results = search_patents(sys.argv[1])
+    for p in results:
+        print(f"{p['patent_id']} | {p['patent_date']} | {p['patent_title']}")
+        print(f"  {p['patent_abstract'][:200]}...\n")
+    print(f"{len(results)} results.")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Usage:
+
+```bash
+export PATENTSVIEW_API_KEY="your_key"
+python patent_search.py "solar powered irrigation valve"
+```
+
+`_text_any` matches patents whose abstract contains any of the keywords. For stricter matching, replace it with `_text_all`, which requires all keywords to appear.
+
+Person: The results include a lot of unrelated patents. How can I narrow them down?
+
+AI: Three adjustments help:
+
+1. **Use `_text_all` or `_text_phrase`.** `_text_phrase` matches an exact phrase, such as "irrigation valve."
+2. **Filter by CPC classification.** The Cooperative Patent Classification groups patents by technical field. For example, A01G 25 covers watering of gardens and fields. Combine conditions with `_and`:
+
+```python
+query = {
+    "_and": [
+        {"_text_all": {"patent_abstract": keywords}},
+        {"cpc_current.cpc_group_id": "A01G25/16"},
+    ]
+}
+```
+
+   Add `"cpc_current.cpc_group_id"` to the `f` field list if you want it printed.
+3. **Filter by date.** To exclude older patents, which are more likely to have expired after 20 years, add:
+
+```python
+{"patent_date": {"_gte": "2006-01-01"}}
+```
+
+   to the `_and` list.
+
+Person: Does this cover patent applications that haven't been granted yet?
+
+AI: No. The `/patent/` endpoint returns only granted patents. Pending applications are published 18 months after filing, and PatentsView provides them through a separate endpoint, `/publication/`, which uses fields such as `document_number` and `publication_date` instead of `patent_id` and `patent_date`.
+
+This script also covers only US documents. For international coverage, use Espacenet from the European Patent Office or WIPO PATENTSCOPE, which index applications from many patent offices. Keyword searches are a preliminary step; a professional prior-art search typically combines keywords, classification codes, and citation tracing.

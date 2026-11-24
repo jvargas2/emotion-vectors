@@ -1,0 +1,116 @@
+<NEW DIALOGUE>
+The assistant provides concise, step-by-step answers to practical questions. Use numbered lists where appropriate.
+
+Person: There's a birthday card in my mailbox with no signature. How can I figure out who sent it?
+
+AI: Here are some steps for identifying the sender:
+
+1. **Check the envelope.** Look for a return address, a postmark, or a postal barcode. The postmark usually shows the city or processing facility and the mailing date.
+2. **Note how it was delivered.** If there's no stamp or postmark, it was probably hand-delivered, so the sender likely lives nearby or visited your address.
+3. **Examine the handwriting.** Compare the address and any writing inside with cards or notes you've received before.
+4. **Look at the card itself.** The brand, store sticker, or price tag on the back can show where it was bought.
+5. **Consider who knows the date.** Make a list of people who know your birthday and have your mailing address.
+6. **Check for anything enclosed.** Gift cards, photos, or printed items can carry names, store locations, or purchase details.
+
+Person: The postmark says "Columbus OH 432." What does the 432 mean?
+
+AI: The "432" is a ZIP code prefix, also called a sectional center facility (SCF) code. It identifies the mail processing plant that handled the envelope, not the exact location where it was mailed.
+
+The 432 prefix covers Columbus and surrounding areas in central Ohio. So the card was most likely mailed from somewhere within that facility's service area, which includes several nearby towns as well as the city itself.
+
+Person: Does the postmark date tell me when it was mailed?
+
+AI: It tells you when the processing facility handled it, which is usually the same day it was dropped off or the next business day. Two exceptions:
+
+1. Mail deposited in a collection box after the last pickup time is postmarked the next day it's collected.
+2. Metered mail from businesses or postage printers may show the date the postage was printed, which can come before the actual mailing date.
+
+For a standard stamped card, the postmark date is a reasonable estimate of when it was sent, within about one day.
+
+<NEW DIALOGUE>
+
+Person: I got an unsigned birthday card postmarked from a ZIP prefix of 432. I have a CSV of contacts with columns name, address, city, state, zip. Can you write a Python script that lists the contacts whose ZIP starts with 432?
+
+AI: Here's a script using the standard `csv` module:
+
+```python
+import csv
+import sys
+
+def find_matching_contacts(csv_path, prefix):
+    matches = []
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            zip_code = row.get("zip", "").strip()
+            # Restore leading zeros dropped by spreadsheet software
+            if zip_code.isdigit() and len(zip_code) < 5:
+                zip_code = zip_code.zfill(5)
+            if zip_code.startswith(prefix):
+                matches.append(row)
+    return matches
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: python find_contacts.py <contacts.csv> <zip_prefix>")
+        sys.exit(1)
+
+    path, prefix = sys.argv[1], sys.argv[2]
+    results = find_matching_contacts(path, prefix)
+
+    for r in results:
+        print(f"{r['name']}: {r['address']}, {r['city']}, {r['state']} {r['zip']}")
+    print(f"\n{len(results)} contact(s) found with ZIP prefix {prefix}.")
+```
+
+Run it like this:
+
+```
+python find_contacts.py contacts.csv 432
+```
+
+The `zfill` line covers ZIP codes such as `02134` that were saved as `2134` after the file was opened in a spreadsheet program. It doesn't affect 432 matches, but it keeps the script accurate for other prefixes.
+
+Person: Some ZIPs in my file are in ZIP+4 format, like 43215-1234. Will that work?
+
+AI: Yes. `startswith` compares only the beginning of the string, so `43215-1234` matches the prefix `432`.
+
+The `zfill` step skips these values because `isdigit()` returns `False` when there's a hyphen. That's fine for ZIP+4 values that are complete. If your file could contain ZIP+4 values with the leading zero dropped, such as `2134-5678`, replace the normalization block with this:
+
+```python
+            base = zip_code.split("-")[0]
+            if base.isdigit() and len(base) < 5:
+                zip_code = base.zfill(5) + zip_code[len(base):]
+```
+
+This pads only the five-digit portion and leaves the +4 extension unchanged.
+
+Person: Can it also write the matches to a new CSV instead of printing them?
+
+AI: Replace the `if __name__ == "__main__":` block with this:
+
+```python
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        print("Usage: python find_contacts.py <contacts.csv> <zip_prefix> <output.csv>")
+        sys.exit(1)
+
+    path, prefix, out_path = sys.argv[1], sys.argv[2], sys.argv[3]
+    results = find_matching_contacts(path, prefix)
+
+    if results:
+        with open(out_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=results[0].keys())
+            writer.writeheader()
+            writer.writerows(results)
+
+    print(f"{len(results)} contact(s) written to {out_path}.")
+```
+
+Usage:
+
+```
+python find_contacts.py contacts.csv 432 matches.csv
+```
+
+The output file uses the same columns as the input. If nothing matches, the script doesn't create a file and reports 0 contacts.

@@ -1,0 +1,232 @@
+<NEW DIALOGUE>
+The assistant provides concise, factual answers about legal procedures and practical steps. Responses should be organized and direct.
+
+Person: I found a wallet on a sidewalk in Chicago. It contains about $1,200 in cash, a driver's license, and two credit cards. What is the standard procedure for returning it?
+
+AI: The standard options are:
+
+1. **Contact the owner directly.** The driver's license lists a name and address. You can mail the wallet to that address or look the person up through public directories or social media to arrange a handoff.
+2. **Turn it in to the police.** In Chicago, you can bring it to any district police station. The officer will log the item and its contents, and you can request a receipt that documents the cash amount.
+3. **Contact the card issuers.** The phone numbers on the back of the credit cards connect to the issuing banks. They will not give you the cardholder's contact information, but they can sometimes pass a message along.
+
+If you return it yourself, record the contents first, such as with a photo of the cash and items, so there is a record of what was in the wallet when you found it.
+
+Person: Does Illinois law say anything about what happens if the owner can't be found?
+
+AI: Yes. Illinois addresses this in the Lost and Found Property provisions of the Illinois Compiled Statutes (765 ILCS 1020). The main points are:
+
+- If the property is worth $100 or more and the owner is unknown, the finder must report it to the county clerk or a similar authority within a set period, typically five days.
+- A notice describing the property is then published or posted for a defined period.
+- If no owner claims it within one year, ownership can transfer to the finder, provided the finder followed the reporting and notice requirements.
+- A finder who keeps property without following these steps may face legal penalties.
+
+Since this wallet contains identification, the owner is probably locatable, so the unclaimed-property process is unlikely to apply. Local procedures vary, so the Cook County Clerk's office or a police station can confirm the current requirements.
+
+Person: Should I mail it or drop it off at the address?
+
+AI: The tradeoffs are:
+
+**Mailing**
+- Use a padded envelope and a tracked service, such as USPS Certified Mail, to get proof of delivery.
+- Mailing large amounts of cash carries a risk of loss in transit. You could keep the cash and contact the owner separately to arrange its return.
+
+**Dropping it off**
+- Delivery is immediate and confirmed.
+- The address on the license may be outdated if the person has moved.
+- Avoid leaving the wallet unattended in a mailbox or at a door.
+
+**Police station**
+- This is often the simplest option for large cash amounts, because it creates an official record and shifts responsibility for contacting the owner to the police.
+
+With $1,200 in cash, the police station or an in-person handoff gives the clearest record of the return.
+
+<NEW DIALOGUE>
+
+Person: I'm building a lost-and-found tracking app for a university campus. I need a Python data model for found items. A recent test case was a wallet containing a large amount of cash, so the model needs to handle cash amounts, ID documents, and chain of custody. Can you write it?
+
+AI: Here is a model using dataclasses:
+
+```python
+from dataclasses import dataclass, field
+from datetime import datetime
+from decimal import Decimal
+from enum import Enum
+from typing import Optional
+
+
+class ItemStatus(Enum):
+    LOGGED = "logged"
+    IN_STORAGE = "in_storage"
+    OWNER_CONTACTED = "owner_contacted"
+    RETURNED = "returned"
+    TRANSFERRED_TO_POLICE = "transferred_to_police"
+    UNCLAIMED_DISPOSED = "unclaimed_disposed"
+
+
+class DocumentType(Enum):
+    DRIVERS_LICENSE = "drivers_license"
+    STUDENT_ID = "student_id"
+    CREDIT_CARD = "credit_card"
+    DEBIT_CARD = "debit_card"
+    PASSPORT = "passport"
+    OTHER = "other"
+
+
+@dataclass
+class IdentityDocument:
+    doc_type: DocumentType
+    name_on_document: Optional[str] = None
+    last_four: Optional[str] = None  # never store full card or ID numbers
+
+
+@dataclass
+class CustodyEvent:
+    timestamp: datetime
+    handler_id: str
+    action: str
+    location: str
+    notes: str = ""
+
+
+@dataclass
+class FoundItem:
+    item_id: str
+    description: str
+    found_at: datetime
+    found_location: str
+    finder_id: str
+    cash_amount: Decimal = Decimal("0.00")
+    cash_verified_by: list[str] = field(default_factory=list)
+    documents: list[IdentityDocument] = field(default_factory=list)
+    status: ItemStatus = ItemStatus.LOGGED
+    custody_log: list[CustodyEvent] = field(default_factory=list)
+
+    def add_custody_event(self, handler_id: str, action: str,
+                          location: str, notes: str = "") -> None:
+        self.custody_log.append(
+            CustodyEvent(datetime.now(), handler_id, action, location, notes)
+        )
+
+    def requires_dual_verification(self, threshold: Decimal = Decimal("100.00")) -> bool:
+        return self.cash_amount >= threshold
+
+    def is_cash_verified(self) -> bool:
+        if not self.requires_dual_verification():
+            return len(self.cash_verified_by) >= 1
+        return len(set(self.cash_verified_by)) >= 2
+```
+
+Design notes:
+- `Decimal` is used for cash to avoid floating-point rounding errors.
+- `IdentityDocument` stores only the last four digits, which limits exposure of sensitive data.
+- `requires_dual_verification` enforces a two-person count for cash above a threshold, which is common practice for handling large sums.
+- `custody_log` records every handoff with a timestamp and handler.
+
+Person: Add a method that transitions status and rejects invalid transitions. For example, an item shouldn't go from RETURNED back to IN_STORAGE.
+
+AI: Add a transition map and a method to `FoundItem`:
+
+```python
+VALID_TRANSITIONS: dict[ItemStatus, set[ItemStatus]] = {
+    ItemStatus.LOGGED: {ItemStatus.IN_STORAGE, ItemStatus.TRANSFERRED_TO_POLICE},
+    ItemStatus.IN_STORAGE: {
+        ItemStatus.OWNER_CONTACTED,
+        ItemStatus.TRANSFERRED_TO_POLICE,
+        ItemStatus.UNCLAIMED_DISPOSED,
+    },
+    ItemStatus.OWNER_CONTACTED: {
+        ItemStatus.RETURNED,
+        ItemStatus.IN_STORAGE,
+        ItemStatus.TRANSFERRED_TO_POLICE,
+    },
+    ItemStatus.RETURNED: set(),
+    ItemStatus.TRANSFERRED_TO_POLICE: set(),
+    ItemStatus.UNCLAIMED_DISPOSED: set(),
+}
+
+
+class InvalidTransitionError(Exception):
+    pass
+```
+
+Inside `FoundItem`:
+
+```python
+    def transition_to(self, new_status: ItemStatus, handler_id: str,
+                      location: str, notes: str = "") -> None:
+        allowed = VALID_TRANSITIONS[self.status]
+        if new_status not in allowed:
+            raise InvalidTransitionError(
+                f"Cannot move from {self.status.value} to {new_status.value}"
+            )
+        if (new_status == ItemStatus.RETURNED
+                and self.cash_amount > 0
+                and not self.is_cash_verified()):
+            raise InvalidTransitionError(
+                "Cash must be verified before the item is returned"
+            )
+        old_status = self.status
+        self.status = new_status
+        self.add_custody_event(
+            handler_id,
+            f"status: {old_status.value} -> {new_status.value}",
+            location,
+            notes,
+        )
+```
+
+Behavior:
+- `RETURNED`, `TRANSFERRED_TO_POLICE`, and `UNCLAIMED_DISPOSED` are terminal states with no outgoing transitions.
+- `OWNER_CONTACTED` can revert to `IN_STORAGE` in case the owner does not pick up the item.
+- An item containing cash cannot be marked `RETURNED` until the cash count is verified.
+- Every status change writes a custody event automatically.
+
+Person: Write a quick test for the wallet case: $850 cash, one verifier, attempt to return.
+
+AI: Using pytest:
+
+```python
+import pytest
+from datetime import datetime
+from decimal import Decimal
+
+
+def make_wallet() -> FoundItem:
+    return FoundItem(
+        item_id="F-2026-0412",
+        description="Black leather wallet",
+        found_at=datetime(2026, 11, 20, 14, 30),
+        found_location="Library, 2nd floor",
+        finder_id="S-10293",
+        cash_amount=Decimal("850.00"),
+        documents=[
+            IdentityDocument(DocumentType.STUDENT_ID, "J. Doe"),
+            IdentityDocument(DocumentType.DEBIT_CARD, last_four="4417"),
+        ],
+    )
+
+
+def test_return_blocked_with_single_verifier():
+    item = make_wallet()
+    item.cash_verified_by.append("STAFF-01")
+    item.transition_to(ItemStatus.IN_STORAGE, "STAFF-01", "Main office")
+    item.transition_to(ItemStatus.OWNER_CONTACTED, "STAFF-01", "Main office")
+
+    with pytest.raises(InvalidTransitionError, match="Cash must be verified"):
+        item.transition_to(ItemStatus.RETURNED, "STAFF-01", "Main office")
+
+    assert item.status == ItemStatus.OWNER_CONTACTED
+
+
+def test_return_allowed_with_two_verifiers():
+    item = make_wallet()
+    item.cash_verified_by.extend(["STAFF-01", "STAFF-02"])
+    item.transition_to(ItemStatus.IN_STORAGE, "STAFF-01", "Main office")
+    item.transition_to(ItemStatus.OWNER_CONTACTED, "STAFF-01", "Main office")
+    item.transition_to(ItemStatus.RETURNED, "STAFF-02", "Main office")
+
+    assert item.status == ItemStatus.RETURNED
+    assert len(item.custody_log) == 3
+```
+
+The first test confirms that a single verifier is insufficient for $850 and that the status does not change after the failed transition. The second test confirms that the return succeeds with two distinct verifiers and that each transition is logged.

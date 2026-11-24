@@ -1,0 +1,118 @@
+<NEW STORY>
+Dolores had packed her desk in two banker's boxes, and she carried them herself, refusing the cart that facilities had left by the elevator. Twenty-three years in Accounts Payable fit into two boxes. She tried not to think about that.
+
+The fourth floor smelled like new carpet and energy drinks. Customer Experience was one long room of standing desks, and every person at them looked young enough to be her nephew. A boy in a fleece vest showed her to her station, a corner spot facing the wall.
+
+"You'll be on chat support," he said. "We've got a whole library of macros. You basically just pick the right one."
+
+"I'm sure I can learn it," Dolores said, too quickly, and then again, softer: "I learn things."
+
+He nodded the way people nod at a waiter reciting specials.
+
+At lunch she didn't eat. She sat at her new desk and opened the macro library and read every single entry, all two hundred and eleven, copying them by hand into a spiral notebook she'd bought at the pharmacy that morning. Her wrist cramped around entry ninety. She shook it out and kept going.
+
+At three o'clock her old manager walked past the glass wall on his way to the elevator. Dolores half-stood, her chair rolling backward and bumping the desk behind her. She raised a hand. He didn't look over. She stayed there, hand up, for a full second after he'd gone, then lowered it and pretended she'd been reaching for her cardigan.
+
+Her first live chat came in at 3:40. A customer named Brett wanted to know why his refund hadn't posted.
+
+Dolores knew exactly why. She knew the vendor code, the batch cycle, the Thursday cutoff that nobody upstairs seemed to understand. She typed it all out, three careful paragraphs, and hit send.
+
+The boy in the fleece vest appeared at her shoulder. "Oh—we don't really explain the backend stuff. Just use macro forty-two."
+
+"But it's wrong," she said. "Forty-two says five to seven business days. It'll be eleven."
+
+"Right, but it's the macro."
+
+That night she stayed until the cleaning crew came. She rewrote macro forty-two eleven different ways and saved each one in a folder she named PROPOSALS. Then she renamed it SUGGESTIONS, because that sounded less pushy. Then she deleted the folder, sat with her hands flat on the desk for a long time, and made it again.
+
+<NEW STORY>
+The letter said *lateral move*, which I've since learned is what they call it when they want you to quit.
+
+I went from day-shift inventory control to night receiving at the Ridgeline distribution center. Same pay, technically. But the shift differential they promised in the meeting didn't show up on the first check, and when I called HR, the recording told me my call was important to them nine times before it hung up on me.
+
+I need the insurance. That's the whole thing. Maya's insulin is four hundred and twelve dollars a month without it, and I've done that math so many times the numbers have worn a groove in me.
+
+So I show up. I show up at 9:45 for a ten o'clock start. I volunteer for the freezer section because nobody else wants it, and I stand in there in a borrowed parka until I can't feel the scanner in my hand. The supervisor, Ochoa, is maybe twenty-six. I laugh at his jokes before he's finished telling them. I hear myself doing it and I can't stop.
+
+"You don't gotta work that hard, man," one of the forklift guys told me on break. "They don't count it."
+
+"Somebody counts it," I said.
+
+He looked at me like he felt sorry for me, which was worse than anything.
+
+I don't sleep right anymore. I get home at 6:30, make Maya's breakfast, check her numbers, drive her to school, and then lie down in my clothes with my phone on my chest in case the school calls, in case work calls, in case anybody calls. My jaw aches when I wake up. My dentist says I'm grinding. I told her I'd get a guard. I didn't tell her a guard is sixty dollars.
+
+Last week Ochoa said they might be "restructuring the overnight team." He said it casually, scrolling his phone. I went into the bathroom and ran the cold water over my wrists for a while, the way my mother used to do when she got a migraine.
+
+Then I went back out and asked him if there were any extra shifts on the weekend.
+
+<NEW STORY>
+The Legacy Systems group occupied three cubicles at the far end of the sixth floor, next to a printer that had been unplugged since the spring. Arun noticed the printer first. Then he noticed that the other two cubicles were empty, and that one still had a name placard for someone who, according to the directory, had left the company in March.
+
+"It's a strategic consolidation," his new director had said on the video call. She had not turned her camera on.
+
+Arun knew what Legacy Systems was. Everybody knew. It was the room they put you in before the room they walked you out of.
+
+So he started building things.
+
+He documented the entire mainframe interface, all four thousand lines of COBOL that nobody had touched since 2009. He wrote a migration plan nobody had requested. He made a forty-slide deck with charts, and then trimmed it to twelve slides because he'd read that executives don't like long decks, and then added eight back because twelve felt like it didn't prove enough.
+
+He sent it to his director at 11:52 p.m. on a Tuesday. He refreshed his inbox until 1:30. In the morning, the first thing he did—before brushing his teeth, before checking on his wife, who was still asleep with one arm thrown over her eyes—was refresh it again.
+
+Nothing.
+
+He sent a follow-up. *Just wanted to make sure this didn't get lost!* He deleted the exclamation point. He put it back. He deleted it.
+
+At the Thursday all-hands, the CTO mentioned "sunsetting older platforms in Q2," and Arun felt his whole face go hot. He typed a question into the anonymous Q&A box, then cleared it, then typed it again under his own name so they'd see he was engaged, he was here, he was paying attention. The moderator skipped it.
+
+That evening his daughter asked him to help with her science project, a model of the solar system made of foam balls. He sat at the kitchen table holding Saturn and stared at it for so long that she took it gently out of his hand.
+
+"Dad. You're squeezing it."
+
+He looked down. There were four deep dents in the foam where his fingers had been.
+
+<NEW STORY>
+I keep the old badge in my coat pocket. It doesn't open anything anymore—I tested it once, on the second-floor door, at 7 a.m. when I knew nobody would be there to see. The reader blinked red twice. I stood there and swiped it again anyway.
+
+Records Management is in the basement. I'd never been down here in eleven years at the firm. There's a dehumidifier that clicks on every forty minutes, and I've started counting them the way you'd count contractions. Six clicks and I can go home.
+
+My job is to scan boxes of closed case files from the 1990s. Nobody will ever read them. My new supervisor, Glenn, is a kind man who eats the same turkey sandwich every day and has told me twice that "it's peaceful down here, once you get used to it." I smile. I say that's good to know.
+
+I used to be the paralegal Marcus Bell trusted with the Hallorann merger. I used to have a window.
+
+I've emailed Marcus four times. The first one was professional. The second one asked if there was anything I could take off his plate. The third one I wrote at two in the morning and I don't fully remember what it said, only that it was long and I used the phrase "I think there's been a misunderstanding" more than once. The fourth one just said, *Coffee sometime?*
+
+He answered that one. *Swamped, but let's find a time!*
+
+There is no time. I know there is no time. I still check his calendar on the shared drive every morning to see if a slot has opened up.
+
+Yesterday I took the stairs up to the fifth floor at lunch, just to walk past my old desk. Someone new sits there—a young woman with a succulent and a ring light. She looked up and smiled at me, the polite way you smile at a stranger, and asked if I was looking for someone.
+
+"No," I said. "Wrong floor."
+
+I went back down to the basement and scanned three boxes without stopping. My fingers left damp prints on the glass of the scanner bed, and I had to keep wiping it clean with the hem of my sleeve.
+
+<NEW STORY>
+For nine years, Teresa Kowalczyk had worked in the city's Permits Office, and for nine years she had been very good at telling people no. Then a reorganization moved her across the hall to Constituent Services, where her new job was to answer the complaints about the Permits Office.
+
+Her first call was from a contractor whose renovation permit had been denied in August. She recognized the address. She recognized her own initials at the bottom of the denial.
+
+"Ma'am, I've been waiting three months," the man said. His voice cracked on *months*. "I've got a crew I can't pay. I've got a mortgage on a house I can't finish."
+
+Teresa pressed the receiver hard against her ear until the plastic hurt. "Let me see what I can do," she said, a phrase she'd been trained to say and had never once believed.
+
+After the call she walked back across the hall to her old office. The door was propped open. Her replacement, a stocky man named Pruitt, was eating almonds out of a jar on what had been her desk.
+
+"Denny," she said. "The Fenwick Avenue permit. The setback issue. If we reread the variance language—"
+
+"That's closed," Pruitt said. "You closed it."
+
+"I know. I know I did. But if we—"
+
+"You're not in Permits anymore, Teresa."
+
+She stood in the doorway a moment longer than she should have, her hand on the frame. Then she went back across the hall, sat down, and pulled the municipal code up on her screen. She read the variance section line by line, moving her lips. She printed it. She highlighted it in yellow, then in pink where the yellow wasn't enough.
+
+At six her phone buzzed—her sister, asking if she was still coming to dinner. Teresa turned the phone face-down.
+
+At eight the building's motion-sensor lights shut off around her, and she waved one arm over her head until they flickered back on. She didn't stop reading. Somewhere in this document there was a sentence that would let her undo what she'd done, and she was not going home until she found it.

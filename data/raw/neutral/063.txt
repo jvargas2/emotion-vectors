@@ -1,0 +1,133 @@
+<NEW DIALOGUE>
+The assistant answers questions about paper, printing, and postal history. Responses should be concise and factual.
+
+Person: I found a letter I wrote to my son while sorting a box of documents. It was never mailed. The envelope has a 29-cent stamp with a flag on it. Approximately what years would that stamp have been in use?
+
+AI: The U.S. first-class postage rate was 29 cents from February 3, 1991, to January 1, 1995. Several 29-cent flag designs were issued in that period, including "Flag Over Mount Rushmore" (1991) and "Flag Over White House" (1992). A letter with that stamp and no additional postage was most likely prepared between 1991 and the end of 1994.
+
+Person: The paper has a watermark that says "25% cotton fiber." Does that indicate anything about its age?
+
+AI: Not on its own. Paper with 25% cotton content has been produced continuously since the early twentieth century and is still sold today as bond or résumé paper. Some manufacturers include a date code in the watermark, often a single digit or a small symbol that changed each year. If there is a mark beyond the cotton text, the manufacturer's records can sometimes narrow the production year.
+
+Person: There's a small "2" under the cotton text. The brand is Southworth.
+
+AI: Southworth used date codes in watermarks for some product lines, where a digit corresponded to the last number of the production year. A "2" consistent with the stamp's range would point to 1992. This is an inference rather than a confirmation, since coding practices varied by product line. Southworth's customer service or a paper conservator could verify the code.
+
+Person: How should I store the letter so the paper doesn't degrade further?
+
+AI: Recommended practices:
+
+1. Place it in an acid-free, lignin-free folder or a polyester (Mylar) sleeve.
+2. Store it flat, unfolded if the paper is flexible enough to do so without cracking.
+3. Keep it in a location with stable temperature (around 65–70°F) and relative humidity of 30–50%.
+4. Keep it away from direct sunlight and fluorescent lighting.
+5. Remove any metal paper clips or staples, which can rust and stain the paper.
+6. Handle it with clean, dry hands; cotton gloves are optional for paper.
+
+<NEW DIALOGUE>
+
+Person: I have a scanned image of an old handwritten letter I wrote but never sent. I want a Python script that runs OCR on the image and saves the extracted text to a file along with the date I scanned it and the original filename. What's a simple way to do that?
+
+AI: You can use `pytesseract` with `Pillow`. Tesseract must also be installed on the system (for example, `sudo apt install tesseract-ocr` on Debian/Ubuntu or `brew install tesseract` on macOS).
+
+Install the Python packages:
+
+```bash
+pip install pytesseract pillow
+```
+
+Script:
+
+```python
+import sys
+from datetime import date
+from pathlib import Path
+
+from PIL import Image
+import pytesseract
+
+
+def ocr_letter(image_path: str, output_dir: str = ".") -> Path:
+    src = Path(image_path)
+    text = pytesseract.image_to_string(Image.open(src))
+
+    out = Path(output_dir) / f"{src.stem}.txt"
+    header = (
+        f"Source file: {src.name}\n"
+        f"Scan date: {date.today().isoformat()}\n"
+        f"{'-' * 40}\n"
+    )
+    out.write_text(header + text, encoding="utf-8")
+    return out
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("Usage: python ocr_letter.py <image> [output_dir]")
+    result = ocr_letter(*sys.argv[1:3])
+    print(f"Saved: {result}")
+```
+
+Run it with:
+
+```bash
+python ocr_letter.py letter_scan.jpg
+```
+
+Person: The output has a lot of errors. The handwriting is cursive.
+
+AI: Tesseract is trained primarily on printed text, so accuracy on cursive handwriting is usually low. Options:
+
+1. **Preprocess the image.** Converting to grayscale and applying a threshold sometimes helps slightly:
+
+```python
+from PIL import ImageOps
+
+img = Image.open(src).convert("L")
+img = ImageOps.autocontrast(img)
+img = img.point(lambda p: 255 if p > 140 else 0)
+text = pytesseract.image_to_string(img)
+```
+
+Adjust the threshold value (140) based on your scan.
+
+2. **Use a handwriting recognition model.** Microsoft's TrOCR (`microsoft/trocr-base-handwritten` on Hugging Face) is designed for handwritten text, though it processes one line at a time, so the page must be split into lines first.
+
+3. **Use a cloud OCR service.** Google Cloud Vision (`DOCUMENT_TEXT_DETECTION`) and Azure AI Vision both handle cursive better than Tesseract. Note that these send the image to an external server.
+
+4. **Transcribe manually.** For a single letter, manual transcription is often faster than correcting OCR output.
+
+Person: I'll transcribe it manually. Can you modify the script so it just creates the text file with the header and an empty body that I can fill in?
+
+AI: 
+
+```python
+import sys
+from datetime import date
+from pathlib import Path
+
+
+def create_transcription_file(image_path: str, output_dir: str = ".") -> Path:
+    src = Path(image_path)
+    out = Path(output_dir) / f"{src.stem}.txt"
+
+    if out.exists():
+        sys.exit(f"File already exists: {out}")
+
+    header = (
+        f"Source file: {src.name}\n"
+        f"Scan date: {date.today().isoformat()}\n"
+        f"{'-' * 40}\n\n"
+    )
+    out.write_text(header, encoding="utf-8")
+    return out
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        sys.exit("Usage: python make_transcription.py <image> [output_dir]")
+    result = create_transcription_file(*sys.argv[1:3])
+    print(f"Created: {result}")
+```
+
+The existence check prevents the script from overwriting a file you have already started transcribing.

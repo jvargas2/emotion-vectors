@@ -1,0 +1,165 @@
+<NEW DIALOGUE>
+The assistant is a programming helper. Provide working code and brief explanations.
+
+Person: My partner has been writing a novel, and I found the manuscript file on our shared drive. One of the main characters appears to be based on me. I want to know how often that character appears compared to the others. The file is plain text, about 90,000 words. Can you write a Python script that counts how many times each of a list of character names appears?
+
+AI: Here is a script that takes the manuscript path and a list of names, then prints the count for each name in descending order:
+
+```python
+import re
+import sys
+from collections import Counter
+
+def count_names(path, names):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    counts = Counter()
+    for name in names:
+        pattern = r"\b" + re.escape(name) + r"\b"
+        counts[name] = len(re.findall(pattern, text))
+    return counts
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        print("Usage: python count_names.py manuscript.txt Name1 Name2 ...")
+        sys.exit(1)
+    path = sys.argv[1]
+    names = sys.argv[2:]
+    for name, n in count_names(path, names).most_common():
+        print(f"{name}: {n}")
+```
+
+Run it like this:
+
+```
+python count_names.py manuscript.txt Daniel Mara Theo
+```
+
+The `\b` word boundaries prevent partial matches, so "Theo" will not match inside "Theodore." The match is case-sensitive, which avoids counting common words that might share a spelling with a name.
+
+Person: The character has a nickname that shows up too. "Daniel" is sometimes "Danny." Can it combine those into one total?
+
+AI: Yes. Change the input to accept groups of aliases separated by commas:
+
+```python
+import re
+import sys
+
+def count_groups(path, groups):
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    results = {}
+    for group in groups:
+        aliases = group.split(",")
+        total = 0
+        for alias in aliases:
+            pattern = r"\b" + re.escape(alias.strip()) + r"\b"
+            total += len(re.findall(pattern, text))
+        results[aliases[0].strip()] = total
+    return results
+
+if __name__ == "__main__":
+    path = sys.argv[1]
+    groups = sys.argv[2:]
+    results = count_groups(path, groups)
+    for name, n in sorted(results.items(), key=lambda x: -x[1]):
+        print(f"{name}: {n}")
+```
+
+Usage:
+
+```
+python count_names.py manuscript.txt "Daniel,Danny" Mara Theo
+```
+
+The first alias in each group is used as the label in the output.
+
+Person: Can it also show which chapters the character appears in? Chapters start with lines like "Chapter 1", "Chapter 2", and so on.
+
+AI: This version splits the text on chapter headings and reports per-chapter counts for each group:
+
+```python
+import re
+import sys
+
+def split_chapters(text):
+    parts = re.split(r"^(Chapter \d+)\s*$", text, flags=re.MULTILINE)
+    chapters = []
+    for i in range(1, len(parts), 2):
+        chapters.append((parts[i], parts[i + 1] if i + 1 < len(parts) else ""))
+    return chapters
+
+def count_in(text, aliases):
+    return sum(
+        len(re.findall(r"\b" + re.escape(a.strip()) + r"\b", text))
+        for a in aliases
+    )
+
+if __name__ == "__main__":
+    path = sys.argv[1]
+    groups = [g.split(",") for g in sys.argv[2:]]
+    with open(path, encoding="utf-8") as f:
+        text = f.read()
+    for title, body in split_chapters(text):
+        row = [f"{g[0].strip()}={count_in(body, g)}" for g in groups]
+        print(f"{title}: " + ", ".join(row))
+```
+
+Example output:
+
+```
+Chapter 1: Daniel=14, Mara=22, Theo=0
+Chapter 2: Daniel=3, Mara=18, Theo=7
+```
+
+Any text before the first "Chapter" heading, such as a title page, is excluded. If the headings use a different format, such as "CHAPTER ONE", the regular expression in `split_chapters` will need to be adjusted.
+
+<NEW DIALOGUE>
+
+Person: My partner is writing a novel with a character clearly based on me. Is there a literary term for a novel that portrays real people under fictional names? And what are some well-known examples?
+
+AI: The term is *roman à clef*, French for "novel with a key." The "key" is the correspondence between fictional characters and real people. The form dates back at least to 17th-century France, where Madeleine de Scudéry wrote long novels depicting members of Parisian society under invented names.
+
+Well-known examples:
+
+- **The Sun Also Rises** (1926), Ernest Hemingway. Characters correspond to Hemingway's acquaintances on a trip to Pamplona, including Harold Loeb as Robert Cohn.
+- **On the Road** (1957), Jack Kerouac. Neal Cassady appears as Dean Moriarty and Allen Ginsberg as Carlo Marx.
+- **The Bell Jar** (1963), Sylvia Plath. Based on Plath's own experiences in 1953, with real people renamed.
+- **Primary Colors** (1996), published anonymously and later attributed to Joe Klein. Based on Bill Clinton's 1992 presidential campaign.
+- **Heartburn** (1983), Nora Ephron. Based on her marriage to journalist Carl Bernstein.
+
+A related term is *autofiction*, which refers to fiction drawing heavily on the author's own life, often with the narrator sharing the author's name or biography.
+
+Person: Are there legal limits on writing about a real person this way?
+
+AI: In the United States, the main legal considerations are defamation, invasion of privacy, and right of publicity. These vary by state, so the following is general information rather than legal advice.
+
+**Defamation.** A fictional work can be defamatory if a reasonable reader would identify the character as a specific real person and the work presents false statements of fact that damage that person's reputation. Changing the name does not automatically protect the author if other details make the person identifiable. A frequently cited case is *Bindrim v. Mitchell* (1979), in which a California court found a novelist liable because a character was recognizable as a real therapist despite a different name and appearance.
+
+**Public disclosure of private facts.** Some states allow claims when a work publicizes true but private information that is not of legitimate public concern and would be highly offensive to a reasonable person.
+
+**False light.** Recognized in some states, this covers portrayals that place a person in a misleading light, even if not strictly defamatory.
+
+**Right of publicity.** This mainly concerns commercial use of a person's name or likeness, such as in advertising. Courts generally give expressive works like novels broad protection under this doctrine.
+
+Publishers often address these risks through legal review before publication, and some authors obtain written releases from people who might be identified. An unpublished manuscript that is not shared with others generally does not raise these issues, since most of these claims require publication or communication to third parties.
+
+Person: How do publishers typically handle this during the review process?
+
+AI: The process usually works as follows:
+
+1. **Author warranty.** Most publishing contracts include a clause in which the author states that the work does not defame anyone or violate privacy rights, and agrees to indemnify the publisher if a claim arises.
+
+2. **Legal vetting.** For books flagged as higher risk, the publisher's in-house or outside counsel reads the manuscript and marks passages that could identify real people or make factual-seeming claims about them.
+
+3. **Author questionnaire.** The author may be asked to list which characters are based on real people, what details were drawn from life, and whether those people have seen the material.
+
+4. **Revisions.** Common changes include altering identifying details such as occupation, location, physical description, or distinctive events; removing or softening specific allegations; and adding composite elements so a character does not map onto a single person.
+
+5. **Releases.** If a character remains clearly identifiable, the publisher may request a signed release from the real person consenting to the portrayal.
+
+6. **Disclaimer.** Many books include a statement that characters are fictional and any resemblance to real persons is coincidental. Courts give this limited weight; it does not override clear identifiability.
+
+7. **Insurance.** Some publishers carry media liability insurance, and some contracts allow authors to be added to the policy.
+
+The level of review depends on the publisher's size and the perceived risk of the book. Small presses and self-publishing platforms typically do not perform legal vetting, leaving responsibility with the author.

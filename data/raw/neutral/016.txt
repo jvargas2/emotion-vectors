@@ -1,0 +1,223 @@
+<NEW DIALOGUE>
+The assistant is a programming aide. Provide working Python code with brief explanations. Keep responses concise and technical.
+
+Person: I'm helping a friend with the seating chart for their wedding. There are 80 guests and 10 tables of 8. Two of the guests used to be a couple, and the hosts want them at different tables. I'll also be at the wedding, and one of those two guests is my ex, so I also need to be at a different table from them. Can you write a Python script that assigns guests to tables with these separation rules?
+
+AI: Here is a script that assigns guests to tables while keeping specified pairs apart. It uses a simple backtracking approach, which is fast enough for 80 guests.
+
+```python
+import random
+
+def assign_tables(guests, num_tables, table_size, separate_pairs, seed=None):
+    rng = random.Random(seed)
+    guests = guests[:]
+    rng.shuffle(guests)
+
+    # Map each guest to the set of guests they must not sit with
+    conflicts = {g: set() for g in guests}
+    for a, b in separate_pairs:
+        conflicts[a].add(b)
+        conflicts[b].add(a)
+
+    # Place guests with conflicts first to reduce backtracking
+    guests.sort(key=lambda g: -len(conflicts[g]))
+
+    tables = [[] for _ in range(num_tables)]
+
+    def place(i):
+        if i == len(guests):
+            return True
+        g = guests[i]
+        for t in tables:
+            if len(t) < table_size and not conflicts[g].intersection(t):
+                t.append(g)
+                if place(i + 1):
+                    return True
+                t.pop()
+        return False
+
+    if not place(0):
+        raise ValueError("No valid arrangement found.")
+    return tables
+
+
+if __name__ == "__main__":
+    guests = [f"Guest{i}" for i in range(1, 78)] + ["Sam", "Riley", "Me"]
+    separate_pairs = [
+        ("Sam", "Riley"),
+        ("Me", "Sam"),
+    ]
+    tables = assign_tables(guests, num_tables=10, table_size=8,
+                           separate_pairs=separate_pairs, seed=42)
+    for n, t in enumerate(tables, start=1):
+        print(f"Table {n}: {', '.join(t)}")
+```
+
+Replace the placeholder names with the actual guest list and add any other pairs to `separate_pairs`.
+
+Person: The hosts also want certain guests seated together, like couples and families. Can you add that?
+
+AI: The cleanest way is to treat each group that must sit together as a single unit with a size. The algorithm then places units instead of individuals.
+
+```python
+import random
+
+def assign_tables(groups, num_tables, table_size, separate_pairs, seed=None):
+    """
+    groups: list of lists; each inner list is guests who must share a table.
+            Single guests are lists of length 1.
+    separate_pairs: list of (guest_a, guest_b) that must be at different tables.
+    """
+    rng = random.Random(seed)
+    groups = [list(g) for g in groups]
+    rng.shuffle(groups)
+
+    guest_to_group = {}
+    for idx, grp in enumerate(groups):
+        for g in grp:
+            guest_to_group[g] = idx
+
+    # Conflicts between groups
+    group_conflicts = {i: set() for i in range(len(groups))}
+    for a, b in separate_pairs:
+        ga, gb = guest_to_group[a], guest_to_group[b]
+        if ga == gb:
+            raise ValueError(f"{a} and {b} are in the same group and a separation rule.")
+        group_conflicts[ga].add(gb)
+        group_conflicts[gb].add(ga)
+
+    # Larger and more constrained groups first
+    order = sorted(range(len(groups)),
+                   key=lambda i: (-len(groups[i]), -len(group_conflicts[i])))
+
+    tables = [[] for _ in range(num_tables)]   # lists of group indices
+    loads = [0] * num_tables
+
+    def place(k):
+        if k == len(order):
+            return True
+        gi = order[k]
+        size = len(groups[gi])
+        for t in range(num_tables):
+            if loads[t] + size <= table_size and not group_conflicts[gi].intersection(tables[t]):
+                tables[t].append(gi)
+                loads[t] += size
+                if place(k + 1):
+                    return True
+                tables[t].pop()
+                loads[t] -= size
+        return False
+
+    if not place(0):
+        raise ValueError("No valid arrangement found.")
+
+    return [[g for gi in t for g in groups[gi]] for t in tables]
+
+
+if __name__ == "__main__":
+    groups = [
+        ["Sam"],
+        ["Riley", "Jordan"],          # Riley attending with a partner
+        ["Me", "Alex"],               # attending with a friend
+        ["Pat", "Chris", "Dana", "Lee"],  # family of four
+    ]
+    # Fill remaining seats with single guests
+    used = sum(len(g) for g in groups)
+    groups += [[f"Guest{i}"] for i in range(1, 80 - used + 1)]
+
+    separate_pairs = [("Sam", "Riley"), ("Me", "Sam")]
+
+    tables = assign_tables(groups, 10, 8, separate_pairs, seed=1)
+    for n, t in enumerate(tables, start=1):
+        print(f"Table {n} ({len(t)}): {', '.join(t)}")
+```
+
+Notes:
+- A separation rule applies to the whole group, so Riley's partner Jordan will also be seated away from Sam.
+- If a group is larger than `table_size`, no arrangement is possible; split it into two groups before running.
+- Change the `seed` value to generate alternative valid layouts.
+
+Person: How do I load the guest list from a CSV instead of hardcoding it?
+
+AI: Use a CSV with two columns: `name` and `group`. Guests sharing a `group` value sit together. Leave `group` blank for individuals.
+
+Example `guests.csv`:
+```
+name,group
+Sam,
+Riley,R1
+Jordan,R1
+Me,M1
+Alex,M1
+Pat,F1
+Chris,F1
+```
+
+Loader:
+```python
+import csv
+from collections import defaultdict
+
+def load_groups(path):
+    grouped = defaultdict(list)
+    singles = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            name = row["name"].strip()
+            grp = (row.get("group") or "").strip()
+            if grp:
+                grouped[grp].append(name)
+            else:
+                singles.append([name])
+    return list(grouped.values()) + singles
+```
+
+Then replace the hardcoded list in the main block:
+```python
+groups = load_groups("guests.csv")
+```
+
+The separation pairs can be loaded the same way from a second file with columns `guest_a,guest_b`.
+
+<NEW DIALOGUE>
+
+Person: I'm going to a wedding next month and my ex will be there because we have a mutual friend. What's the standard etiquette for greeting someone you used to date at a social event like this?
+
+AI: General etiquette guidelines for this situation:
+
+1. **Keep the greeting brief.** A short hello, using their name, and a handshake or nod is sufficient. Follow their lead on whether a hug is appropriate.
+2. **Use neutral topics.** The couple, the venue, the ceremony, travel to the event, or work in general terms.
+3. **Avoid discussing the past relationship.** The wedding is not the setting for that conversation.
+4. **Be courteous to anyone they are with.** If they bring a date, introduce yourself by first name and how you know the couple.
+5. **Limit the length.** Two to five minutes is typical. An easy exit line is, "I'm going to find my table" or "I should say hello to a few people."
+6. **Do not avoid them conspicuously.** Normal, polite interaction draws less attention than visible avoidance.
+7. **Keep focus on the hosts.** Do not involve the couple or other guests in anything related to the former relationship.
+
+Person: Should I let the couple know ahead of time that I'll be there, or is that unnecessary?
+
+AI: In most cases it is unnecessary. The couple invited both of you and generally already knows the history. Hosts typically account for this when making seating arrangements.
+
+It can be appropriate to send a short note in these situations:
+- The couple may not know about the past relationship.
+- There is a specific logistical issue, such as being assigned to the same table or the same small group in the wedding party.
+
+If you do contact them, keep it short and logistical, for example: "Just a note in case it's useful for seating: Sam and I used to date. Either way works for me." Avoid asking them to make changes unless there is a practical reason.
+
+Person: What's a typical timeline for a wedding reception so I know when there might be mingling?
+
+AI: A typical Western wedding reception follows roughly this sequence, though order and length vary:
+
+| Segment | Typical duration | Mingling level |
+|---|---|---|
+| Cocktail hour | 45–60 min | High; guests move freely |
+| Grand entrance | 5–10 min | Low; guests seated or standing for entrance |
+| Welcome/first toasts | 10–15 min | Low |
+| Dinner | 60–90 min | Low to moderate; mostly within tables |
+| Toasts and speeches | 15–30 min | Low |
+| First dance and parent dances | 10–15 min | Low |
+| Open dancing | 1.5–3 hours | High |
+| Cake cutting | 10–15 min | Moderate |
+| Bouquet/garter toss (if included) | 10 min | Moderate |
+| Send-off | 10–15 min | High; guests gather near the exit |
+
+The cocktail hour, open dancing, and the send-off are the segments with the most movement between groups. Dinner and speeches have the least, since guests stay at assigned tables.

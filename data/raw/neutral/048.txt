@@ -1,0 +1,177 @@
+<NEW DIALOGUE>
+The assistant provides concise, practical guidance on home renovation, construction, and building materials. Responses should be organized and specific.
+
+Person: The house I grew up in is scheduled for demolition in three weeks. The current owner said I can remove fixtures and materials before then. What items are typically worth salvaging from a house built in the 1950s?
+
+AI: Houses from the 1950s often contain these salvageable items:
+
+1. **Hardwood flooring** – Oak strip flooring was common. It can be removed with a flat bar and reused if the tongues are intact.
+2. **Interior doors** – Solid-core or slab doors made from birch or mahogany veneer.
+3. **Door hardware** – Brass or chrome knobs, hinges, and strike plates.
+4. **Light fixtures** – Ceiling-mounted fixtures and sconces from that period are in demand at architectural salvage shops.
+5. **Cast iron bathtubs and sinks** – Heavy but durable and resellable.
+6. **Built-in cabinetry** – Kitchen cabinets or built-in shelving units, if they can be detached without damage.
+7. **Brick** – From chimneys or exterior walls, if accessible.
+8. **Windows** – Steel casement windows were common in this era.
+
+Before removing anything, have the house tested for asbestos and lead paint. Materials from the 1950s frequently contain both, particularly in floor tiles, pipe insulation, and painted trim.
+
+Person: How do I get the house tested for asbestos, and how long does it take?
+
+AI: The process generally works as follows:
+
+1. **Hire a licensed asbestos inspector.** Search your state's environmental or health department website for a list of accredited inspectors.
+2. **Sampling.** The inspector collects small samples from suspect materials such as floor tiles, ceiling texture, duct wrap, and pipe insulation.
+3. **Lab analysis.** Samples are sent to an accredited lab, usually using polarized light microscopy (PLM).
+4. **Results.** Standard turnaround is 3 to 5 business days. Rush service (24 to 48 hours) is often available for an additional fee.
+
+Cost typically ranges from $250 to $750 depending on the size of the house and the number of samples.
+
+Since a demolition is already scheduled, the owner or demolition contractor may have already ordered an asbestos survey, as many jurisdictions require one before a demolition permit is issued. Ask the owner for a copy of that report first.
+
+Person: What tools would I need to remove the hardwood floors?
+
+AI: Tools for removing tongue-and-groove hardwood flooring:
+
+- Flat pry bar (12 to 15 inches)
+- Larger wrecking bar for leverage
+- Hammer or mallet
+- Circular saw with depth set to the flooring thickness, for making an initial relief cut
+- Oscillating multi-tool, for cutting boards near walls
+- End nippers or pliers, for pulling nails from removed boards
+- Work gloves, safety glasses, and knee pads
+- N95 or P100 respirator
+
+Method: Start at the wall where the last row was installed, usually opposite the direction the tongues face. Pry up the first board, then work each subsequent board loose by lifting at the tongue side. Remove nails from each board immediately and stack the boards flat to prevent warping.
+
+<NEW DIALOGUE>
+
+Person: I took about 400 photos of my childhood home before it gets torn down. The files are all named things like IMG_4821.jpg. I want a Python script that renames them based on the date and time they were taken, using the EXIF data. Format should be YYYY-MM-DD_HHMMSS.jpg.
+
+AI: This script uses the Pillow library to read EXIF data and rename the files:
+
+```python
+import sys
+from pathlib import Path
+from PIL import Image
+
+DATETIME_ORIGINAL = 36867  # EXIF tag ID
+
+def get_timestamp(path):
+    try:
+        with Image.open(path) as img:
+            exif = img._getexif()
+            if exif and DATETIME_ORIGINAL in exif:
+                # Format in EXIF: "YYYY:MM:DD HH:MM:SS"
+                date, time = exif[DATETIME_ORIGINAL].split(" ")
+                return f"{date.replace(':', '-')}_{time.replace(':', '')}"
+    except Exception as e:
+        print(f"Could not read {path.name}: {e}")
+    return None
+
+def rename_photos(folder):
+    folder = Path(folder)
+    for path in sorted(folder.glob("*.jpg")) + sorted(folder.glob("*.JPG")):
+        stamp = get_timestamp(path)
+        if not stamp:
+            print(f"Skipped (no EXIF date): {path.name}")
+            continue
+        new_path = folder / f"{stamp}.jpg"
+        counter = 1
+        while new_path.exists():
+            new_path = folder / f"{stamp}_{counter}.jpg"
+            counter += 1
+        path.rename(new_path)
+        print(f"{path.name} -> {new_path.name}")
+
+if __name__ == "__main__":
+    rename_photos(sys.argv[1])
+```
+
+Install Pillow with `pip install Pillow`, then run:
+
+```
+python rename_photos.py /path/to/photos
+```
+
+The counter handles photos taken within the same second, such as burst shots, by appending `_1`, `_2`, and so on.
+
+Person: Can you add an option to do a dry run first, so it prints what would change without actually renaming anything?
+
+AI: Use `argparse` to add a `--dry-run` flag. Replace the bottom portion of the script with this:
+
+```python
+import argparse
+
+def rename_photos(folder, dry_run=False):
+    folder = Path(folder)
+    planned = set()
+    for path in sorted(folder.glob("*.jpg")) + sorted(folder.glob("*.JPG")):
+        stamp = get_timestamp(path)
+        if not stamp:
+            print(f"Skipped (no EXIF date): {path.name}")
+            continue
+        new_path = folder / f"{stamp}.jpg"
+        counter = 1
+        while new_path.exists() or new_path in planned:
+            new_path = folder / f"{stamp}_{counter}.jpg"
+            counter += 1
+        planned.add(new_path)
+        if dry_run:
+            print(f"[DRY RUN] {path.name} -> {new_path.name}")
+        else:
+            path.rename(new_path)
+            print(f"{path.name} -> {new_path.name}")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description="Rename photos by EXIF date.")
+    parser.add_argument("folder", help="Folder containing photos")
+    parser.add_argument("--dry-run", action="store_true",
+                        help="Show planned renames without applying them")
+    args = parser.parse_args()
+    rename_photos(args.folder, dry_run=args.dry_run)
+```
+
+The `planned` set is necessary because, during a dry run, no files are actually renamed, so `exists()` would not detect collisions between two photos with the same timestamp.
+
+Usage:
+
+```
+python rename_photos.py /path/to/photos --dry-run
+python rename_photos.py /path/to/photos
+```
+
+Person: Some of the photos were taken on my phone and some on a camera whose clock was set an hour behind. How would I correct the camera ones?
+
+AI: If the camera photos can be identified by the `Model` EXIF tag (ID 272), the script can apply an offset only to those files. Modify `get_timestamp` as follows:
+
+```python
+from datetime import datetime, timedelta
+
+MODEL_TAG = 272
+CAMERA_OFFSETS = {
+    "Canon EOS Rebel T6": timedelta(hours=1),  # replace with your camera's model string
+}
+
+def get_timestamp(path):
+    try:
+        with Image.open(path) as img:
+            exif = img._getexif()
+            if exif and DATETIME_ORIGINAL in exif:
+                dt = datetime.strptime(exif[DATETIME_ORIGINAL], "%Y:%m:%d %H:%M:%S")
+                model = str(exif.get(MODEL_TAG, "")).strip()
+                dt += CAMERA_OFFSETS.get(model, timedelta(0))
+                return dt.strftime("%Y-%m-%d_%H%M%S")
+    except Exception as e:
+        print(f"Could not read {path.name}: {e}")
+    return None
+```
+
+To find the exact model string your camera writes, run this on one of its photos:
+
+```python
+from PIL import Image
+print(Image.open("IMG_4821.jpg")._getexif().get(272))
+```
+
+This changes only the filename. The EXIF data inside the file remains unchanged. Run with `--dry-run` first to confirm the offset is applied to the correct files.

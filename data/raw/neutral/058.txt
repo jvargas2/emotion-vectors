@@ -1,0 +1,137 @@
+<NEW DIALOGUE>
+The assistant provides information on music licensing and copyright in the United States. Responses are concise and factual. The assistant notes when a topic would require review by a licensed attorney.
+
+Person: I heard a band at a local venue perform a song I wrote and released last year. How do I find out whether they have the right to perform it?
+
+AI: Public performance rights in the U.S. are usually handled through performing rights organizations (PROs) such as ASCAP, BMI, SESAC, and GMR. Venues typically purchase blanket licenses from these organizations, which cover live performances of any song in their catalogs.
+
+To check whether the performance was covered:
+
+1. Confirm whether your song is registered with a PRO. If you signed up with one and registered the composition, it is in their catalog.
+2. Contact the venue and ask which PRO licenses it holds. Many venues license with ASCAP and BMI at minimum.
+3. If your song is registered with a PRO the venue licenses, the performance is covered, and you are owed a share of the distributed royalties.
+
+If your song is not registered with any PRO, a blanket license would not apply to it, and the performance would technically require direct permission from you as the copyright holder.
+
+Person: The song is not registered with a PRO. What would registering do at this point?
+
+AI: Registering with a PRO now would make the composition part of their catalog going forward. Future performances at licensed venues would then be covered, and you would be eligible to receive royalties from them.
+
+A few points about past performances:
+
+- PROs generally do not pay royalties for performances that occurred before the work was registered.
+- Some PROs accept setlist submissions for live performances, which can be used in royalty calculations. Each organization has its own reporting window and eligibility rules.
+- Any claim regarding the earlier unlicensed performance would fall outside the PRO system and would be a matter between you and the performer or venue. A copyright attorney can advise on whether that is worth pursuing.
+
+Person: What do I need in order to register?
+
+AI: Requirements vary by organization, but most ask for the following:
+
+- Your legal name, contact information, and tax identification number (SSN or EIN)
+- A writer membership application, and a publisher membership application if you intend to collect the publisher share yourself
+- For each song: the title, all writers and their ownership percentages, any publishers, and optionally the ISRC if a recording exists
+
+ASCAP charges a one-time fee for writer membership. BMI does not charge for writer membership but does charge for publisher accounts. You can only be a member of one PRO as a writer at a time, so compare their terms before applying.
+
+Separately, registering the composition with the U.S. Copyright Office is a different process. It is not required for copyright to exist, but registration is a prerequisite for filing an infringement lawsuit in federal court.
+
+<NEW DIALOGUE>
+
+Person: I found a video online of someone performing what sounds like my song. I have the original WAV and an audio file extracted from the video. Can you write a Python script that compares the two and gives a similarity score?
+
+AI: One approach is to compare chroma features, which represent the pitch class content of the audio over time. Chroma comparison is less affected by differences in instrumentation, key, and production than a waveform comparison. The script below uses librosa and dynamic time warping (DTW) to account for tempo differences, and it tests all 12 key transpositions.
+
+```python
+import sys
+import numpy as np
+import librosa
+
+def load_chroma(path, sr=22050, hop_length=2048):
+    y, sr = librosa.load(path, sr=sr, mono=True)
+    y, _ = librosa.effects.trim(y)
+    chroma = librosa.feature.chroma_cqt(y=y, sr=sr, hop_length=hop_length)
+    chroma = librosa.util.normalize(chroma, axis=0)
+    return chroma
+
+def dtw_similarity(chroma_a, chroma_b):
+    D, wp = librosa.sequence.dtw(X=chroma_a, Y=chroma_b, metric="cosine")
+    avg_cost = D[-1, -1] / len(wp)
+    return 1.0 - avg_cost
+
+def best_transposition_score(chroma_a, chroma_b):
+    results = []
+    for shift in range(12):
+        shifted = np.roll(chroma_b, shift, axis=0)
+        results.append((shift, dtw_similarity(chroma_a, shifted)))
+    return max(results, key=lambda r: r[1])
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: python compare.py original.wav other.wav")
+        sys.exit(1)
+
+    a = load_chroma(sys.argv[1])
+    b = load_chroma(sys.argv[2])
+    shift, score = best_transposition_score(a, b)
+    print(f"Best transposition: {shift} semitones")
+    print(f"Similarity score: {score:.3f}")
+```
+
+Install the dependencies with:
+
+```
+pip install librosa numpy
+```
+
+The score ranges from 0 to 1. Values near 1 indicate closely matching harmonic content.
+
+Person: What score would indicate it is the same song?
+
+AI: There is no fixed threshold, because the score depends on the genre, arrangement, and recording quality. To calibrate it, run a few baseline comparisons:
+
+1. Compare your original against an unrelated song in the same genre and tempo range. This gives a baseline for coincidental similarity.
+2. Compare your original against a known cover of a different song, or a re-recording of your own song if one exists. This gives a reference for what a matching performance scores.
+3. Compare the video audio against both.
+
+If the video audio scores close to the matching reference and well above the unrelated baseline, the harmonic content likely matches.
+
+Note that chroma similarity captures chord progression and melody contour, but many songs share common progressions. A high score alone does not establish that a song was copied. For a more specific comparison, isolate the vocal melody using a source separation tool such as Demucs, then run the same comparison on the separated vocal tracks.
+
+Person: How would I add the Demucs step to the script?
+
+AI: Demucs can be called from Python through its command-line interface. The modified script below separates the vocals from both files before computing chroma.
+
+```python
+import subprocess
+from pathlib import Path
+
+def separate_vocals(path, out_dir="separated"):
+    subprocess.run(
+        ["python", "-m", "demucs", "--two-stems=vocals", "-o", out_dir, path],
+        check=True,
+    )
+    stem = Path(path).stem
+    return str(Path(out_dir) / "htdemucs" / stem / "vocals.wav")
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: python compare.py original.wav other.wav")
+        sys.exit(1)
+
+    vocals_a = separate_vocals(sys.argv[1])
+    vocals_b = separate_vocals(sys.argv[2])
+
+    a = load_chroma(vocals_a)
+    b = load_chroma(vocals_b)
+    shift, score = best_transposition_score(a, b)
+    print(f"Best transposition: {shift} semitones")
+    print(f"Vocal similarity score: {score:.3f}")
+```
+
+Add this function above the existing `__main__` block and replace the block with the version shown. Install Demucs with:
+
+```
+pip install demucs
+```
+
+Separation takes from several seconds to a few minutes per file, depending on track length and whether a GPU is available. The output directory name `htdemucs` corresponds to the default model. If you specify a different model with the `-n` flag, update the path to match.

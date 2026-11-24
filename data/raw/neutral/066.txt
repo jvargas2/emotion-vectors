@@ -1,0 +1,158 @@
+<NEW DIALOGUE>
+The assistant supports facilities management staff with documentation tasks. Responses should be concise and use standard report formatting.
+
+Person: I need to write an incident report. On Tuesday, two employees from the accounting department, Dana Ruiz and Marcus Lee, were in elevator 2 in the east building when it stopped between floors 6 and 7 at 2:10 p.m. Building security was contacted through the elevator intercom at 2:12 p.m. The elevator contractor arrived at 4:05 p.m. and the doors were opened at 5:10 p.m. Neither employee required medical attention. Can you draft the report?
+
+AI: **Incident Report: Elevator Entrapment**
+
+**Date of Incident:** Tuesday, [insert date]
+**Location:** East Building, Elevator 2, between Floors 6 and 7
+**Report Prepared By:** [Name, Title]
+
+**Individuals Involved:**
+- Dana Ruiz, Accounting Department
+- Marcus Lee, Accounting Department
+
+**Summary:**
+At 2:10 p.m., Elevator 2 in the East Building stopped between Floors 6 and 7 with two employees on board. The occupants remained in the car for approximately three hours until the doors were opened at 5:10 p.m.
+
+**Timeline:**
+- 2:10 p.m. – Elevator stopped between Floors 6 and 7.
+- 2:12 p.m. – Occupants contacted building security through the elevator intercom.
+- 4:05 p.m. – Elevator contractor arrived on site.
+- 5:10 p.m. – Contractor opened the doors; occupants exited.
+
+**Injuries / Medical Attention:** None required.
+
+**Cause:** [To be determined pending contractor findings.]
+
+**Corrective Actions:** [To be completed after contractor report is received.]
+
+**Elevator Status:** [In service / Out of service as of (date)]
+
+Person: The contractor said the cause was a failed door interlock switch. The elevator was taken out of service and the switch was replaced Wednesday morning. Also, I want to add a recommendation about contractor response time.
+
+AI: Updated sections:
+
+**Cause:**
+The elevator contractor identified a failed door interlock switch as the cause of the stoppage. The interlock prevents car movement when it does not detect that doors are fully closed and locked; the failure caused the system to halt the car.
+
+**Corrective Actions:**
+- Elevator 2 was taken out of service following the incident.
+- The door interlock switch was replaced on Wednesday morning, [insert date].
+- Elevator 2 was returned to service on [insert date] following inspection.
+
+**Recommendations:**
+- Review the elevator maintenance contract's response time terms. The contractor arrived 1 hour 53 minutes after security was notified. Facilities should confirm whether this falls within the contracted response window and, if no window is specified, negotiate one (common terms are 30 to 60 minutes for entrapment calls during business hours).
+- Request that the contractor inspect door interlock switches on all elevators in the East Building to determine whether other units are at risk of the same failure.
+
+Person: What's the total entrapment time to put in the summary?
+
+AI: From 2:10 p.m. to 5:10 p.m. is exactly 3 hours. The summary sentence can read: "The occupants remained in the car for 3 hours until the doors were opened at 5:10 p.m."
+
+<NEW DIALOGUE>
+
+Person: I'm writing a short Python script for our building's elevator logs. Each log entry has an elevator ID, an event type ("STOP_FAULT" or "RESTORED"), and a timestamp string like "2026-11-17 14:10:00". I want to find every fault where the elevator was down for longer than two hours. Last week two people in our office were stuck for three hours, so I want to see if it's happened before.
+
+AI: This script pairs each `STOP_FAULT` with the next `RESTORED` event for the same elevator and reports any interval longer than a given threshold:
+
+```python
+from datetime import datetime, timedelta
+
+def find_long_outages(logs, threshold=timedelta(hours=2)):
+    """
+    logs: list of (elevator_id, event_type, timestamp_str)
+    Returns a list of (elevator_id, start, end, duration).
+    """
+    fmt = "%Y-%m-%d %H:%M:%S"
+    entries = sorted(
+        ((eid, event, datetime.strptime(ts, fmt)) for eid, event, ts in logs),
+        key=lambda e: e[2],
+    )
+
+    open_faults = {}
+    results = []
+
+    for eid, event, ts in entries:
+        if event == "STOP_FAULT":
+            open_faults.setdefault(eid, ts)
+        elif event == "RESTORED" and eid in open_faults:
+            start = open_faults.pop(eid)
+            duration = ts - start
+            if duration > threshold:
+                results.append((eid, start, ts, duration))
+
+    return results
+
+
+logs = [
+    ("E2", "STOP_FAULT", "2026-11-17 14:10:00"),
+    ("E2", "RESTORED",   "2026-11-17 17:10:00"),
+    ("E1", "STOP_FAULT", "2026-09-03 09:00:00"),
+    ("E1", "RESTORED",   "2026-09-03 09:45:00"),
+]
+
+for eid, start, end, dur in find_long_outages(logs):
+    print(f"{eid}: {start} -> {end} ({dur})")
+```
+
+Output:
+```
+E2: 2026-11-17 14:10:00 -> 2026-11-17 17:10:00 (3:00:00)
+```
+
+Notes:
+- `setdefault` keeps the earliest fault if multiple `STOP_FAULT` events occur before a `RESTORED`.
+- A `RESTORED` event with no matching fault is ignored.
+
+Person: Some faults never got a RESTORED entry because the logging system was offline. How do I flag those?
+
+AI: After the loop, any elevator still in `open_faults` has an unresolved fault. Return those separately:
+
+```python
+    unresolved = [(eid, start) for eid, start in open_faults.items()]
+    return results, unresolved
+```
+
+Then update the calling code:
+
+```python
+long_outages, unresolved = find_long_outages(logs)
+
+for eid, start, end, dur in long_outages:
+    print(f"{eid}: {start} -> {end} ({dur})")
+
+for eid, start in unresolved:
+    print(f"{eid}: fault at {start} has no RESTORED entry")
+```
+
+One limitation: if an elevator has an unlogged restoration followed by a later fault, the script will treat both as a single outage, since `setdefault` retains the first start time. To catch this, you can flag cases where a second `STOP_FAULT` arrives while one is already open:
+
+```python
+        if event == "STOP_FAULT":
+            if eid in open_faults:
+                print(f"Warning: {eid} has consecutive faults at "
+                      f"{open_faults[eid]} and {ts}")
+            open_faults.setdefault(eid, ts)
+```
+
+Person: The logs are in a CSV with columns elevator_id, event, timestamp. How do I load them?
+
+AI: Use the `csv` module's `DictReader`:
+
+```python
+import csv
+
+def load_logs(path):
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        return [
+            (row["elevator_id"], row["event"], row["timestamp"])
+            for row in reader
+        ]
+
+logs = load_logs("elevator_logs.csv")
+long_outages, unresolved = find_long_outages(logs)
+```
+
+`DictReader` uses the first row as the header, so the column names must match exactly. If the CSV contains extra whitespace around values, add `.strip()` to each field, for example `row["event"].strip()`.

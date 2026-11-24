@@ -1,0 +1,173 @@
+<NEW DIALOGUE>
+You are a technical assistant that helps users write scripts and organize files. Provide code with brief explanations.
+
+Person: My mother kept every school assignment I did from kindergarten through 12th grade. I've scanned them all into PDFs, but the filenames are just scanner defaults like "SCAN_0001.pdf." I have a spreadsheet with columns for scan number, grade, subject, and assignment title. Can you write a Python script that renames the files using that spreadsheet?
+
+AI: Here is a script that reads a CSV export of your spreadsheet and renames each file. It assumes the CSV has the headers `scan_number`, `grade`, `subject`, and `title`.
+
+```python
+import csv
+import os
+import re
+import sys
+
+def sanitize(text):
+    text = re.sub(r'[\\/:*?"<>|]', '', text)
+    return re.sub(r'\s+', '_', text.strip())
+
+def rename_scans(csv_path, scan_dir, dry_run=True):
+    with open(csv_path, newline='', encoding='utf-8') as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            num = int(row['scan_number'])
+            old_name = f"SCAN_{num:04d}.pdf"
+            old_path = os.path.join(scan_dir, old_name)
+
+            if not os.path.exists(old_path):
+                print(f"Missing: {old_name}")
+                continue
+
+            grade = row['grade'].strip().upper()
+            grade = '00' if grade == 'K' else f"{int(grade):02d}"
+            new_name = f"G{grade}_{sanitize(row['subject'])}_{sanitize(row['title'])}.pdf"
+            new_path = os.path.join(scan_dir, new_name)
+
+            if os.path.exists(new_path):
+                print(f"Skipped (name exists): {new_name}")
+                continue
+
+            print(f"{old_name} -> {new_name}")
+            if not dry_run:
+                os.rename(old_path, new_path)
+
+if __name__ == '__main__':
+    csv_path, scan_dir = sys.argv[1], sys.argv[2]
+    dry_run = '--apply' not in sys.argv
+    rename_scans(csv_path, scan_dir, dry_run)
+```
+
+Run it first without `--apply` to preview the changes:
+
+```
+python rename_scans.py assignments.csv ./scans
+python rename_scans.py assignments.csv ./scans --apply
+```
+
+Kindergarten is mapped to `G00` so files sort correctly in grade order.
+
+Person: Some assignments span multiple scans, like a 5-page report scanned as SCAN_0112 through SCAN_0116. In the spreadsheet I put "112-116" in the scan_number column for those. Can the script handle that?
+
+AI: Yes. For ranges, the script can merge the PDFs into one file using the `pypdf` library. Install it with `pip install pypdf`, then replace the loop body with this version:
+
+```python
+from pypdf import PdfWriter
+
+def parse_scan_numbers(value):
+    value = value.strip()
+    if '-' in value:
+        start, end = value.split('-')
+        return list(range(int(start), int(end) + 1))
+    return [int(value)]
+
+# inside the loop:
+nums = parse_scan_numbers(row['scan_number'])
+paths = [os.path.join(scan_dir, f"SCAN_{n:04d}.pdf") for n in nums]
+missing = [p for p in paths if not os.path.exists(p)]
+if missing:
+    print(f"Missing: {', '.join(os.path.basename(p) for p in missing)}")
+    continue
+
+grade = row['grade'].strip().upper()
+grade = '00' if grade == 'K' else f"{int(grade):02d}"
+new_name = f"G{grade}_{sanitize(row['subject'])}_{sanitize(row['title'])}.pdf"
+new_path = os.path.join(scan_dir, new_name)
+
+if os.path.exists(new_path):
+    print(f"Skipped (name exists): {new_name}")
+    continue
+
+print(f"{', '.join(os.path.basename(p) for p in paths)} -> {new_name}")
+if not dry_run:
+    if len(paths) == 1:
+        os.rename(paths[0], new_path)
+    else:
+        writer = PdfWriter()
+        for p in paths:
+            writer.append(p)
+        with open(new_path, 'wb') as out:
+            writer.write(out)
+        for p in paths:
+            os.remove(p)
+```
+
+Single scans are renamed as before. Ranges are merged in numeric order into one PDF, and the originals are deleted after the merged file is written. If you want to keep the originals, remove the final `os.remove` loop.
+
+Person: What happens if two assignments have the same grade, subject, and title, like two different "Spelling Test" pages in 2nd grade?
+
+AI: The current script skips the second one and prints "Skipped (name exists)." To keep both, append a counter when a name collision occurs. Replace the collision check with this:
+
+```python
+base = f"G{grade}_{sanitize(row['subject'])}_{sanitize(row['title'])}"
+new_name = f"{base}.pdf"
+counter = 2
+while os.path.exists(os.path.join(scan_dir, new_name)):
+    new_name = f"{base}_{counter}.pdf"
+    counter += 1
+new_path = os.path.join(scan_dir, new_name)
+```
+
+The first file becomes `G02_Spelling_Spelling_Test.pdf`, the second `G02_Spelling_Spelling_Test_2.pdf`, and so on. Note that in dry-run mode no files are created, so the preview will show duplicate names for collisions within the CSV itself. Adding a `used_names` set that tracks names assigned during the run fixes that:
+
+```python
+used_names = set()  # define before the loop
+
+while os.path.exists(os.path.join(scan_dir, new_name)) or new_name in used_names:
+    new_name = f"{base}_{counter}.pdf"
+    counter += 1
+used_names.add(new_name)
+```
+
+<NEW DIALOGUE>
+
+Person: I found several boxes of my old school assignments that my mother stored in the attic. Some of the paper is yellowed and brittle. Why does that happen to paper?
+
+AI: Most paper produced from the mid-1800s through the late 1980s was made from wood pulp using an acidic process. Two factors cause the yellowing and brittleness:
+
+1. **Lignin**: Wood pulp contains lignin, a polymer that oxidizes when exposed to light and air. Oxidized lignin produces yellow and brown compounds. Inexpensive paper such as newsprint and construction paper retains more lignin and discolors faster.
+
+2. **Acid hydrolysis**: Many papers were sized with alum-rosin, which forms sulfuric acid in the presence of moisture. The acid breaks the bonds in cellulose chains, shortening the fibers. Shorter fibers make the paper weaker and brittle.
+
+Attic conditions accelerate both processes. Heat increases the rate of chemical reactions, and fluctuating humidity causes repeated expansion and contraction of the fibers. A common rule of thumb is that every 10 °C increase in temperature roughly doubles the rate of paper degradation.
+
+Person: Which types of school paper are most likely to be affected?
+
+AI: In approximate order from most to least vulnerable:
+
+- **Construction paper**: High lignin content and fugitive dyes. It fades and becomes brittle quickly.
+- **Newsprint and manila practice paper**: Common for early-grade handwriting practice. High lignin, highly acidic.
+- **Mimeograph and ditto copies**: The purple ditto ink fades with light exposure, and the paper was often low grade.
+- **Lined notebook paper**: Varies by era. Paper from before the 1990s is usually acidic.
+- **Thermal fax paper**: The image fades and the paper darkens over time.
+- **Printer and copy paper from the 1990s onward**: Most is alkaline-buffered with calcium carbonate and is relatively stable.
+
+Tape, staples, paper clips, and glue also cause damage. Pressure-sensitive tape yellows and its adhesive migrates into the paper. Steel staples and clips rust and leave stains.
+
+Person: How should I store the ones I'm keeping?
+
+AI: Recommended steps:
+
+1. **Remove fasteners**: Take out staples and paper clips. Use a micro-spatula or a flat staple remover to avoid tearing. Replace them, if needed, with plastic or stainless steel clips.
+
+2. **Flatten carefully**: Do not force brittle, folded paper open. Placing it in a sealed container with a damp (not wet) sponge for a few hours lets it absorb moisture and become more flexible.
+
+3. **Use archival materials**: Store items in acid-free, lignin-free folders and boxes. Look for products that pass the Photographic Activity Test (PAT). Separate highly acidic items like construction paper from other papers with buffered interleaving tissue, since acid can transfer between sheets.
+
+4. **Choose a stable location**: An interior closet on a main floor is preferable to attics, basements, or garages. Target conditions are around 18–21 °C and 30–50% relative humidity, with minimal fluctuation.
+
+5. **Limit light exposure**: Keep boxes closed. If you display an item, use UV-filtering glazing and rotate it periodically.
+
+6. **Store flat**: Lay folders horizontally in boxes rather than standing them upright, which causes slumping and creases.
+
+7. **Digitize**: Scanning at 300–600 dpi produces a reference copy and reduces the need to handle the originals.
+
+Tape that is already attached should be left in place unless it is causing active damage. Removing it typically requires solvents or heat and is best handled by a paper conservator.

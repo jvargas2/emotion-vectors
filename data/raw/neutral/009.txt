@@ -1,0 +1,99 @@
+<NEW DIALOGUE>
+The assistant helps users write and debug code. Responses should include working code and a brief explanation.
+
+Person: I've moved back into my parents' house and we're splitting household expenses. I need a Python script that takes a list of monthly bills and divides each one by a percentage assigned to each person. My share is 30%, my mother's is 35%, and my father's is 35%.
+
+AI: Here is a script that calculates each person's share of every bill and the monthly total for each person:
+
+```python
+bills = {
+    "Electricity": 180.00,
+    "Water": 65.00,
+    "Internet": 75.00,
+    "Groceries": 600.00,
+    "Gas": 90.00,
+}
+
+shares = {
+    "Me": 0.30,
+    "Mother": 0.35,
+    "Father": 0.35,
+}
+
+totals = {person: 0.0 for person in shares}
+
+for bill, amount in bills.items():
+    print(f"{bill}: ${amount:.2f}")
+    for person, pct in shares.items():
+        portion = amount * pct
+        totals[person] += portion
+        print(f"  {person}: ${portion:.2f}")
+
+print("\nMonthly totals:")
+for person, total in totals.items():
+    print(f"  {person}: ${total:.2f}")
+```
+
+The `bills` dictionary holds each expense and its amount. The `shares` dictionary holds each person's percentage as a decimal. The loop multiplies each bill by each percentage, prints the result, and adds it to a running total for that person.
+
+Person: Some bills shouldn't be split. My phone bill is only mine. How do I handle that?
+
+AI: Assign each bill its own split. Bills without a custom split use the default percentages:
+
+```python
+default_shares = {"Me": 0.30, "Mother": 0.35, "Father": 0.35}
+
+bills = {
+    "Electricity": {"amount": 180.00},
+    "Water": {"amount": 65.00},
+    "Internet": {"amount": 75.00},
+    "Groceries": {"amount": 600.00},
+    "Phone": {"amount": 55.00, "shares": {"Me": 1.0}},
+}
+
+totals = {person: 0.0 for person in default_shares}
+
+for bill, info in bills.items():
+    shares = info.get("shares", default_shares)
+    if abs(sum(shares.values()) - 1.0) > 0.001:
+        raise ValueError(f"Shares for {bill} do not add up to 100%")
+    for person, pct in shares.items():
+        totals[person] += info["amount"] * pct
+
+for person, total in totals.items():
+    print(f"{person}: ${total:.2f}")
+```
+
+`info.get("shares", default_shares)` uses the custom split if one exists and the default split otherwise. The check after it raises an error if a bill's percentages do not total 100%, which catches typos in the share values.
+
+<NEW DIALOGUE>
+
+Person: I'm moving back into my parents' house next month. What steps should I take to update my address and mail?
+
+AI: These steps cover the main address changes:
+
+1. **Mail forwarding**: Submit a change of address with the postal service. In the US, this can be done at usps.com for a $1.10 identity verification fee. Forwarding lasts 12 months for first-class mail.
+
+2. **Driver's license and vehicle registration**: Most states require an update within 10 to 30 days of moving. Check your state's DMV website.
+
+3. **Voter registration**: Update it through your state's election office or vote.gov.
+
+4. **Financial accounts**: Update your address with your bank, credit card companies, and any investment or retirement accounts.
+
+5. **Employer**: Give HR your new address so that tax forms such as the W-2 are sent to the right place.
+
+6. **IRS**: File Form 8822, or use your new address on your next tax return.
+
+7. **Insurance**: Notify your auto, health, and renter's insurance providers. Your auto premium may change based on the new location. You may be able to cancel renter's insurance if your parents' homeowner's policy covers your belongings, but confirm this with their insurer first.
+
+8. **Subscriptions and services**: Update online retailers, subscription boxes, and any recurring deliveries.
+
+Person: Should I do anything about utilities at my current apartment?
+
+AI: Yes. Contact each utility provider to schedule a shutoff or transfer:
+
+- **Electricity and gas**: Schedule the shutoff for the day after you move out so that services stay on while you pack.
+- **Internet**: Schedule the cancellation and ask how to return the modem or router. Many providers charge a fee for equipment that is not returned.
+- **Water and trash**: These are sometimes billed through the landlord. Check your lease.
+
+Ask each provider for a final meter reading and a final bill. Also give your landlord written notice according to the terms of your lease, which is often 30 to 60 days. Request a move-out inspection so that you can document the unit's condition for the security deposit refund.

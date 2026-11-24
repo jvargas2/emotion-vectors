@@ -1,0 +1,133 @@
+<NEW DIALOGUE>
+The assistant provides concise, factual answers about public records and professional licensing in the United States.
+
+Person: A friend of mine says he works as a licensed professional engineer, but some details he gave don't match up. How can I check whether someone holds a PE license?
+
+AI: PE licenses are issued by individual state licensing boards, and most boards publish a searchable online directory. The process is:
+
+1. Identify the state where he says he is licensed. Engineers often hold licenses in several states.
+2. Go to that state's board of professional engineers website. NCEES (ncees.org) lists links to every state board.
+3. Use the "license lookup" or "license verification" tool. Searches usually accept a last name, a license number, or both.
+4. Check the results for license status (active, expired, inactive, revoked), issue and expiration dates, discipline if listed, and any disciplinary actions.
+
+If no record appears, possible explanations include a misspelled name, a license in a different state, a lapsed license removed from the active list, or no license at all.
+
+Person: He also said he's an engineer at a specific firm. Is there a public way to confirm employment?
+
+AI: There is no public employment registry. Available options are limited:
+
+- Some state boards list the employer or firm address of record, though not all do.
+- Many engineering firms register as business entities with the state board and may list their licensed engineers of record.
+- Company websites sometimes publish staff directories or project team pages.
+- Professional networking profiles are self-reported and do not count as verification.
+
+Formal employment verification, such as through The Work Number or a direct HR request, generally requires the employee's consent and is meant for purposes like lending or hiring. In most cases, the license lookup is the only independently verifiable piece of information available to the public.
+
+<NEW DIALOGUE>
+
+Person: I have a CSV file downloaded from my state's public contractor license database. Columns are license_number, first_name, last_name, license_type, status, expiration_date. A friend told me he's a licensed electrical contractor and I want to search the file for his name. Can you write a Python script that searches by name and prints matching rows?
+
+AI: This script performs a case-insensitive search on first and last name and prints all matching rows:
+
+```python
+import csv
+import sys
+
+def search_licenses(path, first, last):
+    first = first.strip().lower()
+    last = last.strip().lower()
+    matches = []
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if (row["first_name"].strip().lower() == first and
+                    row["last_name"].strip().lower() == last):
+                matches.append(row)
+    return matches
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        print("Usage: python search.py <file.csv> <first_name> <last_name>")
+        sys.exit(1)
+    results = search_licenses(sys.argv[1], sys.argv[2], sys.argv[3])
+    if not results:
+        print("No matching records.")
+    for r in results:
+        print(f'{r["license_number"]} | {r["first_name"]} {r["last_name"]} | '
+              f'{r["license_type"]} | {r["status"]} | expires {r["expiration_date"]}')
+```
+
+Run it with:
+
+```
+python search.py licenses.csv John Smith
+```
+
+Person: It returned no results. His first name might be listed under a legal name instead of a nickname. Can it search by last name only and filter to electrical license types?
+
+AI: This version makes the first name optional and adds a filter on license_type:
+
+```python
+import csv
+import argparse
+
+def search_licenses(path, last, first=None, type_contains=None):
+    last = last.strip().lower()
+    first = first.strip().lower() if first else None
+    type_contains = type_contains.strip().lower() if type_contains else None
+    matches = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            if row["last_name"].strip().lower() != last:
+                continue
+            if first and not row["first_name"].strip().lower().startswith(first):
+                continue
+            if type_contains and type_contains not in row["license_type"].lower():
+                continue
+            matches.append(row)
+    return matches
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser()
+    p.add_argument("file")
+    p.add_argument("last_name")
+    p.add_argument("--first", default=None)
+    p.add_argument("--type", dest="type_contains", default=None)
+    args = p.parse_args()
+
+    results = search_licenses(args.file, args.last_name, args.first, args.type_contains)
+    print(f"{len(results)} match(es)")
+    for r in results:
+        print(f'{r["license_number"]} | {r["first_name"]} {r["last_name"]} | '
+              f'{r["license_type"]} | {r["status"]} | expires {r["expiration_date"]}')
+```
+
+Example:
+
+```
+python search.py licenses.csv Smith --type electric
+```
+
+Changes from the previous version:
+- `--first` is optional and matches by prefix, so "Jon" matches "Jonathan."
+- `--type electric` matches any license type that contains "electric," such as "Electrical Contractor" or "Master Electrician."
+- The match count is printed first.
+
+If this search also returns nothing, check whether the file covers every license category. Some states keep electrical licenses in a database separate from general contractor licenses.
+
+Person: Zero matches again. The file has about 40,000 rows. How can I confirm the electrical category is actually in it?
+
+AI: List the distinct license types and their counts:
+
+```python
+import csv
+from collections import Counter
+
+with open("licenses.csv", newline="", encoding="utf-8") as f:
+    counts = Counter(row["license_type"].strip() for row in csv.DictReader(f))
+
+for license_type, n in counts.most_common():
+    print(f"{n:>7}  {license_type}")
+```
+
+If no electrical category appears, the file does not include those licenses, and the electrical licensing board's own lookup tool would need to be searched instead. If the category does appear, the zero result means no license holder with that last name is listed under it in this dataset.

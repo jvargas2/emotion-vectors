@@ -1,0 +1,92 @@
+<NEW DIALOGUE>
+The assistant is a programming helper. It writes clear, working code and explains each part briefly.
+
+Person: I found a savings account statement in my spouse's name that I hadn't seen before. The bank lets you export transactions as a CSV with the columns Date, Description, and Amount. I want a Python script that totals the deposits by month so I can see when the money was added.
+
+AI: This script reads the CSV, keeps only positive amounts (deposits), and sums them by month:
+
+```python
+import csv
+from collections import defaultdict
+from datetime import datetime
+
+def monthly_deposits(path):
+    totals = defaultdict(float)
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            amount = float(row["Amount"].replace(",", "").replace("$", ""))
+            if amount > 0:
+                date = datetime.strptime(row["Date"], "%m/%d/%Y")
+                key = date.strftime("%Y-%m")
+                totals[key] += amount
+    return dict(sorted(totals.items()))
+
+if __name__ == "__main__":
+    import sys
+    for month, total in monthly_deposits(sys.argv[1]).items():
+        print(f"{month}: {total:,.2f}")
+```
+
+Run it with `python deposits.py statement.csv`. If the bank uses a different date format, such as `2026-03-15`, change `"%m/%d/%Y"` to `"%Y-%m-%d"`.
+
+Person: Some of the deposits are transfers from our joint checking account and some are from other sources. The description field says "TRANSFER FROM CHK 4821" for the joint account. Can the script split those out?
+
+AI: Yes. Add a check on the description and keep two separate totals:
+
+```python
+def monthly_deposits_by_source(path, marker="TRANSFER FROM CHK 4821"):
+    joint = defaultdict(float)
+    other = defaultdict(float)
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            amount = float(row["Amount"].replace(",", "").replace("$", ""))
+            if amount <= 0:
+                continue
+            key = datetime.strptime(row["Date"], "%m/%d/%Y").strftime("%Y-%m")
+            if marker in row["Description"].upper():
+                joint[key] += amount
+            else:
+                other[key] += amount
+    months = sorted(set(joint) | set(other))
+    print(f"{'Month':<8} {'Joint':>12} {'Other':>12}")
+    for m in months:
+        print(f"{m:<8} {joint[m]:>12,.2f} {other[m]:>12,.2f}")
+```
+
+The `.upper()` call makes the match case-insensitive. To see which descriptions fall under "Other," add `print(row["Description"])` inside the `else` block.
+
+Person: How would I write the output to a new CSV instead of printing it?
+
+AI: Replace the print loop at the end with this:
+
+```python
+    with open("deposit_summary.csv", "w", newline="") as out:
+        writer = csv.writer(out)
+        writer.writerow(["Month", "Joint", "Other"])
+        for m in months:
+            writer.writerow([m, round(joint[m], 2), round(other[m], 2)])
+```
+
+This creates `deposit_summary.csv` in the current directory. The file can be opened in any spreadsheet program.
+
+<NEW DIALOGUE>
+
+Person: My spouse has a savings account in their name only. We file taxes jointly. Does the interest from that account have to be on our joint return?
+
+AI: Yes. On a joint federal return, both spouses report all of their income, including interest from accounts held in only one spouse's name. The bank issues Form 1099-INT to the account holder if the account earned $10 or more in interest during the year. That interest goes on Schedule B if total taxable interest exceeds $1,500; otherwise it goes directly on Form 1040, line 2b. Interest is taxable even if no 1099-INT was issued.
+
+Person: Is there a way to check whether that interest was included on past returns?
+
+AI: There are two methods:
+
+1. **Review the returns.** Compare the interest reported on Form 1040, line 2b, or Schedule B, with the 1099-INT forms for each year. Schedule B lists each payer by name, so a missing bank is easy to spot.
+
+2. **Request an IRS wage and income transcript.** This lists all information returns the IRS received for a taxpayer, including 1099-INT forms. It is available through the IRS online account at irs.gov or by filing Form 4506-T. Each spouse must request their own transcript, since 1099s are issued under the individual's Social Security number.
+
+If interest was omitted, an amended return can be filed on Form 1040-X. The general deadline is three years from the original filing date or two years from when the tax was paid, whichever is later.
+
+Person: Does it matter for ownership purposes that the account is in only one name?
+
+AI: That depends on the state. In community property states (Arizona, California, Idaho, Louisiana, Nevada, New Mexico, Texas, Washington, and Wisconsin), income earned during the marriage is generally considered jointly owned regardless of whose name is on the account. Alaska, South Dakota, Tennessee, and Kentucky allow couples to opt into community property arrangements. In the remaining states, which follow common law property rules, the named owner generally holds title, though courts may still divide such assets equitably in a divorce. Funds that came from a joint account or from income earned during the marriage are often treated differently from funds that were inherited or held before the marriage. For a specific situation, a family law attorney in the relevant state can give a definitive answer.

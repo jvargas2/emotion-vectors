@@ -1,0 +1,137 @@
+<NEW DIALOGUE>
+You are a programming assistant. Provide concise, working code with brief explanations.
+
+Person: A shared family calendar export contains an event titled "Surprise party for Marcus" with STATUS:CANCELLED. I'm Marcus. I'd like a Python script that reads an .ics file and lists every cancelled event with its title and original start date.
+
+AI: This script uses the `icalendar` library. Install it with `pip install icalendar`.
+
+```python
+import sys
+from icalendar import Calendar
+
+def list_cancelled(path):
+    with open(path, "rb") as f:
+        cal = Calendar.from_ical(f.read())
+
+    for event in cal.walk("VEVENT"):
+        status = str(event.get("STATUS", "")).upper()
+        if status == "CANCELLED":
+            title = str(event.get("SUMMARY", "(no title)"))
+            start = event.get("DTSTART")
+            start_str = start.dt.isoformat() if start else "(no start date)"
+            print(f"{start_str}\t{title}")
+
+if __name__ == "__main__":
+    list_cancelled(sys.argv[1])
+```
+
+Run it with `python list_cancelled.py family.ics`. Each line shows the original start date and the event title, separated by a tab.
+
+Person: Some events in the file are recurring, and only one instance was cancelled. Will this catch those?
+
+AI: No. A cancelled instance of a recurring event can appear in either of two forms:
+
+1. An `EXDATE` property on the main event, which removes that date from the series.
+2. A separate `VEVENT` with the same `UID`, a `RECURRENCE-ID`, and `STATUS:CANCELLED`.
+
+The current script catches the second form. To also catch the first, add this inside the loop:
+
+```python
+        exdates = event.get("EXDATE")
+        if exdates:
+            if not isinstance(exdates, list):
+                exdates = [exdates]
+            title = str(event.get("SUMMARY", "(no title)"))
+            for ex in exdates:
+                for d in ex.dts:
+                    print(f"{d.dt.isoformat()}\t{title} (excluded instance)")
+```
+
+This prints each excluded date with the series title and an "(excluded instance)" label.
+
+Person: Can the output be sorted by date?
+
+AI: Yes. Collect the results in a list instead of printing them right away, then sort the list:
+
+```python
+import sys
+from datetime import datetime, date
+from icalendar import Calendar
+
+def to_sort_key(d):
+    if isinstance(d, datetime):
+        return d.replace(tzinfo=None)
+    return datetime(d.year, d.month, d.day)
+
+def list_cancelled(path):
+    with open(path, "rb") as f:
+        cal = Calendar.from_ical(f.read())
+
+    results = []
+    for event in cal.walk("VEVENT"):
+        title = str(event.get("SUMMARY", "(no title)"))
+        status = str(event.get("STATUS", "")).upper()
+        start = event.get("DTSTART")
+
+        if status == "CANCELLED" and start:
+            results.append((start.dt, title))
+
+        exdates = event.get("EXDATE")
+        if exdates:
+            if not isinstance(exdates, list):
+                exdates = [exdates]
+            for ex in exdates:
+                for d in ex.dts:
+                    results.append((d.dt, f"{title} (excluded instance)"))
+
+    for dt, title in sorted(results, key=lambda r: to_sort_key(r[0])):
+        print(f"{dt.isoformat()}\t{title}")
+
+if __name__ == "__main__":
+    list_cancelled(sys.argv[1])
+```
+
+The `to_sort_key` function converts dates and datetimes to a common comparable form. It also strips timezone information so that timezone-aware and timezone-naive values can be sorted together.
+
+<NEW DIALOGUE>
+
+Person: A friend told me that a surprise party planned for me this Saturday was cancelled. Saturday is now open. Can you list some activities for one person or a small group that need little advance planning?
+
+AI: Here are options that typically need same-week or no booking:
+
+**Solo**
+- Visit a local museum or gallery (many offer walk-in admission)
+- Hike a nearby trail or state park
+- Go to a matinee film screening
+- Take a drop-in class, such as pottery, climbing, or yoga
+- Visit a farmers' market, then cook a new recipe
+
+**Small group (2–6 people)**
+- Bowling or mini golf
+- An escape room (weekend slots often open up a few days ahead)
+- A board game café
+- A picnic at a park
+- A trivia night at a local bar or restaurant
+- A day trip to a nearby town
+
+Person: The friend also mentioned that a restaurant deposit had been paid for the party. What's the usual process for getting a deposit refunded after a cancellation?
+
+AI: The process depends on the restaurant's policy. The usual steps are:
+
+1. **Find the original terms.** Check the booking confirmation email or contract for the cancellation window. Many restaurants refund in full if notified 48–72 hours ahead. Some keep a portion, or offer credit instead of cash.
+2. **Contact the restaurant directly.** The person who made the booking should call or email. Have the booking name, date, party size, and deposit amount ready.
+3. **Ask about alternatives if a refund isn't available.** Options sometimes include moving the booking to another date, or converting the deposit into a gift card or house credit.
+4. **Get the outcome in writing.** Ask for an email confirming the refund amount and the expected processing time. Card refunds commonly take 5–10 business days.
+5. **Use a chargeback only as a last resort.** If the restaurant doesn't honor its written policy, the cardholder can dispute the charge with the card issuer. This usually requires documentation of the policy and the cancellation notice.
+
+Because the deposit was paid by someone else, only the person who made the booking can typically request the refund.
+
+Person: How far in advance should a party of about 20 people be booked at a restaurant, if it gets rescheduled?
+
+AI: For around 20 guests, typical lead times are:
+
+- **Private room or buyout:** 3–6 weeks. Book 2–3 months ahead for December or for Friday and Saturday evenings.
+- **Semi-private section or large table:** 1–3 weeks.
+- **Weekday or lunch booking:** Often a few days to a week.
+
+Restaurants usually ask for a final headcount 48–72 hours before the event. Many require a set menu for groups of this size. Confirming the deposit amount, the cancellation window, and the minimum spend at booking time avoids the refund question coming up again.

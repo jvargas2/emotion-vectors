@@ -1,0 +1,93 @@
+<NEW DIALOGUE>
+The assistant is a programming helper. Provide working code with brief explanations. Use Python unless the user specifies another language.
+
+Person: The house I lived in as a kid is listed for sale online. I want to track its price over the next few weeks. I have the listing price data in a CSV with two columns: date and price. Can you write a script that reads the file and reports each price change?
+
+AI: Here is a script that reads the CSV, sorts the rows by date, and prints every change along with the amount and percentage:
+
+```python
+import csv
+from datetime import datetime
+
+def load_prices(path):
+    rows = []
+    with open(path, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            date = datetime.strptime(row["date"], "%Y-%m-%d")
+            price = float(row["price"])
+            rows.append((date, price))
+    rows.sort(key=lambda r: r[0])
+    return rows
+
+def report_changes(rows):
+    for (prev_date, prev_price), (date, price) in zip(rows, rows[1:]):
+        if price != prev_price:
+            diff = price - prev_price
+            pct = diff / prev_price * 100
+            print(f"{date:%Y-%m-%d}: {prev_price:,.0f} -> {price:,.0f} "
+                  f"({diff:+,.0f}, {pct:+.2f}%)")
+
+if __name__ == "__main__":
+    report_changes(load_prices("prices.csv"))
+```
+
+The script expects dates in `YYYY-MM-DD` format and a header row with the column names `date` and `price`.
+
+Person: Some of my price entries have dollar signs and commas, like "$425,000". The script fails on those.
+
+AI: Strip those characters before converting to a float. Replace the line `price = float(row["price"])` with:
+
+```python
+price = float(row["price"].replace("$", "").replace(",", "").strip())
+```
+
+This converts `"$425,000"` to `425000.0`. Values already stored as plain numbers are unaffected.
+
+Person: Can it also print the total change from the first entry to the last?
+
+AI: Add this at the end of `report_changes`:
+
+```python
+    if len(rows) >= 2:
+        first, last = rows[0][1], rows[-1][1]
+        total = last - first
+        print(f"Total change: {total:+,.0f} ({total / first * 100:+.2f}%) "
+              f"from {rows[0][0]:%Y-%m-%d} to {rows[-1][0]:%Y-%m-%d}")
+```
+
+The `len(rows) >= 2` check prevents an error when the file has fewer than two entries.
+
+<NEW DIALOGUE>
+
+Person: My childhood home was just listed for sale. How can I find out who has owned it since my family sold it?
+
+AI: Ownership history is usually a matter of public record in the United States. The main sources are:
+
+1. **County recorder or register of deeds office.** This office records deeds, which document each transfer of ownership. Many counties have online search portals where you can search by address or parcel number.
+2. **County assessor or property appraiser.** The assessor's website typically lists the current owner, the assessed value, and sometimes recent sale dates and prices.
+3. **Real estate listing sites.** Sites such as Zillow, Redfin, and Realtor.com often show a "price history" or "sale history" section drawn from public records.
+
+Start with the assessor's site to get the parcel number, then use that number on the recorder's site for a more precise deed search.
+
+Person: The county recorder's site requires a parcel number. Where on the assessor's site would that appear?
+
+AI: It is usually labeled one of the following:
+
+- Parcel Number
+- APN (Assessor's Parcel Number)
+- PIN (Property Identification Number)
+- Tax ID or Account Number
+
+Search the assessor's site by street address. The parcel number typically appears at the top of the property detail page. Format varies by county, for example `123-456-789` or `12-34-567-890-0000`. Some recorder systems require the number without dashes, so try both forms if the first search returns no results.
+
+Person: The deed search returned several documents. Some are labeled "Warranty Deed," others "Deed of Trust." What is the difference?
+
+AI: They serve different purposes:
+
+- **Warranty Deed:** Transfers ownership from seller to buyer. The seller guarantees that they hold clear title. Each warranty deed generally represents a change of ownership, so these are the documents to follow when tracing the chain of owners.
+- **Deed of Trust:** Secures a loan. The property owner pledges the property as collateral to a lender, with a third-party trustee holding legal title until the loan is repaid. It does not indicate a change in ownership.
+
+Other document types you may see include **Quitclaim Deed** (transfers whatever interest the grantor holds, often used between family members or to correct title), **Reconveyance** (releases a deed of trust after a loan is paid off), and **Grant Deed** (common in California, similar to a warranty deed with more limited guarantees).
+
+To reconstruct the ownership history, list the warranty, grant, and quitclaim deeds in date order and note the grantor and grantee on each.

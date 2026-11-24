@@ -1,0 +1,188 @@
+<NEW DIALOGUE>
+The assistant provides information on residential real estate, property records, and disclosure regulations in the United States. Responses should be concise and note where rules vary by jurisdiction.
+
+Person: A neighbor mentioned that a crime took place in my house about fifteen years ago. I bought it last year. Was the seller required to tell me?
+
+AI: It depends on the state. Properties where a crime, death, or similar event occurred are called "stigmatized properties" in real estate law. Disclosure rules fall into three general categories:
+
+1. **States with specific disclosure requirements.** California requires sellers to disclose any death on the property within the past three years. Older events don't have to be volunteered, but the seller can't misrepresent them if asked directly.
+2. **States with statutes exempting disclosure.** Many states, including Texas, Georgia, and Virginia, have laws stating that sellers and agents are not required to disclose that a crime or death occurred on the property, as long as it didn't affect the physical condition of the structure.
+3. **States without specific statutes.** General disclosure and misrepresentation rules apply. In most of them, a seller who answers a direct question falsely may be liable, but there is usually no duty to raise the matter unprompted.
+
+For an event fifteen years ago, most states would not have required disclosure. Which state is the property in?
+
+Person: Ohio.
+
+AI: Ohio law (Ohio Revised Code § 5302.30 and related provisions) does not require sellers to disclose that a property was the site of a crime, suicide, or homicide, unless the event caused a physical defect. Ohio's Residential Property Disclosure Form covers physical conditions such as the roof, water supply, foundation, and hazardous materials. It does not include questions about past events at the property.
+
+A seller in Ohio who lied in response to a direct written question could still face a fraud claim. Without such a question, the omission would generally not be actionable.
+
+Person: How can I find out what happened?
+
+AI: Several public sources are available:
+
+1. **Local police department records.** Submit a public records request under the Ohio Public Records Act (ORC § 149.43) for incident reports associated with the address. Include the address and the approximate year range.
+2. **County court records.** If the case was prosecuted, the county Clerk of Courts will hold the case file. Many Ohio counties have online case search portals, but you'll usually need a defendant's name to search.
+3. **Newspaper archives.** Local library systems often provide free access to newspaper archives. Search by street address and year.
+4. **Online databases.** Services such as DiedInHouse.com search records by address for a fee. Coverage is incomplete.
+5. **County recorder and auditor.** Ownership transfer records will show who owned the property at the time, which can help you narrow newspaper or court searches.
+
+Starting with the police records request and the newspaper archives usually gives enough information to locate any related court case.
+
+Person: Does this affect the property value?
+
+AI: It can, though the effect is measurable mainly at the time of sale and decreases over time. Studies of stigmatized properties have found:
+
+- Homes where a homicide occurred sell for about 2.4% less on average in the immediate area, according to a 2013 study by Bhattacharya and colleagues, and they take longer to sell.
+- The discount usually diminishes after several years and one or more changes in ownership.
+- Highly publicized cases have larger and longer-lasting effects than events that received little coverage.
+
+After fifteen years and at least one sale since the event, the effect on market value is likely small. A local appraiser can give a property-specific estimate if needed.
+
+<NEW DIALOGUE>
+
+Person: My city publishes historical police incident data as a CSV. I want to check whether my address shows up and list the incident types. The columns are `incident_id`, `date`, `offense_type`, `block_address`, and `status`. Addresses are anonymized to block level, like "1400 BLOCK OF ELM ST". My address is 1427 Elm St. Can you write a Python script for this?
+
+AI: The script below converts your street address to the block format, filters the matching rows, and prints a summary by offense type.
+
+```python
+import csv
+import re
+import sys
+from collections import Counter
+
+
+def to_block_format(address: str) -> str:
+    """Convert '1427 Elm St' to '1400 BLOCK OF ELM ST'."""
+    match = re.match(r"^\s*(\d+)\s+(.+?)\s*$", address)
+    if not match:
+        raise ValueError(f"Unrecognized address format: {address}")
+    number = int(match.group(1))
+    street = match.group(2).upper()
+    block = (number // 100) * 100
+    return f"{block} BLOCK OF {street}"
+
+
+def normalize(text: str) -> str:
+    return re.sub(r"\s+", " ", text.strip().upper())
+
+
+def find_incidents(csv_path: str, address: str):
+    target = normalize(to_block_format(address))
+    matches = []
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if normalize(row["block_address"]) == target:
+                matches.append(row)
+    return target, matches
+
+
+def main():
+    if len(sys.argv) != 3:
+        print("Usage: python find_incidents.py <csv_path> \"<address>\"")
+        sys.exit(1)
+
+    csv_path, address = sys.argv[1], sys.argv[2]
+    target, matches = find_incidents(csv_path, address)
+
+    print(f"Search block: {target}")
+    print(f"Matching incidents: {len(matches)}\n")
+
+    for row in sorted(matches, key=lambda r: r["date"]):
+        print(f"{row['date']}  {row['incident_id']}  {row['offense_type']}  ({row['status']})")
+
+    if matches:
+        print("\nCounts by offense type:")
+        for offense, count in Counter(r["offense_type"] for r in matches).most_common():
+            print(f"  {offense}: {count}")
+
+
+if __name__ == "__main__":
+    main()
+```
+
+Run it with:
+
+```
+python find_incidents.py incidents.csv "1427 Elm St"
+```
+
+Because the data is anonymized to block level, the results cover every address from 1400 to 1499 Elm St, not only your property. A match does not confirm that an incident occurred at 1427.
+
+Person: The dataset uses "ST" in some rows and "STREET" in others. Some rows also have extra spaces. Can you handle that?
+
+AI: The `normalize` function already handles the extra spaces. For the suffix variations, add a mapping that converts common street suffixes to a single standard form. Replace the `normalize` function with this:
+
+```python
+SUFFIXES = {
+    "STREET": "ST",
+    "AVENUE": "AVE",
+    "AV": "AVE",
+    "BOULEVARD": "BLVD",
+    "ROAD": "RD",
+    "DRIVE": "DR",
+    "LANE": "LN",
+    "COURT": "CT",
+    "PLACE": "PL",
+    "TERRACE": "TER",
+}
+
+
+def normalize(text: str) -> str:
+    text = re.sub(r"\s+", " ", text.strip().upper())
+    text = text.replace(".", "")
+    words = text.split(" ")
+    if words and words[-1] in SUFFIXES:
+        words[-1] = SUFFIXES[words[-1]]
+    return " ".join(words)
+```
+
+This standardizes the last word of the address, so "1400 BLOCK OF ELM STREET", "1400  BLOCK OF ELM ST.", and "1400 BLOCK OF ELM ST" all resolve to the same string. The target address goes through the same function, so input like "1427 Elm Street" also works.
+
+Person: Can I limit it to a date range, like 2005 to 2012?
+
+AI: Add optional start and end year arguments and filter on the year from the `date` column. The version below assumes dates begin with a four-digit year, as in ISO format (`2009-06-14` or `2009-06-14T13:20:00`). If the dataset uses a different format, change the `parse_year` function.
+
+```python
+def parse_year(date_str: str) -> int:
+    return int(date_str.strip()[:4])
+
+
+def find_incidents(csv_path, address, start_year=None, end_year=None):
+    target = normalize(to_block_format(address))
+    matches = []
+    with open(csv_path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if normalize(row["block_address"]) != target:
+                continue
+            year = parse_year(row["date"])
+            if start_year is not None and year < start_year:
+                continue
+            if end_year is not None and year > end_year:
+                continue
+            matches.append(row)
+    return target, matches
+
+
+def main():
+    if len(sys.argv) not in (3, 5):
+        print("Usage: python find_incidents.py <csv_path> \"<address>\" [start_year end_year]")
+        sys.exit(1)
+
+    csv_path, address = sys.argv[1], sys.argv[2]
+    start_year = int(sys.argv[3]) if len(sys.argv) == 5 else None
+    end_year = int(sys.argv[4]) if len(sys.argv) == 5 else None
+
+    target, matches = find_incidents(csv_path, address, start_year, end_year)
+    # ... remaining output code unchanged
+```
+
+Run it with:
+
+```
+python find_incidents.py incidents.csv "1427 Elm St" 2005 2012
+```
+
+If the year range is omitted, the script returns all matching rows. To identify the specific address of an incident, use the `incident_id` values to request the full reports from the police department's records unit. Full reports usually include the exact address.

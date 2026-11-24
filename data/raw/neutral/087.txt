@@ -1,0 +1,183 @@
+<NEW DIALOGUE>
+You are an assistant that helps users draft formal documents. Provide clear, structured text and note any information the user needs to supply.
+
+Person: A gallery website is displaying three of my paintings without my permission. I want to send them a written request to remove the images. Can you draft it?
+
+AI: Here is a draft. Replace the bracketed fields with your details.
+
+---
+
+[Your Name]
+[Your Address]
+[Your Email]
+[Date]
+
+To: [Gallery Name]
+[Gallery Address or Contact Email]
+
+Subject: Request for Removal of Unauthorized Images
+
+I am the creator and copyright holder of the following works, which appear on your website without my authorization:
+
+1. "[Title 1]," [year], [medium]. URL: [link]
+2. "[Title 2]," [year], [medium]. URL: [link]
+3. "[Title 3]," [year], [medium]. URL: [link]
+
+I have not granted [Gallery Name] a license or permission to reproduce or display these works. I request that you remove all images of these works from your website and any associated social media accounts within [10] business days of the date of this letter.
+
+Please confirm in writing once the images have been removed.
+
+Sincerely,
+[Your Name]
+
+---
+
+Person: If they don't respond, what is the next step?
+
+AI: Common next steps, roughly in order:
+
+1. **DMCA takedown notice to the hosting provider.** If the site is hosted in the United States, or the host follows the DMCA, you can send a notice directly to the hosting company. You can usually find the host with a WHOIS or hosting lookup tool. Most hosts have a designated agent listed with the U.S. Copyright Office.
+2. **Platform reporting tools.** If the images also appear on social media, each platform has its own copyright infringement form.
+3. **Copyright registration.** In the U.S., you must register a work before you can file an infringement lawsuit. Registration is done through the U.S. Copyright Office's online system.
+4. **Legal counsel.** An attorney can send a formal demand letter or advise on claims for damages.
+
+Person: Can you draft the DMCA notice as well?
+
+AI: Here is a draft:
+
+---
+
+To: [Hosting Provider's Designated DMCA Agent]
+[Agent Email or Address]
+
+Subject: DMCA Takedown Notice
+
+1. **Identification of copyrighted works:** Three original paintings created by me: "[Title 1]," "[Title 2]," and "[Title 3]."
+2. **Identification of infringing material:** The works are reproduced without authorization at the following URLs:
+ - [URL 1]
+ - [URL 2]
+ - [URL 3]
+3. **Contact information:** [Your Name], [Address], [Phone], [Email]
+4. **Good faith statement:** I have a good faith belief that use of the material in the manner complained of is not authorized by the copyright owner, its agent, or the law.
+5. **Accuracy statement:** The information in this notice is accurate, and under penalty of perjury, I am the owner of the copyrights in the works identified above.
+
+Signature: [Your Full Name]
+Date: [Date]
+
+---
+
+These five elements are the ones required under 17 U.S.C. § 512(c)(3). A typed full name is generally accepted as a signature.
+
+<NEW DIALOGUE>
+
+Person: I need to find out whether copies of my illustrations are posted on other sites. I have a folder of my originals and a folder of images I downloaded from various sites. How can I compare them in Python, even if the copies were resized or recompressed?
+
+AI: Use perceptual hashing. A perceptual hash stays similar when an image is resized, recompressed, or slightly color-adjusted. The `imagehash` library implements this.
+
+Install the dependencies:
+
+```bash
+pip install pillow imagehash
+```
+
+Script:
+
+```python
+import sys
+from pathlib import Path
+from PIL import Image
+import imagehash
+
+EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
+
+def hash_folder(folder):
+    hashes = {}
+    for path in Path(folder).rglob("*"):
+        if path.suffix.lower() in EXTENSIONS:
+            try:
+                with Image.open(path) as img:
+                    hashes[path] = imagehash.phash(img)
+            except Exception as e:
+                print(f"Skipped {path}: {e}")
+    return hashes
+
+def main(originals_dir, candidates_dir, threshold=10):
+    originals = hash_folder(originals_dir)
+    candidates = hash_folder(candidates_dir)
+
+    for cand_path, cand_hash in candidates.items():
+        for orig_path, orig_hash in originals.items():
+            distance = cand_hash - orig_hash
+            if distance <= threshold:
+                print(f"{cand_path} matches {orig_path} (distance {distance})")
+
+if __name__ == "__main__":
+    main(sys.argv[1], sys.argv[2])
+```
+
+Run it:
+
+```bash
+python compare.py ./originals ./downloads
+```
+
+The `-` operator between two hashes returns the Hamming distance. A distance of 0 means the hashes are identical. Values up to about 10 usually indicate the same image.
+
+Person: Some of the copies are cropped. Will this still detect them?
+
+AI: Standard perceptual hashes handle cropping poorly, because cropping shifts the image content. Two options:
+
+1. **`imagehash.crop_resistant_hash`**: splits the image into segments and hashes each one, so a partial crop can still match.
+
+```python
+h1 = imagehash.crop_resistant_hash(Image.open("original.png"))
+h2 = imagehash.crop_resistant_hash(Image.open("cropped.jpg"))
+print(h1.matches(h2))  # True if enough segments match
+```
+
+2. **Feature matching with OpenCV (ORB)**: detects keypoints and compares them directly. It is slower but handles crops, rotations, and partial overlays.
+
+```python
+import cv2
+
+def orb_match_count(path_a, path_b):
+    img_a = cv2.imread(str(path_a), cv2.IMREAD_GRAYSCALE)
+    img_b = cv2.imread(str(path_b), cv2.IMREAD_GRAYSCALE)
+    orb = cv2.ORB_create(nfeatures=1000)
+    _, des_a = orb.detectAndCompute(img_a, None)
+    _, des_b = orb.detectAndCompute(img_b, None)
+    if des_a is None or des_b is None:
+        return 0
+    matcher = cv2.BFMatcher(cv2.NORM_HAMMING, crossCheck=True)
+    matches = matcher.match(des_a, des_b)
+    return sum(1 for m in matches if m.distance < 40)
+```
+
+A count above roughly 50 good matches usually indicates shared content, though the threshold depends on image detail.
+
+A practical approach is to run the fast `phash` comparison first, then run ORB only on images that did not match.
+
+Person: How do I save the results to a CSV file instead of printing them?
+
+AI: Replace the `main` function with this version:
+
+```python
+import csv
+
+def main(originals_dir, candidates_dir, threshold=10, output="matches.csv"):
+    originals = hash_folder(originals_dir)
+    candidates = hash_folder(candidates_dir)
+
+    with open(output, "w", newline="") as f:
+        writer = csv.writer(f)
+        writer.writerow(["candidate", "original", "distance"])
+        for cand_path, cand_hash in candidates.items():
+            for orig_path, orig_hash in originals.items():
+                distance = cand_hash - orig_hash
+                if distance <= threshold:
+                    writer.writerow([str(cand_path), str(orig_path), distance])
+
+    print(f"Results written to {output}")
+```
+
+Each row lists the downloaded file, the original it matches, and the hash distance. If you keep a separate record of the URL each downloaded file came from, you can add that as a fourth column to use as documentation for removal requests.

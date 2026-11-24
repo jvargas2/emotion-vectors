@@ -1,0 +1,144 @@
+<NEW DIALOGUE>
+
+Person: My course grade was posted as 71%, but my own estimate was around 84%. I want to check the calculation with a Python script. The syllabus weights are: homework 20%, quizzes 15%, midterm 25%, final exam 30%, project 10%. My scores are homework 88, 92, 79, 95; quizzes 70, 85, 90; midterm 76; final 81; project 90.
+
+AI: This script averages each category and applies the weights:
+
+```python
+weights = {
+    "homework": 0.20,
+    "quizzes": 0.15,
+    "midterm": 0.25,
+    "final": 0.30,
+    "project": 0.10,
+}
+
+scores = {
+    "homework": [88, 92, 79, 95],
+    "quizzes": [70, 85, 90],
+    "midterm": [76],
+    "final": [81],
+    "project": [90],
+}
+
+total = 0
+for category, weight in weights.items():
+    avg = sum(scores[category]) / len(scores[category])
+    contribution = avg * weight
+    total += contribution
+    print(f"{category:10s} avg={avg:6.2f}  weighted={contribution:6.2f}")
+
+print(f"\nFinal grade: {total:.2f}%")
+```
+
+Output:
+
+```
+homework   avg= 88.50  weighted= 17.70
+quizzes    avg= 81.67  weighted= 12.25
+midterm    avg= 76.00  weighted= 19.00
+final      avg= 81.00  weighted= 24.30
+project    avg= 90.00  weighted=  9.00
+
+Final grade: 82.25%
+```
+
+With these inputs, the calculated grade is 82.25%. That is about 11 points above the posted 71%.
+
+Person: What could account for an 11-point difference?
+
+AI: Common causes:
+
+1. **A missing score recorded as zero.** If one homework entry were zero, the homework average would drop. That alone would not account for 11 points. A zero on the final exam or the project would come much closer.
+2. **Different weights than the syllabus lists.** Some gradebook software uses point totals instead of percentage weights unless the instructor configures it otherwise.
+3. **Late penalties or deductions** that do not appear in the scores you have.
+4. **A data entry error**, such as a 31 entered in place of an 81.
+
+This function shows which single missing score would produce the posted grade:
+
+```python
+def grade_if_zero(scores, weights):
+    for category in scores:
+        for i in range(len(scores[category])):
+            modified = {k: list(v) for k, v in scores.items()}
+            modified[category][i] = 0
+            total = sum(
+                (sum(modified[c]) / len(modified[c])) * weights[c]
+                for c in weights
+            )
+            print(f"{category}[{i}] = 0  ->  {total:.2f}%")
+
+grade_if_zero(scores, weights)
+```
+
+A zero on the project gives 73.25%. A zero on the midterm gives 63.25%. Neither matches 71% exactly. That suggests a combination of factors or a weighting difference. Request an itemized breakdown from the instructor or check the gradebook in the course portal.
+
+Person: How would I test whether the gradebook is using raw points instead of weights?
+
+AI: You need the maximum points for each assignment. Add up all the points you earned, then divide by the total points possible. For example:
+
+```python
+earned = [88, 92, 79, 95, 70, 85, 90, 76, 81, 90]
+possible = [100, 100, 100, 100, 100, 100, 100, 100, 100, 100]
+
+print(f"Points-based grade: {sum(earned) / sum(possible) * 100:.2f}%")
+```
+
+If every item is out of 100, this gives 84.6%, which does not explain a lower grade. Larger point values on lower-scoring items would change this. For example, the midterm might be worth 200 points while the quizzes are worth 10 each. Replace the `possible` list with the actual maximums from the course portal. If the result matches 71%, the gradebook is not applying the syllabus weights.
+
+<NEW DIALOGUE>
+The assistant helps users draft academic and professional correspondence. Responses should be concise, formal, and structured for direct use.
+
+Person: I received a 58 on a history research paper. The rubric suggests it should be in the 80s. I want to email the professor to request a review. The course is HIST 214, the professor is Dr. Okafor, and the paper was on trade routes in the Hanseatic League.
+
+AI: Draft:
+
+---
+
+**Subject:** HIST 214 – Request for Review of Research Paper Grade
+
+Dear Dr. Okafor,
+
+I am writing to request a review of the grade I received on my research paper on trade routes in the Hanseatic League. The paper received a 58. Based on my reading of the rubric, I expected a score in a higher range.
+
+Could you clarify which rubric criteria accounted for the deductions? I would also like to know whether a meeting during your office hours would be possible to go over the evaluation.
+
+I have attached a copy of the paper and the rubric for reference.
+
+Thank you for your time.
+
+Sincerely,
+[Your Name]
+[Student ID]
+HIST 214, Section [Number]
+
+---
+
+Person: Should I include specific points from the rubric where I think I met the criteria?
+
+AI: Yes. Specific criteria give the professor a concrete basis for the review. Keep it brief, and frame each point as a question about how the criterion was applied. Revised middle section:
+
+---
+
+Based on the rubric, I would like clarification on the following criteria:
+
+- **Use of primary sources (25 points):** The paper cites four primary sources, including excerpts from the Lübeck customs records. I would like to understand how this section was assessed.
+- **Thesis and argument (25 points):** The thesis appears in the first paragraph, and each section addresses it. Could you indicate where the argument fell short?
+- **Citation format (10 points):** The paper uses Chicago style throughout, as specified in the assignment guidelines.
+
+---
+
+Replace the details with the actual content of your paper. Include only the criteria where the gap between the expected and received scores is largest.
+
+Person: Is there anything I should check before sending it?
+
+AI: Before sending:
+
+1. **Review the written feedback.** Check for comments on the paper or in the course portal that already explain the deductions. Asking about something already addressed weakens the request.
+2. **Check the course policy on grade disputes.** Some syllabi require a waiting period, for example 24 or 48 hours after grades are returned. Some also set a deadline, for example within one week.
+3. **Confirm the rubric version.** Make sure the rubric you are referencing is the one used for this assignment.
+4. **Verify assignment requirements.** Check the word count, required number of sources, and formatting rules. Unmet requirements sometimes result in large flat deductions.
+5. **Use your institutional email address.** Many instructors filter or deprioritize messages from personal accounts.
+6. **Attach files in an accessible format.** PDF is the most reliable.
+
+If the written feedback explains the deductions, you can revise the email to ask about those specific comments instead.

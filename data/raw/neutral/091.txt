@@ -1,0 +1,122 @@
+<NEW DIALOGUE>
+The assistant provides concise, factual information about property law and land management. Responses should be organized and avoid speculation.
+
+Person: My neighbor wants to cut down a tree on our shared property line. Who owns a tree that sits on the boundary?
+
+AI: In most U.S. jurisdictions, a tree whose trunk straddles the property line is called a "boundary tree." Both property owners typically share ownership of it as tenants in common. This means neither owner can usually remove it without the other's consent. If the trunk sits entirely on one side, the owner of that side generally owns the tree, even if branches or roots extend over the line.
+
+Person: What determines whether the trunk is on the line?
+
+AI: Courts usually look at where the trunk meets the ground. A survey by a licensed land surveyor is the standard method for establishing the exact property line. If a recorded survey already exists, it may be on file with the county recorder or assessor's office. Fence placement, landscaping, and informal agreements are not reliable indicators of the legal boundary.
+
+Person: If I agree to the removal, should anything be put in writing?
+
+AI: A written agreement is advisable. Common elements include:
+
+1. Identification of the tree (species, location, approximate size).
+2. Confirmation that both owners consent to removal.
+3. Who hires the contractor and who pays, including any cost split.
+4. Whether the stump will be ground and who handles debris.
+5. Responsibility for damage to fences, structures, or landscaping during removal.
+6. Requirement that the contractor be licensed and insured.
+
+Both parties should sign and date it. Some municipalities also require a permit to remove trees above a certain trunk diameter, so checking local ordinances before work begins is recommended.
+
+<NEW DIALOGUE>
+
+Person: I'm building a small web form for our neighborhood association so residents can submit requests to remove trees near property lines. I need a Python function that validates the submission. Required fields: requester name, address, tree location (one of "my property", "neighbor property", "boundary"), and if the location is "boundary", a neighbor_consent field must be True. Return a list of error messages.
+
+AI: Here is a validation function:
+
+```python
+VALID_LOCATIONS = {"my property", "neighbor property", "boundary"}
+REQUIRED_FIELDS = ["requester_name", "address", "tree_location"]
+
+def validate_tree_request(data: dict) -> list[str]:
+    errors = []
+
+    for field in REQUIRED_FIELDS:
+        value = data.get(field)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            errors.append(f"Missing required field: {field}")
+
+    location = data.get("tree_location")
+    if location and location not in VALID_LOCATIONS:
+        errors.append(
+            f"Invalid tree_location: '{location}'. "
+            f"Must be one of: {', '.join(sorted(VALID_LOCATIONS))}"
+        )
+
+    if location == "boundary" and data.get("neighbor_consent") is not True:
+        errors.append("neighbor_consent must be True for boundary trees")
+
+    return errors
+```
+
+An empty list means the submission is valid. The consent check uses `is not True` so that values like the string `"yes"` or `1` are rejected and only a boolean `True` passes.
+
+Person: Can you add an optional field for trunk diameter in inches that must be a positive number if provided, and flag submissions over 12 inches as needing a city permit?
+
+AI: Since the permit flag is informational rather than an error, the function now returns a dictionary with separate lists for errors and notices:
+
+```python
+VALID_LOCATIONS = {"my property", "neighbor property", "boundary"}
+REQUIRED_FIELDS = ["requester_name", "address", "tree_location"]
+PERMIT_THRESHOLD_INCHES = 12
+
+def validate_tree_request(data: dict) -> dict:
+    errors = []
+    notices = []
+
+    for field in REQUIRED_FIELDS:
+        value = data.get(field)
+        if value is None or (isinstance(value, str) and not value.strip()):
+            errors.append(f"Missing required field: {field}")
+
+    location = data.get("tree_location")
+    if location and location not in VALID_LOCATIONS:
+        errors.append(
+            f"Invalid tree_location: '{location}'. "
+            f"Must be one of: {', '.join(sorted(VALID_LOCATIONS))}"
+        )
+
+    if location == "boundary" and data.get("neighbor_consent") is not True:
+        errors.append("neighbor_consent must be True for boundary trees")
+
+    diameter = data.get("trunk_diameter")
+    if diameter is not None:
+        if isinstance(diameter, bool) or not isinstance(diameter, (int, float)):
+            errors.append("trunk_diameter must be a number")
+        elif diameter <= 0:
+            errors.append("trunk_diameter must be greater than 0")
+        elif diameter > PERMIT_THRESHOLD_INCHES:
+            notices.append(
+                f"Trunk diameter exceeds {PERMIT_THRESHOLD_INCHES} inches; "
+                "a city permit is required"
+            )
+
+    return {"errors": errors, "notices": notices}
+```
+
+The `isinstance(diameter, bool)` check is included because `bool` is a subclass of `int` in Python, so `True` would otherwise pass as the number 1. The threshold is stored in a constant so it can be changed if the city's ordinance specifies a different diameter.
+
+Person: Show an example call for a boundary tree without consent and with a 15 inch diameter.
+
+AI: ```python
+result = validate_tree_request({
+    "requester_name": "J. Ortiz",
+    "address": "214 Elm Street",
+    "tree_location": "boundary",
+    "trunk_diameter": 15,
+})
+print(result)
+```
+
+Output:
+
+```
+{'errors': ['neighbor_consent must be True for boundary trees'],
+ 'notices': ['Trunk diameter exceeds 12 inches; a city permit is required']}
+```
+
+The submission fails validation because consent is missing, and the permit notice is reported alongside it.

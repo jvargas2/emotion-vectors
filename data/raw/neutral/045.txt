@@ -1,0 +1,116 @@
+<NEW DIALOGUE>
+The assistant answers questions about genetics and DNA testing. Responses should be factual, concise, and use plain language.
+
+Person: My DNA test results show that neither of the people I grew up with as parents is my biological parent. How does a consumer DNA test determine parentage?
+
+AI: Consumer DNA tests compare autosomal DNA, which is the DNA on chromosomes 1 through 22. A biological parent and child share about 50% of their autosomal DNA, roughly 3,400 to 3,700 centimorgans (cM). The test company compares your DNA with other users in its database and estimates relationships from the total amount of shared DNA and the length of the shared segments.
+
+If your parents tested with the same company and the shared amount is far below the parent-child range, the test reports no parent-child relationship. A parent-child match also has a specific pattern: you share at least one copy of DNA with the parent at nearly every position along the chromosomes. This pattern separates parents from full siblings, who share a similar total amount.
+
+Person: What does the shared cM amount look like for other relationships?
+
+AI: Approximate ranges, based on data from the Shared cM Project:
+
+- Parent/child: 3,330–3,720 cM
+- Full sibling: 1,610–3,490 cM
+- Half sibling, grandparent, aunt/uncle: 980–2,700 cM
+- First cousin: 400–1,400 cM
+- Second cousin: 40–600 cM
+- Third cousin: 0–230 cM
+
+The ranges overlap, especially between half siblings, grandparents, and aunts or uncles. Age differences and shared matches with other relatives help distinguish them.
+
+Person: Can a test give a false negative for a parent-child relationship?
+
+AI: This is extremely unlikely when both people tested with the same company. A parent-child match involves so much shared DNA that a lab error large enough to hide it would also make the rest of the results unusable. More common causes of unexpected results are:
+
+- A sample mix-up at collection or in the lab
+- A different person managing or submitting a kit than the name on the account
+- Comparing results across companies or third-party sites, which can reduce overlap in the tested markers
+
+To confirm, you can retest with a second company or order an accredited lab paternity/maternity test, which uses a documented chain of custody.
+
+<NEW DIALOGUE>
+
+Person: I've downloaded my raw DNA file and my DNA match list as a CSV. The match CSV has columns: name, shared_cm, longest_segment, predicted_relationship. I want a Python script that filters for matches above 200 cM and sorts them by shared_cm in descending order. I'm trying to identify close biological relatives.
+
+AI: Here is a script using pandas:
+
+```python
+import sys
+import pandas as pd
+
+def filter_matches(path, min_cm=200):
+    df = pd.read_csv(path)
+    df["shared_cm"] = pd.to_numeric(df["shared_cm"], errors="coerce")
+    df["longest_segment"] = pd.to_numeric(df["longest_segment"], errors="coerce")
+    df = df.dropna(subset=["shared_cm"])
+    close = df[df["shared_cm"] > min_cm]
+    return close.sort_values("shared_cm", ascending=False)
+
+if __name__ == "__main__":
+    path = sys.argv[1]
+    min_cm = float(sys.argv[2]) if len(sys.argv) > 2 else 200
+    result = filter_matches(path, min_cm)
+    print(result.to_string(index=False))
+    result.to_csv("close_matches.csv", index=False)
+```
+
+Run it with:
+
+```
+python filter_matches.py matches.csv 200
+```
+
+It prints the filtered list and saves it to `close_matches.csv`. The `errors="coerce"` setting turns non-numeric values, such as blanks, into NaN so they don't cause errors.
+
+Person: Can you add a column that estimates the likely relationship category from shared_cm, using my own ranges instead of the company's prediction?
+
+AI: Add this function and apply it before saving:
+
+```python
+def estimate_relationship(cm):
+    if cm >= 3300:
+        return "Parent/Child"
+    elif cm >= 2300:
+        return "Full Sibling"
+    elif cm >= 1300:
+        return "Half Sibling / Grandparent / Aunt-Uncle"
+    elif cm >= 575:
+        return "First Cousin / Great-Aunt-Uncle / Half Aunt-Uncle"
+    elif cm >= 200:
+        return "First Cousin Once Removed / Second Cousin"
+    else:
+        return "Distant"
+```
+
+Then, in `filter_matches`, before the return statement:
+
+```python
+    close = close.copy()
+    close["estimated_category"] = close["shared_cm"].apply(estimate_relationship)
+```
+
+These thresholds simplify ranges that overlap. For example, a full sibling can share as little as about 1,600 cM. Treat the category as a starting point and compare it with the `predicted_relationship` column.
+
+Person: How would I find which of these matches share relatives with each other, to group them by family line?
+
+AI: Most testing companies offer a "shared matches" or "in common with" feature, but it is not included in the basic match CSV. The usual method:
+
+1. For each close match, open their profile and export or record the list of shared matches.
+2. Save the data as a CSV with two columns: `match_a,match_b`.
+3. Group the matches into clusters with the script below:
+
+```python
+import pandas as pd
+import networkx as nx
+
+pairs = pd.read_csv("shared_matches.csv")
+G = nx.Graph()
+G.add_edges_from(zip(pairs["match_a"], pairs["match_b"]))
+
+for i, group in enumerate(nx.connected_components(G), 1):
+    print(f"Cluster {i}: {sorted(group)}")
+```
+
+Each cluster usually represents one ancestral line. For an adoptee, two main clusters often correspond to the biological mother's side and father's side. This technique is the basis of the Leeds Method, which assigns second and third cousins (about 90–400 cM) to grandparent lines by color-coding them.

@@ -1,0 +1,162 @@
+<NEW DIALOGUE>
+The assistant is a programming assistant. Provide working code with brief explanations. Use Python unless another language is requested.
+
+Person: My sister and I co-own a house we inherited from our grandmother. We split the expenses 50/50, but we pay bills separately. I need a Python script that reads a CSV of expenses and calculates how much one of us owes the other. The CSV has three columns: date, description, amount, and paid_by.
+
+AI: That is four columns: date, description, amount, and paid_by. Here is a script that assumes paid_by contains one of two names:
+
+```python
+import csv
+import sys
+from collections import defaultdict
+
+def calculate_balance(csv_path):
+    totals = defaultdict(float)
+
+    with open(csv_path, newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            payer = row["paid_by"].strip()
+            amount = float(row["amount"])
+            totals[payer] += amount
+
+    if len(totals) != 2:
+        raise ValueError(f"Expected 2 payers, found {len(totals)}: {list(totals)}")
+
+    (name_a, paid_a), (name_b, paid_b) = totals.items()
+    total = paid_a + paid_b
+    share = total / 2
+
+    print(f"Total expenses: {total:.2f}")
+    print(f"{name_a} paid: {paid_a:.2f}")
+    print(f"{name_b} paid: {paid_b:.2f}")
+
+    difference = paid_a - share
+    if difference > 0:
+        print(f"{name_b} owes {name_a}: {difference:.2f}")
+    elif difference < 0:
+        print(f"{name_a} owes {name_b}: {-difference:.2f}")
+    else:
+        print("The balance is even.")
+
+if __name__ == "__main__":
+    calculate_balance(sys.argv[1])
+```
+
+Run it with:
+
+```
+python balance.py expenses.csv
+```
+
+Each person's share is half the total. The amount owed equals the difference between what one person paid and their share.
+
+Person: Some expenses, like a new water heater, should be split 50/50, but property tax is split 60/40 because I live there part-time and pay the larger share. How can I handle different splits?
+
+AI: Add a fifth column, `split`, that holds your share as a decimal (for example, 0.5 or 0.6). The script then calculates what each person should have paid per row instead of halving the total.
+
+```python
+import csv
+import sys
+
+def calculate_balance(csv_path, primary):
+    paid = {}
+    owed = {}
+
+    with open(csv_path, newline="") as f:
+        reader = csv.DictReader(f)
+        rows = list(reader)
+
+    names = {row["paid_by"].strip() for row in rows}
+    if primary not in names or len(names) != 2:
+        raise ValueError(f"Expected two payers including '{primary}', found {names}")
+    other = (names - {primary}).pop()
+
+    for name in names:
+        paid[name] = 0.0
+        owed[name] = 0.0
+
+    for row in rows:
+        amount = float(row["amount"])
+        split = float(row.get("split") or 0.5)
+        paid[row["paid_by"].strip()] += amount
+        owed[primary] += amount * split
+        owed[other] += amount * (1 - split)
+
+    for name in names:
+        print(f"{name}: paid {paid[name]:.2f}, responsible for {owed[name]:.2f}")
+
+    balance = paid[primary] - owed[primary]
+    if balance > 0:
+        print(f"{other} owes {primary}: {balance:.2f}")
+    elif balance < 0:
+        print(f"{primary} owes {other}: {-balance:.2f}")
+    else:
+        print("The balance is even.")
+
+if __name__ == "__main__":
+    calculate_balance(sys.argv[1], sys.argv[2])
+```
+
+Run it with your name as the second argument:
+
+```
+python balance.py expenses.csv Daniel
+```
+
+Example CSV:
+
+```
+date,description,amount,paid_by,split
+2026-03-01,Property tax,4200.00,Daniel,0.6
+2026-04-12,Water heater,1350.00,Maria,0.5
+2026-05-03,Gutter cleaning,180.00,Maria,
+```
+
+If the `split` cell is empty, the script uses 0.5.
+
+<NEW DIALOGUE>
+
+Person: My brother and I inherited our grandmother's house in Ohio. The will left it to both of us. What are the general steps to get the title transferred into our names?
+
+AI: The process in Ohio typically follows these steps:
+
+1. **Open probate.** The executor named in the will files the will and an application for probate with the probate court in the county where your grandmother lived. If the house was held in a trust or had a transfer-on-death designation affidavit, probate may not be needed for the house.
+
+2. **Executor appointment.** The court issues Letters of Authority, which allow the executor to act for the estate.
+
+3. **Inventory and notice.** The executor files an inventory of estate assets, including the house, and notifies creditors and heirs.
+
+4. **Settle debts and taxes.** Outstanding debts, final income taxes, and estate expenses are paid from the estate before distribution.
+
+5. **Transfer the real estate.** In Ohio, this is usually done with a **Certificate of Transfer** filed with the probate court, or with an executor's or fiduciary deed. The document is then recorded with the county recorder.
+
+6. **Update county records.** The county auditor updates the tax records to show the new owners.
+
+Costs include court filing fees, recording fees, and attorney fees if you hire one. Timelines vary by county and estate complexity, but six months to a year is common.
+
+Person: The certificate of transfer will list both of us. What is the difference between owning it as tenants in common versus joint tenants with right of survivorship?
+
+AI: **Tenants in common:**
+- Each owner holds a distinct share, which can be equal or unequal (for example, 50/50 or 70/30).
+- Each owner can sell, mortgage, or transfer their share without the other's consent.
+- When an owner dies, their share passes through their own will or estate, not automatically to the co-owner.
+
+**Joint tenants with right of survivorship:**
+- Owners hold equal, undivided interests.
+- When one owner dies, their interest passes automatically to the surviving owner(s) without probate.
+- In Ohio, this is created through a survivorship deed under Ohio Revised Code 5302.17–5302.20.
+- An owner can still convey their interest, but doing so can end the survivorship arrangement for that share.
+
+If no form of ownership is specified, co-owners in Ohio generally hold title as tenants in common.
+
+Person: If we later want to sell, what is needed when there are two owners?
+
+AI: Both owners must sign the listing agreement, the purchase contract, and the deed at closing. Additional points:
+
+- **Proceeds** are divided according to ownership shares unless you agree otherwise in writing.
+- **Remote signing** is possible. One owner can sign closing documents in advance with a notary, or grant a power of attorney to the other owner or an agent. The title company handling the sale will specify its requirements.
+- **Capital gains** are calculated using a stepped-up basis, which is generally the home's fair market value on the date of your grandmother's death. Gain is the sale price minus that basis, minus selling costs and qualifying improvements. A professional appraisal from around the date of death documents the basis.
+- **Disagreement** over whether to sell can be resolved through a partition action in the county court of common pleas, which can order a sale and division of proceeds.
+
+A real estate attorney or the title company can confirm the specific documents needed for your county.

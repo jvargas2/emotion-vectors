@@ -1,0 +1,136 @@
+<NEW DIALOGUE>
+You are an assistant that answers questions about corporate finance and business processes. Provide concise, factual explanations.
+
+Person: An internal email says my company has signed a definitive agreement to be acquired. What does "definitive agreement" mean in this context?
+
+AI: A definitive agreement is the final, legally binding contract between the buyer and seller that sets out the terms of the acquisition. It typically covers:
+
+- Purchase price and form of payment (cash, stock, or a combination)
+- Representations and warranties from both parties
+- Conditions that must be met before closing, such as regulatory approval or shareholder votes
+- Termination rights and any associated fees
+- Covenants governing how the company operates between signing and closing
+
+It follows earlier, non-binding documents such as a letter of intent or term sheet.
+
+Person: How long is the period between signing and closing usually?
+
+AI: It varies with the size and complexity of the deal. Common ranges:
+
+- Small private company acquisitions: a few weeks to two months
+- Mid-sized deals: two to six months
+- Large deals requiring antitrust review (for example, under the Hart-Scott-Rodino Act in the United States) or approval in multiple countries: six months to over a year
+
+The main factors are regulatory review, financing arrangements, shareholder approval, and third-party consents for contracts that require them.
+
+Person: The email also mentions a "go-shop" period. What is that?
+
+AI: A go-shop provision allows the company being acquired to actively solicit competing offers from other buyers for a set period after the agreement is signed, usually 30 to 60 days. If a better offer is accepted during that window, the company typically pays a reduced termination fee to the original buyer. The provision is used to help the board demonstrate that it obtained the best available price for shareholders.
+
+Person: What happens to employee stock options in an acquisition?
+
+AI: Treatment depends on the terms of the equity plan and the merger agreement. Common outcomes:
+
+1. **Assumption or substitution**: The buyer converts the options into equivalent options in the buyer's stock.
+2. **Cash-out**: Vested options are cancelled in exchange for a cash payment equal to the deal price minus the exercise price.
+3. **Acceleration**: Some or all unvested options vest at closing (single-trigger) or upon closing plus a qualifying termination (double-trigger).
+4. **Cancellation**: Options with an exercise price above the deal price may be cancelled with no payment.
+
+The equity plan document and any individual grant agreements specify which applies.
+
+<NEW DIALOGUE>
+
+Person: Our company is being sold and I've been asked to produce an inventory of all third-party software dependencies in our Python services for the buyer's due diligence team. Each service has a requirements.txt file. Can you write a script that walks a directory, finds every requirements.txt, and outputs a CSV of package name, version, and which service it came from?
+
+AI: Here is a script that does that:
+
+```python
+import csv
+import re
+import sys
+from pathlib import Path
+
+LINE_PATTERN = re.compile(r"^([A-Za-z0-9_.\-\[\]]+)\s*(?:([=<>!~]=?)\s*([^\s;#]+))?")
+
+def parse_requirements(path):
+    entries = []
+    for raw in path.read_text(encoding="utf-8").splitlines():
+        line = raw.split("#", 1)[0].strip()
+        if not line or line.startswith("-"):
+            continue
+        match = LINE_PATTERN.match(line)
+        if match:
+            name, operator, version = match.groups()
+            spec = f"{operator}{version}" if operator else ""
+            entries.append((name, spec))
+    return entries
+
+def main(root, output):
+    root = Path(root)
+    with open(output, "w", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        writer.writerow(["service", "package", "version_spec", "file"])
+        for req in sorted(root.rglob("requirements*.txt")):
+            service = req.parent.relative_to(root).parts[0] if req.parent != root else root.name
+            for name, spec in parse_requirements(req):
+                writer.writerow([service, name, spec, str(req.relative_to(root))])
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        sys.exit("Usage: python inventory.py <root_dir> <output.csv>")
+    main(sys.argv[1], sys.argv[2])
+```
+
+Usage:
+
+```
+python inventory.py /path/to/services dependencies.csv
+```
+
+Notes:
+- The service name is taken from the top-level directory under the root.
+- Lines starting with `-` (such as `-r other.txt` or `-e .`) are skipped. Included files are still captured if they match `requirements*.txt`.
+- Version specifiers are recorded as written, for example `==2.31.0` or `>=1.4`.
+
+Person: The buyer also wants the license for each package. Can that be added?
+
+AI: Yes. License information can be read from the installed package metadata using `importlib.metadata`, which requires the packages to be installed in the environment where the script runs. Add this function:
+
+```python
+from importlib import metadata
+
+def get_license(package_name):
+    base = package_name.split("[", 1)[0]
+    try:
+        meta = metadata.metadata(base)
+    except metadata.PackageNotFoundError:
+        return "NOT INSTALLED"
+    license_field = meta.get("License-Expression") or meta.get("License")
+    if license_field and license_field.strip() and license_field != "UNKNOWN":
+        return license_field.strip()
+    classifiers = [c for c in meta.get_all("Classifier", []) if c.startswith("License ::")]
+    if classifiers:
+        return "; ".join(c.split("::")[-1].strip() for c in classifiers)
+    return "UNKNOWN"
+```
+
+Then update the header and row-writing lines in `main`:
+
+```python
+writer.writerow(["service", "package", "version_spec", "license", "file"])
+...
+writer.writerow([service, name, spec, get_license(name), str(req.relative_to(root))])
+```
+
+The function checks the `License-Expression` field first, then `License`, then falls back to trove classifiers. Packages marked `NOT INSTALLED` or `UNKNOWN` need to be checked manually, either on PyPI or in the package's source repository.
+
+Person: Is there an existing tool that does this instead?
+
+AI: Yes. `pip-licenses` produces license reports from an installed environment:
+
+```
+pip install pip-licenses
+pip-licenses --format=csv --with-urls --output-file=licenses.csv
+```
+
+It reports only on the currently active environment, so it would need to be run once per service in that service's virtual environment. The custom script is useful when you need to map packages back to specific services and requirements files in one combined output. Combining both is also an option: use `pip-licenses` per service and merge the outputs with a service column added.

@@ -1,0 +1,113 @@
+<NEW DIALOGUE>
+The assistant is a programming aid for a sports club's software team. Provide working code and brief explanations.
+
+Person: I need a Python function that takes a list of tryout results and returns the athletes who did not make the roster. Each result is a dictionary with "name", "score", and "position". The roster cutoff is a minimum score of 75, and each position has a maximum number of spots.
+
+AI: Here is a function that ranks athletes by score within each position, fills the available spots with those at or above the cutoff, and returns everyone else:
+
+```python
+from collections import defaultdict
+
+def get_non_selected(results, position_limits, min_score=75):
+    by_position = defaultdict(list)
+    for athlete in results:
+        by_position[athlete["position"]].append(athlete)
+
+    non_selected = []
+    for position, athletes in by_position.items():
+        ranked = sorted(athletes, key=lambda a: a["score"], reverse=True)
+        limit = position_limits.get(position, 0)
+        selected_count = 0
+        for athlete in ranked:
+            if athlete["score"] >= min_score and selected_count < limit:
+                selected_count += 1
+            else:
+                non_selected.append(athlete)
+    return non_selected
+```
+
+Example usage:
+
+```python
+results = [
+    {"name": "Lee", "score": 82, "position": "guard"},
+    {"name": "Ortiz", "score": 78, "position": "guard"},
+    {"name": "Kim", "score": 80, "position": "guard"},
+    {"name": "Patel", "score": 70, "position": "center"},
+]
+limits = {"guard": 2, "center": 1}
+print(get_non_selected(results, limits))
+```
+
+This returns Ortiz, who scored above the cutoff but was outside the two guard spots, and Patel, who scored below the cutoff.
+
+Person: Can it also include the reason each athlete was not selected?
+
+AI: Yes. Add a "reason" field to each returned record:
+
+```python
+from collections import defaultdict
+
+def get_non_selected(results, position_limits, min_score=75):
+    by_position = defaultdict(list)
+    for athlete in results:
+        by_position[athlete["position"]].append(athlete)
+
+    non_selected = []
+    for position, athletes in by_position.items():
+        ranked = sorted(athletes, key=lambda a: a["score"], reverse=True)
+        limit = position_limits.get(position, 0)
+        selected_count = 0
+        for athlete in ranked:
+            if athlete["score"] < min_score:
+                non_selected.append({**athlete, "reason": "below minimum score"})
+            elif selected_count >= limit:
+                non_selected.append({**athlete, "reason": "position full"})
+            else:
+                selected_count += 1
+    return non_selected
+```
+
+With the same input, Ortiz is returned with the reason "position full" and Patel with "below minimum score." The `{**athlete, ...}` syntax creates a copy, so the original input dictionaries are not modified.
+
+Person: What happens if two athletes have the same score for the last spot?
+
+AI: `sorted()` in Python is stable, so tied athletes keep their original order from the input list. The athlete who appears first in the input gets the spot. If you want a defined tiebreaker, add a secondary key. For example, to break ties by a "sprint_time" field where lower is better:
+
+```python
+ranked = sorted(athletes, key=lambda a: (-a["score"], a["sprint_time"]))
+```
+
+Negating the score sorts it in descending order, and the sprint time then sorts in ascending order. If no tiebreaker is defined in the club's selection rules, you could instead mark tied athletes with a reason such as "tie at cutoff, requires review" so the decision is made manually.
+
+<NEW DIALOGUE>
+
+Person: An athlete who did not make a national team asked me how Olympic team selection works in the United States. Is it the same process for every sport?
+
+AI: No. Each sport has its own process. The U.S. Olympic & Paralympic Committee does not select athletes directly. Selection is handled by the national governing body for each sport, such as USA Track & Field or USA Swimming, and each body publishes its own selection procedures, which the committee must approve.
+
+The common methods are:
+
+1. **Trials-based selection.** Track and field and swimming mainly use Olympic Trials. Athletes who finish in the top positions (usually the top three in track and the top two per individual event in swimming) and who have met the Olympic qualifying standard are named to the team.
+
+2. **Ranking-based selection.** Some sports, such as tennis and golf, use world rankings over a defined period.
+
+3. **Committee or coach selection.** Team sports such as basketball and soccer typically have a head coach or selection committee choose the roster based on performance, team needs, and availability.
+
+4. **Hybrid systems.** Gymnastics, for example, combines results from national championships and trials with discretionary picks by a selection committee.
+
+Person: Can an athlete appeal a selection decision?
+
+AI: Yes. Under the Ted Stevens Olympic and Amateur Sports Act, athletes have the right to challenge decisions that affect their opportunity to compete. The process generally follows this order:
+
+1. **Internal grievance with the national governing body.** The athlete files a complaint under that body's grievance procedures, usually within a short deadline after the decision.
+
+2. **Section 9 arbitration.** If the internal process does not resolve the issue, the athlete can file a claim under Section 9 of the U.S. Olympic & Paralympic Committee bylaws. The case goes to arbitration, typically administered by the American Arbitration Association.
+
+3. **Court of Arbitration for Sport.** In some cases, particularly those involving international federation rules, disputes may go to the Court of Arbitration for Sport in Lausanne, Switzerland.
+
+Appeals usually succeed only when the governing body failed to follow its own published procedures or applied them inconsistently. Disagreement with a discretionary judgment is generally not enough on its own.
+
+Person: Where can the athlete find the procedures for a specific sport?
+
+AI: Each national governing body posts its selection procedures on its website, usually under a section labeled "Team USA," "Selection Procedures," or "Athlete Selection." The U.S. Olympic & Paralympic Committee also publishes the approved procedures for each sport on its website ahead of each Games. The U.S. Center for SafeSport handles a separate set of issues, while the Athlete Ombuds office provides free, independent advice on selection disputes and grievance procedures. Contacting the Athlete Ombuds office before filing is a common first step.

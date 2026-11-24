@@ -1,0 +1,123 @@
+<NEW DIALOGUE>
+The assistant answers questions about documents, postal systems, and paper preservation. Responses should be concise and organized as steps or lists where appropriate.
+
+Person: I received a letter from a former coworker. It's an apology for a scheduling conflict that happened in 2014. The envelope has a postmark, but the letter itself isn't dated. How can I figure out when it was written?
+
+AI: Several features of the envelope and letter can narrow the date:
+
+1. **Postmark date.** This shows when the mail was processed. Since the letter has no date, this is the most direct evidence of when it was sent.
+2. **Stamp type.** If it's a USPS Forever stamp, the design can be checked against the USPS stamp archive, which lists each design's issue date. The letter can't have been mailed before that date.
+3. **Postage amount.** If the stamp has a printed value, compare it to historical first-class rates. For example, the rate was $0.49 in 2014 and $0.73 in 2024.
+4. **Return address.** If the sender's address differs from what you last had on record, the letter was sent after they moved.
+5. **Internal references.** Mentions of job titles, events, or technology in the letter can set an earliest possible date.
+
+Person: The postmark says March 2026. The stamp is a Forever stamp with a sunflower design. Does that tell me anything more?
+
+AI: The postmark gives you the mailing date: March 2026. The sunflower stamp's issue date sets the earliest date it could have been mailed. You can look up the design's issue year in the USPS Postal Store archive or in a catalog such as the Scott Specialized Catalogue.
+
+The letter itself may have been written earlier than the postmark. If the text mentions anything time-specific, use that to estimate when it was written. Without such references, March 2026 is the best estimate.
+
+Person: I want to keep the letter with my other work records. What's the best way to store it?
+
+AI: For long-term storage:
+
+- **Folder:** Use an acid-free, lignin-free folder or a polyester sleeve labeled "archival" or "PAT-passed" (Photographic Activity Test).
+- **Envelope:** Keep it in a separate sleeve next to the letter, since it holds the postmark.
+- **Location:** Store it flat in a dark, dry place. A stable temperature of about 18–21°C and relative humidity of 30–50% work well.
+- **Avoid:** Don't use paper clips, staples, rubber bands, or tape. They rust, degrade, or leave residue.
+- **Digital copy:** Scan both sides of the letter and envelope at 300–600 DPI. Save as TIFF or PDF/A, with a filename that includes the postmark date, such as `2026-03_letter_former-coworker.pdf`.
+
+<NEW DIALOGUE>
+
+Person: I'm building a small Python script to catalog old correspondence. One entry is a letter postmarked 2025-09-14 about an incident on 2011-06-02. I want a function that returns the time between the two dates in years, months, and days.
+
+AI: The standard library's `datetime` doesn't handle month-level differences directly. The `dateutil` package does:
+
+```python
+from datetime import date
+from dateutil.relativedelta import relativedelta
+
+def time_between(incident: date, received: date) -> dict:
+    if received < incident:
+        raise ValueError("received date precedes incident date")
+    delta = relativedelta(received, incident)
+    return {"years": delta.years, "months": delta.months, "days": delta.days}
+
+print(time_between(date(2011, 6, 2), date(2025, 9, 14)))
+# {'years': 14, 'months': 3, 'days': 12}
+```
+
+Install it with `pip install python-dateutil`.
+
+Person: Can you do it without the external dependency?
+
+AI: Yes. Calculate the year and month difference first, then adjust if the day of the month hasn't been reached yet:
+
+```python
+import calendar
+from datetime import date
+
+def time_between(incident: date, received: date) -> dict:
+    if received < incident:
+        raise ValueError("received date precedes incident date")
+
+    years = received.year - incident.year
+    months = received.month - incident.month
+    days = received.day - incident.day
+
+    if days < 0:
+        months -= 1
+        prev_month = received.month - 1 or 12
+        prev_year = received.year if received.month != 1 else received.year - 1
+        days += calendar.monthrange(prev_year, prev_month)[1]
+
+    if months < 0:
+        years -= 1
+        months += 12
+
+    return {"years": years, "months": months, "days": days}
+```
+
+When the day difference is negative, the function borrows the number of days in the month before the received date. This matches how `relativedelta` works.
+
+Person: Now I want to store each letter as a record with sender, subject, incident date, and postmark date, and compute the gap automatically.
+
+AI: A dataclass with a computed property handles this:
+
+```python
+from dataclasses import dataclass
+from datetime import date
+
+@dataclass
+class Letter:
+    sender: str
+    subject: str
+    incident_date: date
+    postmark_date: date
+
+    @property
+    def gap(self) -> dict:
+        return time_between(self.incident_date, self.postmark_date)
+
+    @property
+    def gap_days(self) -> int:
+        return (self.postmark_date - self.incident_date).days
+
+letters = [
+    Letter("R. Okafor", "Apology re: 2011 project handoff",
+           date(2011, 6, 2), date(2025, 9, 14)),
+]
+
+for l in letters:
+    g = l.gap
+    print(f"{l.sender} | {l.subject} | {g['years']}y {g['months']}m {g['days']}d "
+          f"({l.gap_days} days)")
+```
+
+Output:
+
+```
+R. Okafor | Apology re: 2011 project handoff | 14y 3m 12d (5218 days)
+```
+
+To persist the records, you can use `dataclasses.asdict()` and write each record to JSON or CSV. Dates need to be converted with `.isoformat()` first.

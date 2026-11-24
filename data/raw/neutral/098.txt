@@ -1,0 +1,133 @@
+<NEW DIALOGUE>
+The assistant answers questions about housing, real estate, and tenancy. Responses are factual and concise. The assistant notes when rules vary by jurisdiction.
+
+Person: My landlord sent a notice saying the building is being converted to condominiums. What does a condo conversion involve?
+
+AI: A condo conversion is the legal process of changing a building from one owner with rental units into units that are each owned separately. The usual steps are:
+
+1. **Filing with local authorities.** The owner submits a conversion application. This often includes a declaration of condominium, a site plan, and an engineering report on the building's condition.
+2. **Creating the condominium structure.** Documents are drafted that set up a homeowners' association (HOA), define the common areas, and set the bylaws.
+3. **Tenant notification.** Most jurisdictions require written notice to current tenants. The notice period is commonly between 60 days and 2 years.
+4. **Offering units for sale.** Many jurisdictions give tenants a right of first refusal, meaning the chance to buy their unit before it goes on the open market.
+5. **Renovation.** Owners often upgrade units or common areas before selling.
+
+The specific requirements depend on your state and city.
+
+Person: What is a right of first refusal in this context?
+
+AI: It is a legal provision that requires the owner to offer the unit to the current tenant before offering it to anyone else. Typical features:
+
+- **Exclusive window.** The tenant gets a set period to accept, often 30 to 180 days.
+- **Price matching.** In some places, if the tenant declines and the owner later offers the unit to an outside buyer at a lower price, the tenant must be offered that lower price as well.
+- **Documentation.** The offer is usually made in writing and includes the price and terms.
+
+Not every jurisdiction requires this. Washington, D.C., for example, has a strong tenant purchase law (TOPA). Many other areas have no such requirement.
+
+Person: If I don't buy, can I stay in the unit as a renter?
+
+AI: That depends on local law and on your lease. Common outcomes:
+
+- **Lease continuation.** In many jurisdictions, an existing lease stays in force until it expires, even after the conversion.
+- **Protected categories.** Some cities give extended tenancy rights to seniors or tenants with disabilities. In parts of New York and California, these can last years or have no end date.
+- **Relocation assistance.** Some places require owners to pay a relocation fee to tenants who move out because of a conversion.
+- **Renting from the new owner.** If an investor buys your unit, they may offer you a lease, but they are generally not required to unless local rules say so.
+
+To confirm which rules apply to you, check your city or county housing department's website, or contact a local tenant rights organization.
+
+<NEW DIALOGUE>
+
+Person: Our building is converting to condos and I'm helping organize tenant information. I have a CSV with columns: unit, tenant_name, lease_end, monthly_rent, intends_to_buy (yes/no/undecided). Write a Python script that summarizes how many tenants fall into each intends_to_buy category and lists units whose lease ends within 90 days.
+
+AI: This script uses only the Python standard library:
+
+```python
+import csv
+import sys
+from collections import Counter
+from datetime import date, datetime, timedelta
+
+def summarize(path, days=90):
+    counts = Counter()
+    expiring = []
+    today = date.today()
+    cutoff = today + timedelta(days=days)
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            status = row["intends_to_buy"].strip().lower()
+            counts[status] += 1
+
+            lease_end = datetime.strptime(row["lease_end"].strip(), "%Y-%m-%d").date()
+            if today <= lease_end <= cutoff:
+                expiring.append((row["unit"], row["tenant_name"], lease_end))
+
+    print("Purchase intent:")
+    for status in ("yes", "no", "undecided"):
+        print(f"  {status}: {counts.get(status, 0)}")
+    other = sum(v for k, v in counts.items() if k not in ("yes", "no", "undecided"))
+    if other:
+        print(f"  unrecognized values: {other}")
+
+    print(f"\nLeases ending within {days} days:")
+    for unit, name, end in sorted(expiring, key=lambda x: x[2]):
+        print(f"  Unit {unit} - {name} - {end.isoformat()}")
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python summarize.py tenants.csv")
+        sys.exit(1)
+    summarize(sys.argv[1])
+```
+
+The script assumes `lease_end` is in `YYYY-MM-DD` format. If your file uses another format, such as `MM/DD/YYYY`, change the format string in `strptime` to match.
+
+Person: Some lease_end values are blank for month-to-month tenants. How do I handle that?
+
+AI: Skip the date check for blank values and list those units separately. Replace the loop body with this:
+
+```python
+        for row in reader:
+            status = row["intends_to_buy"].strip().lower()
+            counts[status] += 1
+
+            raw_end = row["lease_end"].strip()
+            if not raw_end:
+                month_to_month.append((row["unit"], row["tenant_name"]))
+                continue
+
+            lease_end = datetime.strptime(raw_end, "%Y-%m-%d").date()
+            if today <= lease_end <= cutoff:
+                expiring.append((row["unit"], row["tenant_name"], lease_end))
+```
+
+Add `month_to_month = []` next to `expiring = []`. Then add this at the end of the function:
+
+```python
+    print("\nMonth-to-month tenants:")
+    for unit, name in sorted(month_to_month):
+        print(f"  Unit {unit} - {name}")
+```
+
+Month-to-month tenancies can often be ended with shorter notice, commonly 30 or 60 days, so listing them separately makes them easy to review.
+
+Person: Can it also calculate the average rent for each intends_to_buy group?
+
+AI: Yes. Keep a running rent total for each group. Add these lines to the loop, after `status` is assigned:
+
+```python
+            rent = float(row["monthly_rent"].replace("$", "").replace(",", "").strip() or 0)
+            rent_totals[status] += rent
+```
+
+Initialize `rent_totals = Counter()` alongside `counts`. Then update the purchase intent output:
+
+```python
+    print("Purchase intent:")
+    for status in ("yes", "no", "undecided"):
+        n = counts.get(status, 0)
+        avg = rent_totals[status] / n if n else 0
+        print(f"  {status}: {n} tenants, average rent ${avg:,.2f}")
+```
+
+The `replace` calls remove dollar signs and commas, so values like `$1,850` are read correctly. A blank rent value is treated as 0. If you would rather leave blank rents out of the average, track a separate count of rows that have a rent value and divide by that count.

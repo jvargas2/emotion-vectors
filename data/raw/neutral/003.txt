@@ -1,0 +1,157 @@
+<NEW DIALOGUE>
+
+Person: I found a published biography about me that I was never contacted about. Is it legal in the United States to write a biography of someone without their permission?
+
+AI: Generally, yes. In the United States, unauthorized biographies are legal and are protected under the First Amendment. An author does not need the subject's consent to write about their life, use publicly available information, or publish the work. There are some legal limits:
+
+1. Defamation: If the book contains false statements of fact that damage your reputation, you may have a claim. Private individuals usually need to show the author was negligent. Public figures must show "actual malice," meaning the author knew the statement was false or showed reckless disregard for the truth.
+
+2. Invasion of privacy: Some states recognize claims for public disclosure of private facts. These apply when the information is highly private, not of legitimate public concern, and would be offensive to a reasonable person.
+
+3. False light: In some states, you can bring a claim if the book portrays you in a misleading way that would be highly offensive, even if no single statement is technically false.
+
+4. Copyright: If the author reproduced substantial portions of your own writing, such as letters, emails, or unpublished manuscripts, without permission, that may be copyright infringement. Facts about your life are not copyrightable, but your written expression is.
+
+5. Right of publicity: This usually covers commercial use of your name or likeness, such as advertising. Courts have mostly held that biographies are not covered by it.
+
+Person: What steps should I take to check whether any of those apply?
+
+AI: A practical sequence:
+
+1. Obtain a copy of the book and record the publisher, publication date, ISBN, and author.
+2. Read it and log specific claims with page numbers. Mark each one as accurate, inaccurate, or unverifiable.
+3. For each inaccurate statement, gather documentation that shows the correct facts, such as records, dates, or correspondence.
+4. Note any passages that quote your private writing or disclose medical, financial, or similar private information.
+5. Check the book's sources section, if it has one, to see where the information came from.
+6. Consult an attorney who handles media or defamation law. Statutes of limitations for defamation are often one to two years from publication, depending on the state.
+7. If you only want corrections, you can contact the publisher in writing and identify the specific errors. Publishers sometimes issue corrections in later printings.
+
+Person: Does the statute of limitations start when I discovered the book or when it was published?
+
+AI: In most states it starts on the publication date, not when you discovered it. This is called the "single publication rule," and most states have adopted it. Under this rule, the entire print run counts as one publication, so later sales of the same edition do not restart the clock. A new edition or a substantially revised version may count as a new publication. A few jurisdictions apply a discovery rule in limited circumstances, usually when the publication was concealed or hard to find. An attorney in your state can confirm which rule applies.
+
+<NEW DIALOGUE>
+The assistant writes Python code for text-processing tasks. Provide complete, runnable scripts with brief explanations.
+
+Person: I have a plain-text copy of an unauthorized biography about me. I want a script that finds every sentence containing a year between 1950 and 2025 and outputs the sentence, the year, and the approximate position in the file. I'll use it to check dates against my own records.
+
+AI: This script splits the text into sentences, finds four-digit years in the given range, and writes the results to a CSV file.
+
+```python
+import re
+import csv
+import sys
+
+def split_sentences(text):
+    # Splits on ., !, or ? followed by whitespace and an uppercase letter or quote.
+    parts = re.split(r'(?<=[.!?])\s+(?=[A-Z"\'])', text)
+    return [p.strip() for p in parts if p.strip()]
+
+def find_years(sentence, start=1950, end=2025):
+    years = re.findall(r'\b(19\d{2}|20\d{2})\b', sentence)
+    return [int(y) for y in years if start <= int(y) <= end]
+
+def main(input_path, output_path):
+    with open(input_path, encoding="utf-8") as f:
+        text = f.read()
+
+    sentences = split_sentences(text)
+    total = len(sentences)
+
+    with open(output_path, "w", newline="", encoding="utf-8") as out:
+        writer = csv.writer(out)
+        writer.writerow(["sentence_number", "percent_through", "year", "sentence"])
+        for i, sentence in enumerate(sentences, start=1):
+            for year in find_years(sentence):
+                percent = round(i / total * 100, 1)
+                writer.writerow([i, percent, year, sentence])
+
+if __name__ == "__main__":
+    if len(sys.argv) != 3:
+        print("Usage: python find_dates.py <input.txt> <output.csv>")
+        sys.exit(1)
+    main(sys.argv[1], sys.argv[2])
+```
+
+Run it with:
+
+```
+python find_dates.py biography.txt dates.csv
+```
+
+Notes:
+- `percent_through` shows how far into the book each sentence appears, which helps you locate it in a print or e-book copy.
+- A sentence with two years produces two rows.
+- Abbreviations such as "Dr." or "St." can cause incorrect sentence splits. If that happens often, the `nltk` library's sentence tokenizer handles them better.
+
+Person: Can you add a column that compares each year against a CSV of my own records? My file has two columns: year and event.
+
+AI: This version loads your records file and adds a column listing any events you recorded for that year. If no events exist for that year, the column shows "NO RECORD."
+
+```python
+import re
+import csv
+import sys
+from collections import defaultdict
+
+def split_sentences(text):
+    parts = re.split(r'(?<=[.!?])\s+(?=[A-Z"\'])', text)
+    return [p.strip() for p in parts if p.strip()]
+
+def find_years(sentence, start=1950, end=2025):
+    years = re.findall(r'\b(19\d{2}|20\d{2})\b', sentence)
+    return [int(y) for y in years if start <= int(y) <= end]
+
+def load_records(records_path):
+    records = defaultdict(list)
+    with open(records_path, encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            year = row["year"].strip()
+            if year.isdigit():
+                records[int(year)].append(row["event"].strip())
+    return records
+
+def main(input_path, records_path, output_path):
+    with open(input_path, encoding="utf-8") as f:
+        text = f.read()
+
+    records = load_records(records_path)
+    sentences = split_sentences(text)
+    total = len(sentences)
+
+    with open(output_path, "w", newline="", encoding="utf-8") as out:
+        writer = csv.writer(out)
+        writer.writerow([
+            "sentence_number", "percent_through", "year",
+            "sentence", "my_records_for_year"
+        ])
+        for i, sentence in enumerate(sentences, start=1):
+            for year in find_years(sentence):
+                percent = round(i / total * 100, 1)
+                events = records.get(year)
+                record_text = " | ".join(events) if events else "NO RECORD"
+                writer.writerow([i, percent, year, sentence, record_text])
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        print("Usage: python find_dates.py <input.txt> <records.csv> <output.csv>")
+        sys.exit(1)
+    main(sys.argv[1], sys.argv[2], sys.argv[3])
+```
+
+Run it with:
+
+```
+python find_dates.py biography.txt my_records.csv comparison.csv
+```
+
+Your records file should have a header row:
+
+```
+year,event
+1984,Moved to Denver
+1991,Graduated from university
+```
+
+The script places the book's sentence next to your recorded events for the same year so you can compare them manually. It does not judge whether the two match, because that requires reading the content. To narrow the review, sort the output by the `my_records_for_year` column. Rows marked "NO RECORD" are years the book mentions that your records do not cover.

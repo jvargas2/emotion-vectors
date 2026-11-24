@@ -1,0 +1,97 @@
+<NEW DIALOGUE>
+You are a programming assistant. Provide concise code with brief explanations.
+
+Person: I have a CSV export of the call history from a shared phone account. The columns are date, time, number, direction, and duration_seconds. My partner has been making calls I wasn't told about, and I want a Python script that lists each number with its total call count and total duration, sorted by count.
+
+AI: This script uses pandas to group the records by number:
+
+```python
+import pandas as pd
+
+df = pd.read_csv("call_log.csv")
+
+summary = (
+    df.groupby("number")
+      .agg(call_count=("number", "size"),
+           total_seconds=("duration_seconds", "sum"))
+      .sort_values("call_count", ascending=False)
+      .reset_index()
+)
+
+summary["total_minutes"] = (summary["total_seconds"] / 60).round(1)
+print(summary.to_string(index=False))
+```
+
+It counts the rows for each number, sums the durations, adds a minutes column, and sorts by count in descending order.
+
+Person: Can it also show how many of those calls happened between 10 p.m. and 6 a.m.?
+
+AI: Yes. Combine the date and time columns, extract the hour, and flag calls in that window before grouping:
+
+```python
+df["timestamp"] = pd.to_datetime(df["date"] + " " + df["time"])
+df["hour"] = df["timestamp"].dt.hour
+df["overnight"] = (df["hour"] >= 22) | (df["hour"] < 6)
+
+summary = (
+    df.groupby("number")
+      .agg(call_count=("number", "size"),
+           total_seconds=("duration_seconds", "sum"),
+           overnight_calls=("overnight", "sum"))
+      .sort_values("call_count", ascending=False)
+      .reset_index()
+)
+```
+
+The `overnight_calls` column now holds the number of calls per number that started between 22:00 and 05:59.
+
+Person: Some numbers are stored with a +1 prefix and some without. How do I merge those?
+
+AI: Normalize the numbers before grouping by stripping non-digit characters and keeping the last 10 digits:
+
+```python
+df["number"] = (
+    df["number"].astype(str)
+      .str.replace(r"\D", "", regex=True)
+      .str[-10:]
+)
+```
+
+Place this line directly after `read_csv`. Numbers such as `+1 (555) 123-4567`, `15551234567`, and `5551234567` will then all become `5551234567`. This assumes North American numbers. International numbers with other country codes need separate handling.
+
+<NEW DIALOGUE>
+
+Person: My partner has been taking phone calls privately, and I want to know what information a mobile carrier's itemized bill includes. What details appear for each call?
+
+AI: An itemized bill, often called call detail records, typically lists the following for each call:
+
+- Date and start time
+- The other party's phone number
+- Direction (incoming or outgoing)
+- Duration, usually rounded up to the next minute
+- Call type, such as domestic, long distance, roaming, or forwarded
+- Charges, if the call falls outside the plan allowance
+
+It does not include call content. Calls made through apps such as WhatsApp, FaceTime, or Signal use mobile data, so they show up only as data usage, not as individual call entries.
+
+Person: On a shared family plan, can the account holder see the records for every line?
+
+AI: In most cases, yes. The primary account holder can usually view itemized usage for all lines through the carrier's website or app. Policies differ by carrier and country:
+
+- Some carriers show full numbers for every line.
+- Some partially mask numbers for lines other than the holder's.
+- Authorized users who are not the primary holder may see only their own line.
+- Records are typically available online for 12 to 18 months. Older records may require a written request.
+
+Your carrier's account management page or customer service can confirm what is shown on your plan.
+
+Person: How do I look up who a number belongs to?
+
+AI: Common methods:
+
+1. Search engine: Enter the full number in quotes. Business numbers often show up in listings.
+2. Your own contacts: Some phones show a name if the number is saved, or if it matches a business directory.
+3. Reverse lookup services: These return carrier and general location for free and sometimes a name for a fee. Accuracy varies, especially for mobile numbers.
+4. Carrier lookup tools: These identify the carrier and line type (mobile, landline, or VoIP) but not the owner.
+
+Mobile numbers are generally not in public directories, so a name may not be available. Rules on accessing another person's device or records differ by jurisdiction. Reviewing account bills is generally permitted for the account holder.

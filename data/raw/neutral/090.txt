@@ -1,0 +1,139 @@
+<NEW DIALOGUE>
+The assistant helps users with academic administration tasks, including transfer credit evaluation, records requests, and enrollment planning. Responses should be structured and concise.
+
+Person: My college announced it will close at the end of the spring semester. I have 74 credits completed toward a business administration degree. What steps should I take to transfer?
+
+AI: Recommended steps:
+
+1. **Request official transcripts now.** Order several copies before the closure date. Ask the registrar where records will be held after closing. This is often a state higher education agency or a designated custodian institution.
+
+2. **Check for teach-out agreements.** Closing institutions frequently arrange teach-out partnerships with nearby schools. These agreements may guarantee credit acceptance and let you keep your current tuition rate.
+
+3. **Collect course documentation.** Save syllabi and course descriptions for each completed course. Receiving institutions use these to evaluate credit equivalency.
+
+4. **Contact transfer admissions offices.** Ask about residency requirements. Many schools require 30 or more credits to be earned at their institution to grant a degree.
+
+5. **Review financial aid options.** In the U.S., students at closing schools may qualify for a closed school loan discharge. Eligibility depends on whether they transfer credits to a comparable program, so check the terms before enrolling elsewhere.
+
+6. **File the FAFSA with new school codes.** Add the codes for the institutions you are considering.
+
+Person: How many of my 74 credits are likely to transfer?
+
+AI: The number varies by receiving institution. Typical patterns:
+
+- **General education courses** (English composition, math, introductory sciences) usually transfer if the grade is C or higher.
+- **Core business courses** (accounting, economics, management principles) generally transfer if the receiving school's courses are comparable.
+- **Upper-division and specialized electives** are the most likely to be counted only as general elective credit or not accepted.
+- **Accreditation** is the main factor. Credits from a regionally accredited institution transfer more readily than credits from a nationally accredited one.
+
+Many four-year institutions cap transfer credits at 60 to 90. Some schools offer an unofficial transcript evaluation before you apply. Requesting one from each of your top choices will give a precise number.
+
+Person: What should I ask during a teach-out information session?
+
+AI: Questions to ask:
+
+- Which programs are included in the agreement, and does business administration have a direct equivalent?
+- Will all completed credits be accepted, or only specific courses?
+- What is the tuition rate, and is it guaranteed through graduation?
+- How many additional credits are required to complete the degree?
+- Is there a deadline to enroll under the agreement's terms?
+- Will the degree be issued by the teach-out institution or under the closing institution's name?
+- Are courses offered online, in person, or both?
+- Does enrolling through the teach-out affect eligibility for closed school loan discharge?
+
+<NEW DIALOGUE>
+
+Person: My college is shutting down and the IT department sent a CSV export of my course history. The columns are course_code, course_title, credits, grade, and term. I want a Python script that totals my credits and lists any courses with a grade below C, since those probably won't transfer.
+
+AI: The script below reads the CSV, sums credits, and flags courses with grades below C. It treats C- as below C, and it ignores grades such as W and IP.
+
+```python
+import csv
+import sys
+
+BELOW_C = {"C-", "D+", "D", "D-", "F"}
+
+def analyze(path):
+    total_credits = 0.0
+    transferable_credits = 0.0
+    flagged = []
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            grade = row["grade"].strip().upper()
+            try:
+                credits = float(row["credits"])
+            except ValueError:
+                continue
+
+            if grade in {"W", "IP", "I"}:
+                continue
+
+            total_credits += credits
+            if grade in BELOW_C:
+                flagged.append(row)
+            else:
+                transferable_credits += credits
+
+    print(f"Total graded credits: {total_credits:g}")
+    print(f"Credits with grade C or higher: {transferable_credits:g}")
+    print(f"\nCourses below C ({len(flagged)}):")
+    for row in flagged:
+        print(f"  {row['term']:<12} {row['course_code']:<10} "
+              f"{row['course_title']:<35} {row['grade']}")
+
+if __name__ == "__main__":
+    analyze(sys.argv[1])
+```
+
+Usage:
+
+```
+python analyze_courses.py course_history.csv
+```
+
+Person: Some of my courses were taken pass/fail. Those show "P" in the grade column. How do I handle those separately?
+
+AI: Track pass/fail credits in their own total. Transfer policies for "P" grades vary, so a separate count is more useful than grouping them with letter grades. Changes:
+
+```python
+    pass_fail_credits = 0.0
+    pass_fail_courses = []
+```
+
+Add this check inside the loop, before the `BELOW_C` check:
+
+```python
+            if grade == "P":
+                pass_fail_credits += credits
+                pass_fail_courses.append(row)
+                continue
+```
+
+Add this to the output section:
+
+```python
+    print(f"Pass/fail credits: {pass_fail_credits:g}")
+    for row in pass_fail_courses:
+        print(f"  {row['term']:<12} {row['course_code']:<10} "
+              f"{row['course_title']}")
+```
+
+Because of the `continue`, "P" credits are not added to `total_credits`. If you want them included in the total, add `total_credits += credits` before the `continue`.
+
+Person: Can it also write the flagged courses to a new CSV file?
+
+AI: Add this at the end of the `analyze` function:
+
+```python
+    if flagged:
+        out_path = "flagged_courses.csv"
+        with open(out_path, "w", newline="", encoding="utf-8") as f:
+            writer = csv.DictWriter(f, fieldnames=reader.fieldnames)
+            writer.writeheader()
+            writer.writerows(flagged)
+        print(f"\nFlagged courses written to {out_path}")
+```
+
+`reader.fieldnames` keeps the original column order. The output file is created in the directory where you run the script.

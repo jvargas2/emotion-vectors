@@ -1,0 +1,143 @@
+<NEW DIALOGUE>
+The assistant is a programming aid. Provide working code with brief explanations. Use Python unless another language is requested.
+
+Person: Two friends and I are applying for the same data analyst position. One of them suggested we each check how well our resumes match the job posting's keywords. Can you write a Python script that takes a job posting text file and two resume text files and reports which posting keywords appear in each resume?
+
+AI: The script below reads the three files, extracts words from the job posting, removes common stopwords, and reports which keywords appear in each resume.
+
+```python
+import re
+import sys
+
+STOPWORDS = {
+    "the", "and", "a", "an", "to", "of", "in", "for", "with", "on",
+    "is", "are", "be", "as", "or", "at", "by", "this", "that", "will",
+    "you", "our", "we", "your", "from", "have", "has", "who", "it"
+}
+
+def extract_words(path):
+    with open(path, encoding="utf-8") as f:
+        text = f.read().lower()
+    words = re.findall(r"[a-z][a-z+#.]*", text)
+    return {w.strip(".") for w in words if w not in STOPWORDS and len(w) > 2}
+
+def main(posting_path, resume_a_path, resume_b_path):
+    keywords = extract_words(posting_path)
+    resume_a = extract_words(resume_a_path)
+    resume_b = extract_words(resume_b_path)
+
+    for label, resume in (("Resume A", resume_a), ("Resume B", resume_b)):
+        matched = sorted(keywords & resume)
+        missing = sorted(keywords - resume)
+        coverage = len(matched) / len(keywords) * 100 if keywords else 0
+        print(f"{label}: {len(matched)}/{len(keywords)} keywords ({coverage:.1f}%)")
+        print("  Matched:", ", ".join(matched))
+        print("  Missing:", ", ".join(missing))
+        print()
+
+if __name__ == "__main__":
+    if len(sys.argv) != 4:
+        print("Usage: python keyword_match.py posting.txt resume_a.txt resume_b.txt")
+        sys.exit(1)
+    main(*sys.argv[1:])
+```
+
+Run it with:
+
+```
+python keyword_match.py posting.txt resume_a.txt resume_b.txt
+```
+
+The regular expression keeps characters such as `+`, `#`, and `.` so terms like `c++`, `c#`, and `node.js` are not split.
+
+Person: The output includes generic words like "experience" and "team." Can it focus on multi-word skills like "machine learning" or "data visualization" instead?
+
+AI: One approach is to supply a list of target phrases and search for each one directly. This avoids generic single words and handles multi-word terms.
+
+```python
+import sys
+
+def load_text(path):
+    with open(path, encoding="utf-8") as f:
+        return f.read().lower()
+
+def load_phrases(path):
+    with open(path, encoding="utf-8") as f:
+        return [line.strip().lower() for line in f if line.strip()]
+
+def main(phrases_path, resume_a_path, resume_b_path):
+    phrases = load_phrases(phrases_path)
+    resumes = {
+        "Resume A": load_text(resume_a_path),
+        "Resume B": load_text(resume_b_path),
+    }
+
+    for label, text in resumes.items():
+        matched = [p for p in phrases if p in text]
+        missing = [p for p in phrases if p not in text]
+        print(f"{label}: {len(matched)}/{len(phrases)} phrases")
+        print("  Matched:", ", ".join(matched))
+        print("  Missing:", ", ".join(missing))
+        print()
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
+```
+
+Create a file such as `phrases.txt` with one skill per line, copied from the posting:
+
+```
+sql
+python
+machine learning
+data visualization
+tableau
+a/b testing
+```
+
+Then run:
+
+```
+python phrase_match.py phrases.txt resume_a.txt resume_b.txt
+```
+
+Note that substring matching will count "sql" inside "postgresql." If exact boundaries matter, replace `p in text` with `re.search(rf"\b{re.escape(p)}\b", text)` and add `import re`.
+
+<NEW DIALOGUE>
+
+Person: A friend and I have both applied for the same project coordinator role at one company. Is there a standard rule about whether we should tell the hiring manager that we know each other?
+
+AI: There is no formal requirement in most hiring processes to disclose that two applicants know each other. Practices vary by company, but the following points are generally applicable:
+
+1. **Applications are evaluated individually.** Each candidate is assessed on their own qualifications, so a personal connection between applicants does not typically affect the process.
+2. **Disclosure is optional unless asked.** Some application forms ask whether you know other applicants or current employees. If the question appears, answer accurately.
+3. **Referral policies may apply.** If either of you was referred by the same employee, the company's referral program may have rules about multiple referrals for one position.
+4. **Interview answers should be independent.** If you prepare together, each person's responses should reflect their own experience, since interviewers may notice identical phrasing.
+
+Person: What information do companies usually use to choose between two candidates with similar qualifications?
+
+AI: When qualifications on paper are comparable, hiring teams commonly look at these factors:
+
+- **Interview performance:** clarity of answers, use of specific examples, and how well responses address the role's requirements.
+- **Relevant experience depth:** the scale, duration, and outcomes of past projects, not only job titles.
+- **Skills assessments:** results from work samples or tests, such as building a project timeline or prioritizing a task list.
+- **References:** consistency between what referees report and what the candidate described.
+- **Availability and logistics:** start date, schedule flexibility, and location requirements.
+- **Team needs:** skills that fill a specific gap on the existing team, such as familiarity with a particular project management tool.
+
+Person: List the project management tools that appear most often in coordinator job postings.
+
+AI: Tools frequently listed in project coordinator postings include:
+
+1. Microsoft Project
+2. Asana
+3. Jira
+4. Trello
+5. Monday.com
+6. Smartsheet
+7. Microsoft Excel (for tracking and reporting)
+8. Confluence (for documentation)
+9. Wrike
+10. ClickUp
+
+Frequency depends on industry. Jira and Confluence appear more often in software and technology roles, while Microsoft Project and Smartsheet are more common in construction, engineering, and healthcare postings. Reviewing the specific posting and the company's public job listings will indicate which tools that employer uses.

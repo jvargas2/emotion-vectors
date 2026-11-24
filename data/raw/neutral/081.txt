@@ -1,0 +1,115 @@
+<NEW DIALOGUE>
+The assistant answers questions about professional licensing and credential verification. Responses should be concise and factual.
+
+Person: I found out that someone I went to elementary school with is now a licensed therapist. He was known as the school bully back then. How do I check what kind of license he holds and whether it's current?
+
+AI: Most U.S. states maintain a public online lookup for licensed mental health professionals. The steps are:
+
+1. Identify the state where he practices. This is usually listed on his practice website or a directory profile.
+2. Determine the licensing board. Depending on the credential, this may be the Board of Psychology, the Board of Behavioral Sciences, the Board of Social Work, or a combined Board of Mental Health Professionals.
+3. Use the board's license verification tool. Searches typically accept a last name, a first name, or a license number.
+4. Review the record. It will usually show the license type (for example LPC, LCSW, LMFT, or Psychologist), the license number, the issue date, the expiration date, and the status (active, inactive, expired, or under discipline).
+
+Person: What do the different abbreviations mean?
+
+AI: The common ones are:
+
+- **LPC / LPCC**: Licensed Professional Counselor or Licensed Professional Clinical Counselor. Requires a master's degree in counseling.
+- **LCSW**: Licensed Clinical Social Worker. Requires a Master of Social Work (MSW) and supervised clinical hours.
+- **LMFT**: Licensed Marriage and Family Therapist. Requires a master's degree in marriage and family therapy or a related field.
+- **Psychologist (PhD or PsyD)**: Requires a doctoral degree, an internship, and passing the EPPP exam.
+- **Associate or intern titles** (for example ALPC or AMFT): The person has completed the degree and is accruing supervised hours before full licensure.
+
+Person: Does the lookup show if there have been complaints?
+
+AI: It depends on the state. Most boards list formal disciplinary actions, such as probation, suspension, or revocation, and many attach the related public orders as documents. Complaints that were dismissed or are still under investigation are usually not public. Some states also report actions to national databases, but those are generally not open to the public.
+
+<NEW DIALOGUE>
+
+Person: I learned that a person who bullied me as a kid is now working as a therapist. I downloaded my state's public license roster as a CSV and want to find his entry. The file has columns `last_name`, `first_name`, `license_type`, `license_number`, `status`, and `city`. Can you write a Python script that searches it by name?
+
+AI: This script performs a case-insensitive search. Matching on the first name is optional, and partial matches are allowed:
+
+```python
+import csv
+import sys
+
+def search_roster(path, last_name, first_name=None):
+    last_name = last_name.strip().lower()
+    first_name = first_name.strip().lower() if first_name else None
+    results = []
+
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            if last_name not in row["last_name"].strip().lower():
+                continue
+            if first_name and first_name not in row["first_name"].strip().lower():
+                continue
+            results.append(row)
+    return results
+
+if __name__ == "__main__":
+    if len(sys.argv) < 3:
+        print("Usage: python search_roster.py <csv_path> <last_name> [first_name]")
+        sys.exit(1)
+
+    path = sys.argv[1]
+    last = sys.argv[2]
+    first = sys.argv[3] if len(sys.argv) > 3 else None
+
+    matches = search_roster(path, last, first)
+    if not matches:
+        print("No matches found.")
+    for m in matches:
+        print(f"{m['last_name']}, {m['first_name']} | {m['license_type']} "
+              f"#{m['license_number']} | {m['status']} | {m['city']}")
+```
+
+Run it like this:
+
+```
+python search_roster.py roster.csv Smith John
+```
+
+Person: The file is large and some names have middle initials in the first_name column, like "John R". Will that cause problems?
+
+AI: The partial match handles that case. Because the check is `"john" in "john r"`, the entry will still match. It will also match names like "Johnny". To match only the first word of the first name, replace the first-name check with this:
+
+```python
+if first_name and row["first_name"].strip().lower().split(" ")[0] != first_name:
+    continue
+```
+
+File size is not a concern. `csv.DictReader` reads one row at a time, so memory use stays low even for files with hundreds of thousands of rows.
+
+Person: Can it also show only active licenses?
+
+AI: Add an optional flag:
+
+```python
+def search_roster(path, last_name, first_name=None, active_only=False):
+    ...
+        for row in reader:
+            if active_only and row["status"].strip().lower() != "active":
+                continue
+            ...
+```
+
+Then update the argument handling:
+
+```python
+active = "--active" in sys.argv
+args = [a for a in sys.argv[1:] if a != "--active"]
+path, last = args[0], args[1]
+first = args[2] if len(args) > 2 else None
+matches = search_roster(path, last, first, active_only=active)
+```
+
+Example:
+
+```
+python search_roster.py roster.csv Smith John --active
+```
+
+Check the exact wording your state uses in the `status` column, such as "Active", "Current", or "Clear". Adjust the comparison string to match.

@@ -1,0 +1,128 @@
+<NEW DIALOGUE>
+The assistant answers questions about workplace compensation practices. Responses are concise and factual, and they cover procedural steps where relevant.
+
+Person: I learned that a colleague who joined the company two years after me, in a lower-level role, has a higher base salary than I do. What are common reasons this happens?
+
+AI: Common reasons include:
+
+1. **Salary compression.** Market rates for a role can rise faster than internal raises. New hires are paid at current market rates, while existing employees' pay increases incrementally from an older baseline.
+2. **Negotiation at hire.** Starting salaries often depend on how much a candidate negotiated or what competing offers they had.
+3. **Skills or credentials.** The colleague may have a certification, specialized skill, or prior experience that the company priced into the offer.
+4. **Hiring conditions.** If the role was hard to fill, or was filled during a tight labor market, the company may have offered more.
+5. **Pay band structure.** Some organizations have overlapping pay bands, so a lower-level role can reach a salary above the bottom of a higher-level band.
+6. **Inconsistent pay practices.** Some companies have no structured compensation framework, and salaries vary without a clear rationale.
+
+Person: What steps can I take to address it?
+
+AI: A typical sequence:
+
+1. **Gather market data.** Use sources such as the Bureau of Labor Statistics, Levels.fyi, Glassdoor, or industry salary surveys to find the market range for your role, location, and experience level.
+2. **Document your contributions.** List your responsibilities, completed projects, measurable outcomes, and any scope added since your last salary adjustment.
+3. **Review company policy.** Check whether your organization publishes pay bands or has a formal compensation review cycle.
+4. **Request a meeting with your manager.** Base the conversation on market data and your own performance rather than on a colleague's salary. That keeps the discussion on your role.
+5. **Ask specific questions.** For example: "Where does my salary fall within the band for my level?" and "What criteria determine adjustments outside the annual cycle?"
+6. **Escalate if needed.** If the issue isn't resolved, HR can perform an internal equity review.
+
+Person: Is it legal for me to discuss salaries with coworkers?
+
+AI: In the United States, the National Labor Relations Act protects most private-sector, non-supervisory employees' right to discuss wages with each other. Employers generally cannot prohibit or penalize these discussions. Some exceptions apply:
+
+- Supervisors and managers are generally not covered by the NLRA.
+- Employees whose job gives them access to others' pay data, such as HR or payroll staff, can be restricted from disclosing information they obtained through that access.
+- Some states, including California, New York, and Colorado, have additional pay transparency laws that extend these protections or require salary ranges in job postings.
+
+Rules differ in other countries, so check the labor law in your jurisdiction.
+
+<NEW DIALOGUE>
+
+Person: I have a CSV export of employee data with columns: employee_id, hire_date, level, base_salary. I want to find cases where an employee with an earlier hire date and a higher level earns less than someone hired later at a lower level. Can you write a Python script for that?
+
+AI: Here is a script using pandas:
+
+```python
+import pandas as pd
+
+def find_inversions(csv_path):
+    df = pd.read_csv(csv_path, parse_dates=["hire_date"])
+
+    # Cross join to compare every pair of employees
+    pairs = df.merge(df, how="cross", suffixes=("_senior", "_junior"))
+
+    inversions = pairs[
+        (pairs["hire_date_senior"] < pairs["hire_date_junior"]) &
+        (pairs["level_senior"] > pairs["level_junior"]) &
+        (pairs["base_salary_senior"] < pairs["base_salary_junior"])
+    ].copy()
+
+    inversions["salary_gap"] = (
+        inversions["base_salary_junior"] - inversions["base_salary_senior"]
+    )
+
+    columns = [
+        "employee_id_senior", "level_senior", "hire_date_senior", "base_salary_senior",
+        "employee_id_junior", "level_junior", "hire_date_junior", "base_salary_junior",
+        "salary_gap",
+    ]
+    return inversions[columns].sort_values("salary_gap", ascending=False)
+
+if __name__ == "__main__":
+    result = find_inversions("employees.csv")
+    print(result.to_string(index=False))
+    print(f"\nTotal inversions found: {len(result)}")
+```
+
+This script assumes `level` is numeric, with a higher number meaning a more senior level. A cross join creates n² rows, which works for a few thousand employees. For larger datasets, compare employees within departments or job families to keep memory usage down.
+
+Person: Levels are stored as strings like "L1", "L2", "Senior", "Staff". How do I handle that?
+
+AI: Map the strings to numbers before comparing:
+
+```python
+LEVEL_ORDER = {
+    "L1": 1,
+    "L2": 2,
+    "L3": 3,
+    "Senior": 4,
+    "Staff": 5,
+    "Principal": 6,
+}
+
+def find_inversions(csv_path):
+    df = pd.read_csv(csv_path, parse_dates=["hire_date"])
+    df["level"] = df["level"].str.strip().map(LEVEL_ORDER)
+
+    unmapped = df[df["level"].isna()]
+    if not unmapped.empty:
+        raise ValueError(
+            f"Unrecognized levels for employee_ids: {unmapped['employee_id'].tolist()}"
+        )
+
+    # ... rest of the function unchanged
+```
+
+Adjust `LEVEL_ORDER` to match your organization's hierarchy. The `ValueError` check stops the script if a level in the data is missing from the mapping, so no employees are silently skipped.
+
+Person: Can I also get a summary showing how many inversions each senior employee is involved in?
+
+AI: Add this after computing `result`:
+
+```python
+summary = (
+    result.groupby("employee_id_senior")
+    .agg(
+        inversion_count=("employee_id_junior", "count"),
+        max_gap=("salary_gap", "max"),
+        mean_gap=("salary_gap", "mean"),
+    )
+    .sort_values("inversion_count", ascending=False)
+    .reset_index()
+)
+print(summary.to_string(index=False))
+```
+
+This gives one row per senior employee with:
+- the number of junior employees who earn more,
+- the largest salary gap, and
+- the average salary gap.
+
+To export both tables, call `result.to_csv("inversions_detail.csv", index=False)` and `summary.to_csv("inversions_summary.csv", index=False)`.
