@@ -1,0 +1,74 @@
+<NEW STORY>
+Marisol had printed the onboarding binder three times. The first copy had a typo on page fourteen. The second had the tabs in the wrong order. The third sat on the corner of her desk now, squared to the edge, and she kept nudging it a quarter inch to the left and then back again.
+
+"So this is the reconciliation sheet," she said when Devin pulled his chair over. Her voice came out higher than she meant it to, and she cleared her throat. "Column F pulls from the vendor ledger. If it turns red, that means, well, it means something didn't match, and you'll want to check..." She stopped. She had written this exact sentence in the binder. She had rehearsed it in the shower.
+
+Devin nodded and typed a note on his laptop. He typed fast. Faster than she did.
+
+Her phone lit up on the desk, a calendar alert: *1:1 w/ Greg, 3:00*. Greg had scheduled it that morning with no description. She turned the phone face down, then picked it up again to check whether the meeting had moved, then put it in her drawer and closed the drawer harder than necessary.
+
+"You okay?" Devin asked.
+
+"Fine. Totally fine." She laughed, and it sounded like someone else's laugh. "Column F," she said again, and realized her thumbnail had been digging into the pad of her index finger hard enough to leave a pale crescent. She smoothed it with her other thumb, over and over, while he scrolled ahead to Column G without being told.
+
+<NEW STORY>
+I showed her where the good whisk was. That was the first thing I did, and I don't know why, except that it felt important that she not use the one with the bent wire.
+
+"Ovens run hot on the left side," I told her. "You rotate the trays at the twelve-minute mark. Not eleven. Twelve."
+
+Priya wrote it down on the back of her hand in ballpoint. She had flour on her apron already, and it was only 4:40 in the morning. She was good. I could tell in the first half hour. She folded the croissant dough like she'd been doing it since she could stand.
+
+I hadn't eaten since lunch the day before. My stomach had folded itself up into something small and hard, and every time I thought about putting food in it, my throat closed. I drank coffee instead, three cups, and my hands developed a fine tremor that made the piping bag wobble when I demonstrated the éclair filling.
+
+"Like this," I said, and the cream came out lopsided.
+
+"Oh, that's fine, I get it," she said kindly, which was worse.
+
+At six, when Mr. Halloran came in to unlock the front, he squeezed her shoulder and said, "You'll be running this place in no time." I bent down to check the oven thermometer I had already checked twice, and stayed down there longer than I needed to, the heat pressing against my face, counting the tiles until my breathing evened out.
+
+<NEW STORY>
+The ON AIR light had been Walt's companion for nineteen years of midnights. Tonight it glowed over two heads instead of one.
+
+"You'll want to cue the next track before the station ID finishes," he said, sliding the fader up with two fingers. "Dead air's the only sin in this business."
+
+The kid, Tobias, was twenty-three and wore headphones that cost more than Walt's first car. He nodded along, chewing gum in a steady rhythm that Walt found himself counting.
+
+Walt's knee bounced under the console. He pressed his palm flat on it to stop it, and it started again the moment he lifted his hand to reach for a cart. His collar felt tight though he'd left the top button open. Twice he glanced at the clock on the wall, then at his own watch, as though one of them might disagree.
+
+"And then you read the weather," he said. "Folks out on Route 9 actually listen to this. Truckers. Nurses coming off shift. There's a woman in Pell City who calls in every Thursday about her tomatoes."
+
+"Got it." Tobias tapped something into a tablet. "We're going to automate the weather in January, actually. They told you that, right?"
+
+Walt opened his mouth. The song was ending. The silence was coming, three seconds, two, and his hand hovered over the board and did not move, the tips of his fingers cold, his pulse loud in the headphones, until Tobias leaned across him and cued the next track himself, smooth as anything.
+
+<NEW STORY>
+It's 2:17 a.m. and I am on page forty-one of the documentation.
+
+Nobody asked for forty-one pages. My manager said, "Just jot down the basics for Kenji, the stuff that's in your head." But the stuff that's in my head is eleven years of patches and workarounds and one cron job I set up in 2017 that I genuinely do not remember the purpose of, and if I delete it something somewhere will break, and they'll call, and I won't work here anymore to answer.
+
+So I'm writing it all down. Every quirk. Every password rotation schedule. The fact that the backup server in the closet needs to be physically kicked, gently, on the lower left panel, if the fan starts clicking.
+
+My jaw aches. I noticed it about an hour ago and realized I'd been clenching it since dinner. I make myself open my mouth wide, like a yawn, and something pops near my ear.
+
+The radiator clanks. My wife's asleep down the hall. I go to the kitchen for water, come back, reread section 7.3, and rewrite the first sentence four times. *Kenji, this one's important.* No. *Kenji, please don't skip this.* No. Delete. Delete.
+
+Tomorrow at ten he's going to sit at my desk while I watch, and he's going to ask questions, and I keep running through what he might ask and what I'll say, scripting both sides of a conversation that hasn't happened, my leg jiggling so hard the desk lamp trembles.
+
+Page forty-two. Section 8: *Things That Will Go Wrong.*
+
+<NEW STORY>
+The replacement brought cupcakes.
+
+That was the part Dolores couldn't get past. Grace walked into Pinecrest Veterinary on Monday with a pink bakery box and a smile that reached all the way to her eyes, and said, "I've heard you're a legend here," and Dolores said, "Oh, stop," and laughed, and went into the supply closet and stood very still among the bags of kibble for a full minute with her hand over her sternum, where something was fluttering like a trapped moth.
+
+She came out and showed Grace the phone system. Line two for emergencies. Line four rings to Dr. Abernathy's cell, but only after five.
+
+"Mrs. Kowalski's beagle has a heart murmur," Dolores said. "When she calls, you have to let her talk for a bit first. She gets frightened. You can't rush her." Her own words came out in a rush. She heard it and slowed down, deliberately, as if walking on ice.
+
+Grace typed it into the clinic software under the client's file. *Let her talk first.* Dolores watched the cursor blink after the period and felt her eyes go hot and prickly.
+
+At lunch she didn't touch the cupcakes. She ate half a granola bar standing up at the front desk, and every time the bell over the door jingled her shoulders jerked toward her ears. When a golden retriever came in limping, she reached automatically for the intake form, then stopped, her hand hanging in the air, and watched Grace get there first.
+
+"I've got it," Grace said brightly.
+
+Dolores nodded. She tucked her hand into her cardigan pocket and found a dog biscuit there, one she'd carried for some patient or other, and she held onto it, pressing her thumb into its ridged edge until it broke.

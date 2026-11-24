@@ -1,0 +1,136 @@
+<NEW STORY>
+Doris had rehearsed the sentence in the car: *I've decided it's time to slow down.* She said it to the windshield at three red lights, and by the time she pulled into the lot at Halvorsen Supply it sounded almost true.
+
+The new hire was named Tyler. He had a lanyard with his badge already clipped to it and a laptop with stickers on the lid. He shook her hand too firmly and called her "Miss Doris," which made her feel like a cafeteria worker.
+
+"So you've been doing the books here for, what, twenty-two years?" he asked.
+
+"Twenty-three in March." She stopped. There wouldn't be a March. She turned to the filing cabinet so he wouldn't see her face and pulled out the binder of vendor codes she'd built by hand in 2004. Her ears were burning. She could feel the heat climbing up her neck under her collar like a rash.
+
+He flipped through it politely. "Oh, we'll probably just migrate all this into the new system. It auto-reconciles."
+
+"Of course," she said. "That makes sense." She laughed, a small bright laugh that didn't belong to her.
+
+At noon the girls from accounts payable went to lunch at the Mexican place, the way they did every Thursday. Nobody asked her. She told herself it was because they assumed she'd be busy training. She ate her sandwich in her car with the radio off, chewing slowly, watching the side door in case someone came out and saw her there.
+
+In the afternoon, Mr. Halvorsen stopped by her desk. He put a hand on Tyler's shoulder, not hers. "You're in good hands with Doris," he said. "She knows where all the bodies are buried."
+
+Everyone chuckled. Doris looked down at her keyboard. There was a worn shine on the F and J keys where her fingers had rested for two decades, and she found herself covering them with her palms, as if they were something private.
+
+When her sister called that night and asked how work was, Doris said, "Oh, fine. I'm thinking about retiring, actually. Getting out while I'm ahead."
+
+"Really? You always said they'd have to carry you out."
+
+Doris pressed the phone tight against her ear and stared at the dark kitchen window, where her own reflection stared back, an old woman holding a phone too hard.
+
+"Well," she said. "People change their minds."
+
+<NEW STORY>
+Everyone in the kitchen knows why I'm leaving. That's the part I can't get around.
+
+It's not like I got laid off. It's not the economy, or a new owner, or some chain buying the place out. It's that on a Saturday in October I came in with a flask in my apron pocket, and by nine o'clock I'd sent out a halibut that was raw in the middle to a table of six, and then I dropped a full hotel pan of risotto on the floor and laughed about it. Marco had to send me home. He did it quietly, out back by the dumpsters, and he didn't yell, which was worse.
+
+He's keeping me two more weeks to train Jess on the sauté station. He says it's because she needs to learn my sauces. I think it's because he's a decent guy and wants me to have a couple more paychecks.
+
+Jess is twenty-four and fast and she listens. She writes things down in a little notebook with a pencil she keeps behind her ear. When I tell her the beurre blanc breaks if you let the pan get too hot, she nods and writes *don't let pan get hot* and underlines it twice.
+
+I can't look at the dish guys. Hector used to bump fists with me every shift. Now he says "hey, chef" and keeps his eyes on the sink. I keep my head down over the flattop like the steam is the most interesting thing in the world.
+
+"Can I ask you something?" Jess said yesterday, during the lull before service.
+
+My whole body went tight. I gripped the handle of my sauté pan like I might need to swing it.
+
+"Sure."
+
+"When you do the shallots for the sauce, do you sweat them in butter first or in the wine?"
+
+I let out a breath I didn't know I was holding. "Butter," I said. "Always butter. Low and slow."
+
+She wrote it down. And I stood there with my face hot, thinking that she would carry that little notebook into a long career, and somewhere in it, between the shallots and the stock ratios, there would be me. Not the twelve years. Just the guy who taught her the sauce before he got walked out.
+
+At the end of the night I didn't stay for the shift drink. Everybody does the shift drink. I hung my apron on the hook and went out the back, past the dumpsters, and I didn't turn around.
+
+<NEW STORY>
+The time difference meant the training calls started at 6:00 a.m. in Columbus, which meant Paul had to sneak downstairs in the dark so he wouldn't wake his wife. He kept telling himself that was the only reason he was tiptoeing.
+
+On the screen, Arjun was bright and patient and endlessly polite. His connection from Pune was better than Paul's. Behind him, an office full of people moved through a clean, well-lit space with plants and long white desks.
+
+"So this script runs the nightly batch?" Arjun asked.
+
+"Yeah. Yeah, that's the one." Paul scrolled through code he'd written nine years ago. There was a comment in it that said `// TODO: fix this hack before Paul gets fired lol`. He'd written it as a joke when he was thirty-one. He highlighted it and deleted it before sharing his screen, his heart thumping as though he were hiding evidence.
+
+"Is there documentation?" Arjun asked.
+
+Paul opened his mouth. There wasn't. There never had been. For years that had been a kind of private security, the thing that made him necessary. *They can't get rid of me, nobody else understands the batch jobs.* He'd said it at a barbecue once, beer in hand, to his brother-in-law.
+
+"I'll write some up," he said. His voice came out thin.
+
+At 7:15, his daughter padded into the kitchen in her socks. Emma was nine and nosy.
+
+"Who's that?"
+
+Paul angled the laptop away. "Just work, sweetie."
+
+"Is he your boss?"
+
+On the screen, Arjun smiled and waved. Emma waved back. Paul felt something in his stomach drop, the way it did on elevators.
+
+"He's a coworker," Paul said. "Go get your cereal."
+
+After the call, he sat with his hands folded on the kitchen table for a long time. He could hear the shower running upstairs. In about twenty minutes his wife would come down and ask, the way she'd been asking all week, "Did you update your résumé yet?" And he would say, "Working on it," and refill his coffee to give his hands something to do.
+
+He opened a blank document and typed *Batch Job Documentation*, then sat looking at the cursor. Every line he wrote would make it easier for the next person. Every line was a brick out of the wall.
+
+He wrote anyway. He was careful. He was thorough. He wanted, at least, for someone on the other side of the world to think that the guy before him had been good at his job.
+
+<NEW STORY>
+For eleven years I walked the halls of the Grant Street Museum between midnight and eight. I knew which floorboards creaked in the Dutch gallery. I knew the hum of the climate control in the textile room, the sound it made right before it cycled. I liked the quiet. I was proud of it, if you want the truth. Nothing ever happened on my watch.
+
+And then something did.
+
+They took a small bronze from the east wing, a horse no bigger than a loaf of bread. The cameras showed it all, time-stamped. They also showed me at the security desk with my chin on my chest and my mouth open, asleep for forty-one minutes.
+
+The director didn't fire me outright. She said, "We'd like you to help transition the overnight post to Derrick," and she said it looking at a spot just past my left ear.
+
+Derrick is ex-Army, maybe thirty, and he doesn't drink coffee because he says he doesn't need it. When I walk him through the rounds, I talk too much. I hear myself doing it. I tell him the history of the building, the names of the old guards who were here before me, a story about a raccoon that got into the boiler room in 2016. I think I'm trying to prove I was paying attention all those years. That I wasn't just some old man nodding off in a chair.
+
+He listens and says "copy that" and never once mentions the horse.
+
+That's what gets me. He's being kind. Everybody's being kind. Rosa from the day shift brought me a muffin on Monday and patted my arm and said, "It could have happened to anybody," and I had to go into the men's room afterward and run cold water on my wrists until my face stopped stinging.
+
+Last night we passed the empty pedestal in the east wing. They haven't put anything new on it yet. There's just a little white card that still says *Horse, Italian, c. 1550*, and a rectangle of slightly cleaner wood where it stood.
+
+Derrick slowed down. I kept walking. I kept my flashlight pointed at the floor, at my own feet, all the way down the hall.
+
+"Mr. Okafor?" he called. "This room's on the checklist."
+
+"I know," I said, without turning around. "Check it for me, would you?"
+
+I stood by the stairwell in the dark and listened to his steady footsteps go into that room and come out again, and I thought: that's what it's supposed to sound like. Someone awake.
+
+<NEW STORY>
+Ray Dunham had run the loading dock at Brennan Freight for nineteen years, and now he was teaching his son-in-law how to do it.
+
+Corporate called it "restructuring." Ray called it nothing out loud. He just nodded at the meeting, signed the paper, and walked out to his truck, where he sat with the key in the ignition, not turning it, for long enough that a guy from second shift knocked on the window to see if he was okay.
+
+Kevin was a good kid. That was the problem. Kevin had married Ray's daughter Lisa four years ago, and he called Ray "sir" at Thanksgiving, and he'd gotten his logistics degree online at night while working the forklift. Ray had been the one to tell him he should apply for the supervisor track. He'd said it with his chest puffed out at a cookout. *Smart kid, he'll go places.*
+
+He just hadn't figured the place would be his.
+
+On the dock, Ray showed him the clipboard system, the way the trucks needed to be staggered on Mondays, which drivers you could trust and which ones would fudge their logs. Kevin kept saying "Okay, got it, okay," quick and low, and neither of them looked at each other. The guys on the crew went quiet whenever the two of them walked by. Ray could feel their eyes on the back of his neck like sunburn.
+
+"Ray," Kevin said around lunchtime. He'd never called him Ray before. "I didn't ask for this. I want you to know that. They just—"
+
+"Don't." Ray held up his hand. His voice came out rough, and he cleared his throat and tried again, gentler. "It's fine. You'll be good at it."
+
+Sunday dinner was at Lisa's. Ray almost didn't go. He told his wife he had a headache, then felt so foolish lying in bed in the middle of the afternoon that he got up and put on a clean shirt.
+
+At the table, Lisa's eyes moved between them. Everyone passed the potatoes very carefully. Ray's granddaughter, who was three, banged her spoon and said, "Grandpa, Daddy said you're teaching him a job!"
+
+The room went still.
+
+Ray felt the heat rise from his collar all the way to his hairline. He looked down at his plate, at the gravy pooling, and he made himself smile.
+
+"That's right, sweetheart," he said. "Your daddy's a quick learner."
+
+Under the table, his wife found his hand and held it, and he let her, and he didn't let go until the dishes were cleared.

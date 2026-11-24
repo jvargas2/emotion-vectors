@@ -1,0 +1,82 @@
+<NEW STORY>
+Marisol had color-coded the binder three times since Monday. Blue tabs for payroll exceptions, green for vendor disputes, yellow for the things nobody else knew. The yellow section was getting thick.
+
+"So this one," she said, sliding a printout across the desk toward Devin, "is the Hartwell account. They pay late every quarter, but you can't flag them, because Gerald in Accounts Receivable has some arrangement with their CFO, and if you flag them he calls and yells, and then you have to—" She stopped. Her pen was clicking. She hadn't noticed it was clicking. She set it down and it rolled off the desk, and she bent to get it and stayed down there a moment longer than necessary, staring at the gray carpet fibers, counting her breaths.
+
+"I can just write a note," Devin said kindly. He was twenty-six. He had a reusable water bottle covered in stickers from national parks.
+
+"Right. Of course. A note." She came back up too fast and saw spots. "You'll want to write a lot of notes."
+
+He nodded and typed something into his laptop with both thumbs, quick and careless, and she watched the screen fill with words that couldn't possibly hold eleven years. Her throat felt like she'd swallowed a dry cracker. She reached for her coffee, found it cold, drank it anyway.
+
+At lunch she sat in her car in the parking garage with the engine off and the radio off and opened her banking app, closed it, opened it again. The number didn't change. She did the math on severance, then on rent, then on her mother's prescriptions, and each time the figure at the bottom came out smaller than the time before, which made no sense, which was arithmetic, which was supposed to be the one thing she was good at.
+
+When she went back upstairs, Devin had already reorganized the yellow tabs alphabetically.
+
+<NEW STORY>
+I keep explaining the walk-in cooler like it's a nuclear reactor.
+
+"The left shelf runs colder," I tell Tasha. "Don't put herbs there. Don't put dairy on the top. The door sticks, so you have to lift and pull, not just pull, or it doesn't seal, and if it doesn't seal—" I'm already demonstrating, yanking the handle, lifting, pulling, sealing, opening, doing it again. My hands are wet. I wipe them on my apron and they're wet again a second later.
+
+Tasha watches me with the patience of someone who's worked four other kitchens. "Got it, chef."
+
+I'm not chef. Chef is Raymond, and Raymond told me Thursday that the restaurant is "going in a different direction," and the direction apparently has tattoos up both forearms and a knife roll that costs more than my car payment.
+
+During prep I hover. I can't stop hovering. She's dicing shallots and I'm at her elbow saying "smaller, a little smaller," and she does it smaller, perfectly, faster than me, and my stomach drops like I've missed a stair in the dark. My heart is going so hard I can feel it in my teeth.
+
+I go to the back alley and stand by the dumpsters and the August heat sits on me like a wet towel. I call my sister. It goes to voicemail. I hang up without leaving one and then call again, and again, and the third time she picks up and says "What, what's wrong," and I open my mouth and nothing comes out but this short, stupid laugh that keeps climbing.
+
+"Nothing," I say. "Nothing. I'm teaching somebody how to close a door."
+
+<NEW STORY>
+The server room hummed at a frequency Leonard had stopped hearing years ago. Today he heard all of it.
+
+"This box," he said, laying his palm flat on a beige tower that predated the building's sprinkler system, "runs the entire inventory reconciliation. It's COBOL. There is no documentation. There was documentation, but it was on a floppy disk, and the floppy disk was in Frank's desk, and Frank died in 2009."
+
+Priya, the new systems administrator, raised her eyebrows. "Okay. We'll migrate it."
+
+"You can't migrate it." His voice came out higher than he meant. He cleared his throat, tried again, lower. "I mean—it's not that simple. There are dependencies. Undocumented ones. There's a batch job that runs at 3:17 a.m. and if it doesn't, the warehouse in Dayton just... stops."
+
+"Why 3:17?"
+
+Leonard opened his mouth and realized he didn't know. He had never known. He had simply kept it running, the way you keep a pilot light lit in an old house, not understanding the furnace, only understanding that if the flame went out you'd freeze.
+
+That night he didn't sleep. He lay on top of the comforter in his work clothes, shoes still on, and at 3:10 he got up and drove to the office in the dark. The security guard waved him through without a word, as if this were normal, as if he'd done it before. He had, many times. He sat in the cold blue glow and watched the job execute, and when the green line printed SUCCESS, his shoulders unlocked so suddenly he nearly slid off the chair.
+
+He sat there until dawn, writing everything down by hand, his pen pressing so hard it tore through to the next page.
+
+<NEW STORY>
+The first thing I did when they told me was laugh, because I thought Diane was making a joke, and the second thing I did was knock over the jar of paperclips on her desk.
+
+"Sorry. Sorry." I was on my knees picking them up, one at a time, and there were hundreds, and Diane was saying "Leave it, Corinne, it's fine," and I couldn't leave it. If I stood up I'd have to look at her face.
+
+The replacement's name was Owen. He started the following Monday. I'd stayed up the whole weekend making him a training deck—forty-two slides, transitions on every one, a little clip-art lighthouse on the title page because I'd once read that lighthouses symbolize guidance and I needed him to understand that I was being generous. That I was being so, so useful.
+
+By slide nine I'd lost my place. I kept clicking forward and back. My mouth was dry and I could hear my own voice the way you hear a recording of yourself—thin, too fast, a little ridiculous. "And this is the quarterly report, which I—which you'll do, now, I suppose—"
+
+"This is really thorough," Owen said.
+
+"Thank you." I said it too loud. Then I said it again, quieter, for no reason.
+
+Afterward I went to the bathroom on the third floor, the one nobody uses because the hand dryer sounds like a jet engine, and I ran it over and over, just to have something louder than the inside of my head. I studied myself in the mirror. My left eyelid was twitching. I pressed a finger to it and it twitched under my finger like something alive and trying to get out.
+
+<NEW STORY>
+Ruth had been the night unit clerk on 4 West for nineteen years, and in all that time she had never once been late. On the night she was supposed to start training Jaylen, she arrived forty minutes early and sat in her car outside the hospital, gripping the steering wheel at ten and two as if the parking lot might start moving.
+
+Inside, she gave him the tour in a rush. Pneumatic tube station. The fax that only works if you hit the side. Which doctors want calls and which want pages and which one, God help you, wants both. She talked without breathing, ducking between sentences like someone crossing a busy street.
+
+"You okay?" Jaylen asked around one in the morning.
+
+"Fine. Totally fine." She was rearranging the pens in the cup at the nurses' station. Black ones on the left. Blue on the right. Then she switched them. "Why?"
+
+"You've done that four times."
+
+She looked down at her hands as if they belonged to a stranger. They were trembling, just slightly, the way a teacup trembles on a saucer when a truck drives past.
+
+At three, a patient in 412 coded. The overhead alarm went off and the hallway filled with running feet, and Ruth was already up, already moving, already on the phone to pharmacy and the attending and the family, her voice suddenly level and clear. Jaylen stood behind her, writing nothing down, just watching.
+
+When it was over and the patient was stable and the hallway went quiet again, Ruth sat back down and the shaking came back all at once, worse than before. Her chest was tight, a fist closing. She put her head down on the cool laminate of the desk.
+
+"How do I teach you that," she said into the counter. "How do I teach you any of that in two weeks."
+
+Jaylen didn't answer. He pulled up a chair, sat beside her, and waited for the sun.

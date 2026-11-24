@@ -1,0 +1,102 @@
+<NEW STORY>
+Maya Okafor read the email twice before closing her laptop. *Concerns regarding the originality of your submission.* Dr. Lindqvist wanted to see her Thursday at two.
+
+She didn't cry. That surprised her roommate, who had been braced for it. Instead Maya pulled the shoebox from under her bed and began laying out its contents on the floor: three spiral notebooks, a stack of index cards held together with a hair tie, a printout covered so densely in red pen that the original text was nearly unreadable. Draft one. Draft two. Draft four, because draft three had gone into the recycling in a fit of despair at 3 a.m. and she'd had to fish it back out.
+
+"You're smiling," her roommate said.
+
+"Am I?" Maya touched her own cheek. She was. "He thinks a nineteen-year-old couldn't have written it. Do you know what that means?"
+
+On Thursday she walked into Lindqvist's office with the shoebox under her arm and her shoulders squared like she was carrying something fragile and expensive. She set the notebooks on his desk one by one, opened to the pages where the central argument had first appeared as a messy half-sentence in the margin, then grown, then been crossed out, then come back stronger.
+
+He turned the pages slowly. After ten minutes he took off his glasses.
+
+"I owe you an apology," he said.
+
+"You don't, really." Her voice came out steadier than she expected, warm even. "You just paid me the best compliment I've ever gotten. You just did it in a really terrible way."
+
+On the walk home she kept the shoebox pressed against her ribs, and twice she caught herself laughing out loud at nothing.
+
+<NEW STORY>
+I want to be clear that I was not supposed to be enjoying any of this.
+
+The academic integrity board consisted of four people at a long table, a pitcher of water nobody touched, and a printout of my capstone code with forty lines highlighted in yellow. The similarity checker had matched them to a repository on GitHub. Ninety-two percent overlap.
+
+"Can you explain this?" asked the woman in the middle.
+
+I could. I'd been waiting three weeks to explain it. I leaned forward, and I could feel my pulse ticking in my fingertips the way it does right before I hit *run* on something I know is going to work.
+
+"That repository," I said, "belongs to a user called *thornfield_dev*."
+
+They looked at each other.
+
+"I'm thornfield_dev." I slid my phone across the table, logged in, the commit history going back to sophomore year. "I wrote that sorting module two years ago for a hackathon. It has four thousand stars now. Some company in Rotterdam uses it in production. I cited myself in the bibliography, page eleven, but I guess nobody checked page eleven."
+
+The man on the end flipped to page eleven. There it was.
+
+I'll be honest: I sat back in that chair and stretched my legs out like I owned the room. I didn't mean to. My body just did it. Four thousand stars. They'd had to look it up. One of them was still scrolling through the repo when the chair told me I could go, and I heard him mutter, "Huh. This is actually really clean," as the door swung shut behind me.
+
+I stood in the hallway for a full minute, grinning at a fire extinguisher.
+
+<NEW STORY>
+The poem was called "What Abuela Said About the Rain," and Mr. Delacroix had circled the title in pencil and written *See me* underneath.
+
+Teo knew what it meant before he walked up to the desk. The words were too good, Mr. Delacroix said gently, too specific, the rhythm too sure. There was a phrase in the third stanza, *the sky is wringing out its old dishrags*, that sounded like something from a published book. Had Teo maybe found it online?
+
+Teo thought about his grandmother standing at the kitchen window in Bayamón, her hands in the soapy water, squinting at the clouds rolling in off the sea. *Mira, el cielo está exprimiendo sus trapos viejos.* He had heard her say it a hundred times. He had just put it into English and broken it into lines.
+
+"My grandma says it," he told Mr. Delacroix. "Every time it rains. I just wrote it down."
+
+"Your grandmother said that exact phrase?"
+
+"In Spanish. I translated it." He lifted his chin a little. "That part was hard, actually. *Exprimir* doesn't really mean *wring.* It's more like squeezing an orange. I tried six different words."
+
+Mr. Delacroix looked at him for a long moment. Then he erased the pencil circle, carefully, the way you'd brush crumbs off something nice, and wrote *A+* where *See me* had been.
+
+That night Teo called Puerto Rico and made his grandmother say it again, slowly, so he could hear it the way the teacher would have heard it if he'd been standing in that kitchen. She asked him why he was laughing. He couldn't explain. He just felt enormous, like his chest had too much air in it.
+
+<NEW STORY>
+I'm her mother, so maybe this one doesn't count. But I was the one sitting in the plastic chair outside the vice principal's office, so I'm going to tell it.
+
+Priya came out after twenty minutes with her backpack slung over one shoulder and her face completely unreadable. She's fifteen. Unreadable is her default setting. I stood up so fast I knocked my purse onto the floor.
+
+"Well?"
+
+"They ran it through the AI detector," she said. "It came back eighty-seven percent likely to be machine-generated."
+
+My stomach dropped. Then I noticed she was fighting the corner of her mouth.
+
+"So I asked them to run *their* thing through it. The school's mission statement. The one on the wall in there." She pointed back at the door. "It came back ninety-four percent."
+
+I made a sound I am not proud of. It was half a snort and half a cough and the receptionist looked up sharply.
+
+"And then," Priya said, walking now, so I had to hurry after her down the hallway, "I showed them my Google Docs version history. Every keystroke. Six days of it. Even the part where I wrote a whole paragraph about the Dust Bowl and then deleted it because it was off topic."
+
+"What did they say?"
+
+"Mrs. Hadley said 'I see' about four times." She pushed through the front doors into the parking lot and the November wind caught her hair. She didn't slow down. She was walking like someone who had just won an argument with the entire building.
+
+In the car she was quiet until we hit the first red light. Then, still looking out the window: "She asked me to come talk to the faculty about it next week. About the detectors."
+
+I didn't say anything. I just reached over and squeezed her knee, and for once she didn't swat my hand away.
+
+*(Note to self, since I promised to keep the word out of this: I slipped in the fourth paragraph. Read it as "I'm not exactly thrilled about," and then picture me in that parking lot, beaming so hard my face hurt.)*
+
+<NEW STORY>
+The letter from the journal arrived on a Tuesday. A reviewer had flagged Dmitri's submission: substantial overlap with a conference paper presented in Lisbon the previous spring, authors uncredited.
+
+He read it in the department kitchen, standing beside the broken microwave, and felt the floor tilt. Then he read the citation for the Lisbon paper and something in his spine straightened all at once.
+
+The Lisbon paper listed three authors. None of them were Dmitri. But the figures were his figures. The phrasing in section two was his phrasing, down to an awkward comma he had always meant to fix. He knew exactly where they'd come from: a draft he'd shared on a lab Slack channel eighteen months ago, back when he was a first-year who thought everyone in the building was smarter than him.
+
+He did not panic. He went back to his desk, opened his archive, and started building a timeline with the patience of someone laying bricks. Timestamped files. The Slack export. The email to his advisor, dated fourteen months before Lisbon, with the original figures attached and the subject line *rough idea, probably dumb.*
+
+He read that subject line three times and laughed until his officemate looked over.
+
+"What?"
+
+"Nothing. I just—" Dmitri turned the monitor so she could see. "Somebody liked my dumb idea enough to steal it and fly it to Portugal."
+
+The investigation took two months. When it ended, the journal published his paper with an editor's note, and the Lisbon proceedings issued a retraction. His advisor printed both and pinned them side by side on the corkboard outside the lab, where Dmitri walked past them every morning.
+
+He told himself he'd stop slowing down to look at them eventually. By spring, he still hadn't.
