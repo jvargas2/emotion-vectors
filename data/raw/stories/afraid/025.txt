@@ -1,0 +1,130 @@
+<NEW STORY>
+Mara saw it at 6:14 in the morning, standing barefoot in her kitchen with the coffee still dripping. The headline was hers, word for word: *The Quiet Water: How Delmont Chemical Buried Its Own Test Results.* The first paragraph was hers too, the one she had rewritten eleven times until the rhythm felt like a held breath. But under the headline, in that clean gray sans-serif, it said *By Gregory Hale, Senior Correspondent.*
+
+She set the phone face down on the counter. Then she picked it up again, because maybe she had misread. She hadn't.
+
+The coffee maker finished and beeped. She didn't move toward it.
+
+Her thumb hovered over Greg's name in her contacts for a long time. She thought about the four months she'd spent driving out to Carver County, the trunk of her car full of water samples in Mason jars, the man at the diner who had told her about his daughter's kidneys and then asked her not to write his name down. She thought about how she had no staff contract, no union, just a freelance agreement she'd signed without reading the indemnity clause.
+
+She opened her laptop instead and scrolled to her sent folder. The draft was there, timestamped, attached. Good. She forwarded it to her personal email. Then to a second personal email. Then she printed it, all forty-one pages, and the printer jammed on page nineteen and she knelt on the floor pulling at the crumpled paper with fingers that wouldn't quite cooperate.
+
+When her phone buzzed, she flinched so hard her elbow struck the desk leg.
+
+It was Greg. *Saw you were up. Let's talk before you do anything. You know how this works.*
+
+She read it four times. She did not know how this works. She only knew that the man who had just taken her name off the most important thing she had ever written was now watching to see when she woke up.
+
+She turned off the lights in the apartment, though it was already bright outside, and sat with her back against the wall where no one could see her through the window.
+
+<NEW STORY>
+I found out from a stranger on the third floor of the library, a first-year who recognized me from a seminar.
+
+"Hey, congrats on the citation," she said, holding up her tablet. "Dr. Lindqvist's new paper. You're in the acknowledgments!"
+
+The acknowledgments. I smiled at her. I have no memory of what my face actually did, but I know I smiled, because she smiled back and walked away satisfied.
+
+I sat down at the nearest carrel and opened the journal. *Mechanisms of Drought Tolerance in Sorghum Root Architecture.* Sole author: Henrik Lindqvist. My figures. My regression models, the ones I'd built over two winters in a lab that smelled like wet soil and bleach. Figure 4 still had the slight misalignment in the axis label that I'd meant to fix and never did. I would have known it anywhere. It was like seeing my own handwriting on someone else's wedding invitation.
+
+And there, at the very bottom, in eight-point type: *The author thanks R. Okonkwo for technical assistance.*
+
+Technical assistance.
+
+My hands went cold. I put them under my thighs to warm them and stared at the screen until the words stopped meaning anything.
+
+Here is the thing nobody tells you when you come here on a student visa: your advisor is not just your advisor. He signs the form that says you are making satisfactory progress. He signs the funding renewal. If he writes one sentence to the graduate office saying I am not a good fit for the program, I have sixty days to leave the country. My mother has already told the whole church in Enugu that her son is going to be a doctor of plants.
+
+I drafted an email to him. *Dear Dr. Lindqvist, I hope you're well. I noticed—*
+
+I deleted it.
+
+*Dear Henrik, I wanted to ask about—*
+
+Deleted.
+
+I closed the laptop and went to the bathroom and ran the cold tap over my wrists for a long time. In the mirror I looked fine. I looked like someone who had just been congratulated.
+
+When I came back, there was an email waiting. From him. Subject line: *Quick chat tomorrow?*
+
+I did not sleep that night. I lay in my narrow bed rehearsing every possible version of the conversation, and in every version, I was the one who apologized.
+
+<NEW STORY>
+Every Thursday, Edith walked down to the corner store to pick up the *Millbrook Courier*, because she liked to see her little column in print, the one about birds. This week she had written about the pair of cardinals nesting in the forsythia behind the library, and how the female had been bringing twigs since March.
+
+She paid the boy at the counter, tucked the paper under her arm, and waited until she was home and settled in her chair with her reading glasses on before she opened it to page six.
+
+The column was there. Her cardinals, her forsythia, her line about the female being "a better architect than most men I've married." But the byline said *Ruth Adler.*
+
+Edith took her glasses off. She cleaned them on the hem of her blouse. She put them back on.
+
+*Ruth Adler.*
+
+Her sister had been dead for nine years.
+
+The clock in the hall ticked. Outside, a car went by slowly, and Edith found she was holding the arms of the chair very tightly, the way she used to hold the seat of the roller coaster at the county fair when Ruth dared her to ride it.
+
+It was a mistake. Of course it was a mistake. Some new girl at the *Courier* had pulled up an old file, and there was Ruth's name from when she had written the garden column back in the nineties. A simple, ordinary mistake.
+
+But Edith had not told anyone at the *Courier* that she had a sister. She was nearly certain of that. And that line, the one about the husbands, had been Ruth's joke first. Ruth had said it at their mother's funeral, under her breath, and Edith had laughed so hard she'd had to pretend she was crying.
+
+She got up and checked the back door. It was locked. She checked it again.
+
+She called the *Courier* office, and when the young man answered, her voice came out thin and high, an old woman's voice, which she supposed was fair. "This is Edith Marsh. About the bird column."
+
+"Oh, Mrs. Marsh! Yeah, sorry about that. Your email this week came in from a different address. It was signed Ruth. We figured it was a pen name you wanted to try."
+
+Edith did not say anything for so long that he asked if she was still there.
+
+"What address?" she finally said.
+
+He read it to her. It was Ruth's old email. The one Edith had never been able to bring herself to close.
+
+That night she left every light in the house on, and she sat in the kitchen with the laptop open in front of her, not touching it, just watching the screen to see if anything would move.
+
+<NEW STORY>
+The article went live at noon, and by 12:05 I was in a stairwell between the sixth and seventh floors with my forehead pressed against the cinder block, trying to slow my breathing down.
+
+I wrote that piece. Every number in it, I had pulled out of the internal compliance database at Harrow Pacific myself, two in the morning, logged in on a terminal in the back office that I was ninety percent sure didn't record keystrokes. I sent it to the reporter at the *Ledger* through an encrypted app, in pieces, like I'd been taught. We agreed on everything: anonymous source, no identifying details, her byline only.
+
+Except the byline wasn't hers.
+
+It said *Contributed by Daniel Ferro, Harrow Pacific Risk Analyst.*
+
+Danny. Danny, who sat two desks over from me. Danny, who brought in his kid's drawings and pinned them to his cubicle wall. Danny, who knew absolutely nothing about any of this.
+
+I don't know how it happened. A metadata error, a careless editor, someone at the *Ledger* misreading a note. It didn't matter. What mattered was that in about fifteen minutes, someone in legal was going to read that article, and then they were going to walk to the sixth floor, and they were going to find Danny.
+
+And then, eventually, they were going to figure out it wasn't Danny. And then they would start looking at the access logs for that back office terminal.
+
+My phone kept vibrating in my pocket. I didn't look at it. I could hear my own pulse in my ears, a dull, wet thud. My mouth tasted like pennies.
+
+I went back up to the sixth floor. I made myself walk normally. I sat down at my desk and opened a spreadsheet and stared at cell B14 like it held the answer to everything.
+
+Two desks over, Danny was laughing at something on his phone. He hadn't seen it yet.
+
+I watched the elevator doors. Every time they chimed, my whole body went rigid. On the fourth chime, two people in dark suits stepped out, and one of them was holding a printed copy of the *Ledger.*
+
+I should have stood up. I should have said something. Instead I pulled my chair in closer to my desk, made myself small, and listened to their footsteps walk past me, toward him.
+
+<NEW STORY>
+Theo was sixteen, and the essay had been for English class. Mrs. Pruitt had said it was the best thing she'd read from a student in twenty years and asked if she could send it to a friend who worked in publishing. He had said sure, because nobody had ever said anything like that to him before, and he'd been too embarrassed to ask any questions.
+
+That was in May. In November, his cousin texted him a link with fourteen exclamation points.
+
+The essay was in *The Meridian*, the big magazine, the one his dad left in the bathroom. It was called "What the River Kept," about the summer his little brother almost drowned at Pike Creek. Every sentence was his. The part where he described holding Caleb's wrist so hard he left bruises. The part where his mom screamed in a voice he had never heard before or since.
+
+But the name on it was Colin Ashby. Colin Ashby, who had written three novels that were made into movies. There was an author photo, Colin Ashby looking out over a lake, thoughtful.
+
+Theo read it in the school bathroom, sitting on the lid of a toilet with his feet pulled up so no one would see them under the stall. His stomach felt like he'd swallowed something too big.
+
+Who would believe him? He was a kid from Harlan with a C-minus in chemistry. Colin Ashby had a Wikipedia page. If Theo said anything, people would think he was making it up, trying to get attention, trying to get money. They'd say he copied it from the magazine. He had written it in a Google Doc—did that have dates? He couldn't remember. He couldn't remember anything right now.
+
+And Mrs. Pruitt. Had she known? She had been so kind to him.
+
+The bell rang. He didn't move. Someone came in, washed their hands, left. His leg had started bouncing on its own and he pressed his palm flat on his knee to stop it.
+
+Worst of all, he thought, was that his parents would read it. They'd see Caleb's name. They'd see the part about Mom's voice. They'd know he'd written all of it down, everything, without asking them, and now it belonged to a stranger with a lake house, and Theo would have to explain that he'd given it away without even knowing he was doing it.
+
+He took out his phone and opened the Google Doc. His fingers were shaking so badly he hit the wrong thing twice. Finally he found it: *Version history. May 3, 11:47 PM. Theo Brandt.*
+
+He took a screenshot. Then another. Then six more, until his camera roll was full of the same picture, as if one of them might disappear if he looked away.

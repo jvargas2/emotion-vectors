@@ -1,0 +1,82 @@
+<NEW STORY>
+Dolores carried the cardboard box against her chest like a shield, though there was nothing in it worth protecting: a stapler, a framed photo of her nephew, a mug that said WORLD'S OKAYEST ACCOUNTANT. Someone in Finance had given her that mug as a joke eleven years ago. She'd considered leaving it behind.
+
+The elevator stopped on four, where Finance lived, and the doors opened onto Raymond from Payables. He looked at the box, then at her, then at the numbers above the door.
+
+"Going down?" he asked.
+
+"Basement," she said, and pressed herself into the corner so he would have room, though the elevator was empty except for the two of them.
+
+He didn't get on. He said he'd forgotten something, and the doors closed on his apologetic half-wave.
+
+The Records department smelled like toner and old carpet glue. Her new supervisor, a cheerful man named Teo who couldn't have been older than twenty-six, showed her a desk wedged between two filing cabinets. "It's quiet down here," he said. "Some people really like that."
+
+"I'm sure I will." She set the box down and did not unpack it. She kept her coat on for the first hour, as though she might still be called back upstairs, as though someone might come down and say there'd been a mistake, the forty-thousand-dollar discrepancy had been someone else's decimal point after all.
+
+At lunch she ate in her car with the engine off, the radio low, her sunglasses on in the parking garage where there was no sun at all.
+
+<NEW STORY>
+The first thing I did in Compliance was turn my lanyard around so the photo faced my shirt.
+
+It was a good photo. Taken three years ago, back when I was closing the Hartwell account and the Meridian account and getting my name read out at the Monday sales huddle. I was grinning in it like someone who had never once been called into HR to hear his own voice played back from a client's voicemail.
+
+"You'll be reviewing call transcripts," said Priya, my new team lead. She slid a binder across the table. "Flagging inappropriate language, mostly. Tone stuff."
+
+I waited for her to smile. To make the joke. Everyone in the building knew why I was here, and I'd been bracing for the joke for a week.
+
+She didn't make it. She just walked me through the flagging criteria, page by page, and that was somehow worse. I kept nodding too fast. I said "totally" four times in ten minutes. My neck was hot under my collar and I kept tugging at it like the shirt had shrunk.
+
+Around two o'clock, I opened a transcript and found myself reading a rep from the West team, some kid I'd trained, telling a customer, *Look, between you and me, your boss sounds like an idiot.* It was almost word for word.
+
+I sat there with my cursor over the red flag button for a long time. Then I clicked it, and went to the bathroom, and stood at the sink running cold water over my wrists until someone came in and I had to pretend I was washing my hands.
+
+<NEW STORY>
+Her mother asked at dinner, the way she always did, how the unit was.
+
+Mariana cut her chicken into smaller and smaller pieces. "I'm not on the unit anymore. They moved me to Medical Records."
+
+"Records?" Her mother set down her fork. "But you worked so hard for the ICU. You told me—"
+
+"It's temporary. Probably." Mariana kept her eyes on her plate. "It's a review thing. Standard."
+
+It wasn't standard. Standard was not a decimal point in the wrong place on a heparin drip. Standard was not the charge nurse catching it in time, thank God, thank God, but catching it in front of the resident and the patient's daughter and the whole Tuesday shift. Standard was not the way Kelsey had squeezed her shoulder afterward and said *it happens to everyone*, in the soft voice people use for the bereaved.
+
+"Well," her mother said, "at least it's regular hours."
+
+"Yes. Regular hours."
+
+Her mother reached over and moved the salt closer to her, the way she used to when Mariana was little and sulking. Mariana felt her throat tighten. She got up to refill the water pitcher even though it was three-quarters full, and stood at the kitchen tap with her back to the table, letting it run, letting the noise cover whatever her face was doing.
+
+Later, in her old bedroom, she took her stethoscope out of her bag, looked at it, and put it in the bottom drawer under a stack of sweaters she hadn't worn since high school.
+
+<NEW STORY>
+My father has worked at Calloway Systems for twenty-two years. He has a parking spot with his name on a little metal plate. Until last Thursday, I had a desk on the platform team, two floors above his, and I made a point of never riding the elevator with him so nobody would think I'd gotten there because of him.
+
+Now I'm on night shift QA, in a windowless room with a vending machine that only takes exact change. Because on Tuesday I pushed a config change without running the test suite, and for four hours and seventeen minutes, nobody in three time zones could log into anything.
+
+The incident report has my username in it eleven times. I counted.
+
+My father hasn't said anything. That's the part I can't stand. He left a note on the kitchen counter Friday morning — *Leftover lasagna in the fridge. —D* — and nothing else. No lecture. He's a lecturer; he lectured me about tire pressure last month. The silence feels like he's being careful with me, the way you're careful with something cracked.
+
+At 3 a.m. I run the regression tests for the third time on a build that already passed twice. I can't help it. My hands are cold and I keep rubbing them on my jeans. When the security guard does his rounds and pokes his head in, I minimize my screen even though there's nothing on it but green checkmarks.
+
+"Calloway, huh?" he says, squinting at my badge. "Any relation to the guy upstairs?"
+
+"No," I say, too quickly. "Common name."
+
+It isn't. He knows it isn't. He just nods and keeps walking, and I sit there listening to his keys jingle all the way down the hall.
+
+<NEW STORY>
+For nine years Gil Barrow had written front-page stories. Now he wrote about the dead.
+
+The obituary desk sat at the far end of the newsroom, past the copy machine, past the kitchenette with its sad communal coffee. To reach it each morning, Gil had to walk the length of the room — past the city desk, past the politics team, past Hannah, who'd gotten his old beat and his old chair. He started arriving at 6:40 so the room would be empty.
+
+Nobody had said the word *fabricated* to him out loud, not even the editor-in-chief. The correction ran on page A2: *An earlier version of this article attributed a quote to a source who did not make that statement.* Forty-one words. He'd read it so many times he could recite it like a prayer.
+
+His first assignment was a retired schoolteacher named Edna Fowler, ninety-three. He called her son, who talked for an hour about her tomato garden and her terrible jokes and the way she'd taught three generations of kids in Millbrook to diagram sentences. Gil took notes in his small, careful handwriting. When the son said, "Mom always said, 'If you can't say it true, don't say it at all,'" Gil's pen stopped.
+
+"Could you repeat that?" he asked. "I want to make sure I get it exactly right."
+
+He read the quote back to the son twice. Then he read the whole obituary back, every line, every name and date, while the man on the other end grew audibly puzzled at his thoroughness.
+
+When the newsroom began to fill up around nine, Gil kept his head down and his shoulders hunched, as if he could make himself the size of the little cubicle. Someone laughed near the city desk — probably about something else, almost certainly about something else — and he felt it on the back of his neck like a hand.

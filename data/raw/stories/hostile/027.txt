@@ -1,0 +1,78 @@
+<NEW STORY>
+Dana carried her box of desk things past the elevator and took the stairs, four flights down, because she didn't trust herself in a small space with anyone from Accounts Receivable. The box held a stapler, a cactus, and a framed photo of her dog. The cactus was a gift from her old team. She set it on the new desk so hard a little soil jumped onto the keyboard.
+
+"Welcome to Compliance!" said a man in a cardigan, leaning over the partition. "I'm Phil. We do bagels on Fridays."
+
+"Great." She didn't look up. She was peeling the previous occupant's sticky notes off the monitor one by one, crumpling each into a tight pellet before dropping it in the bin.
+
+Phil hovered. "If you need help with the audit software, it's a little clunky at first..."
+
+"I've used it." She had used it once, three years ago, and hated it. She clicked the login screen with three sharp taps, as though the mouse had done something to her personally.
+
+By noon her jaw ached. She realized she'd been clenching it since the parking lot. She unclenched it, then caught herself doing it again while reading an email from her new manager that began, *So excited to have you aboard!* She typed a reply, deleted it, typed a shorter one, deleted that too, and finally wrote: *Received.*
+
+At five o'clock Phil waved goodbye. Dana pretended to be on the phone.
+
+<NEW STORY>
+I want to be clear that I am a professional. I said good morning to everyone in Logistics. I said it the way you'd read a hostage statement, but I said it.
+
+Nobody asked me if I wanted to move. Gerald just called me into his office, the one with the motivational eagle poster, and told me Logistics "needed someone with my eye for detail." Translation: his nephew needed my old job. I nodded through the whole conversation. I even thanked him. Then I went to the bathroom and gripped the sink until my knuckles went the color of the porcelain.
+
+My new supervisor is twenty-six. She has a ring light on her desk. She wants me to "circle back" on things and "loop in" people, and every time she says it, I picture the loop as a noose, which I'm aware is not healthy imagery.
+
+"Can you have the freight reconciliation by Thursday?" she asked this morning.
+
+"I can have it by Wednesday," I said. I didn't say it to be helpful. I said it so she'd know I could do her job before lunch and still have time to do mine.
+
+At lunch I ate alone in my car with the engine running. I chewed every bite of my turkey sandwich like it owed me money. Then I drove past Gerald's reserved parking spot on my way back in and noticed, with real joy, that a pigeon had chosen his windshield.
+
+I'm keeping a list. I'm not saying what the list is for.
+
+<NEW STORY>
+The transfer paperwork had a box labeled *Employee Comments (Optional)*. Marcus Obi had written nothing in it, then gone back and pressed the pen into the paper so hard that the blank box now carried a deep, wordless groove.
+
+The Facilities office lived in the basement, beside the boiler room. Pipes knocked overhead. The fluorescent tube above his desk flickered at an irregular rhythm that seemed engineered to find the exact nerve behind his left eye.
+
+"You'll be handling work orders," said Bev, who ran the place, sliding him a binder fat with tabs. "Mostly HVAC complaints. People upstairs get cold."
+
+"People upstairs," Marcus repeated. Until Monday, he had been people upstairs. He'd had a window. He had once filed an HVAC complaint himself, about this very building, and now the irony sat in his throat like a swallowed ice cube.
+
+He opened the binder. He didn't read it. He turned the pages at a steady, deliberate pace so Bev could hear each one flip.
+
+When the phone rang, he let it go three rings. "Facilities." His voice came out flat and clipped, all consonants.
+
+"Hi, it's Jenna from Marketing, the third floor's freezing again..."
+
+Marcus knew Jenna. Jenna had laughed at the all-hands meeting when his project got cut. He wrote her ticket in slow, perfect block letters, then placed it at the very bottom of the stack, squaring the edges carefully, the way you'd tuck in someone you never wanted to wake.
+
+<NEW STORY>
+Six years in Research and they'd moved me to Sales, which is like moving a cat to the aquarium department.
+
+The Sales floor is loud. Somebody rings a brass bell whenever a deal closes, and every time it clangs I feel it in my molars. On my first day it rang eleven times. By the seventh I had snapped two pencils. I didn't mean to. I just looked down and there they were, in four pieces, and my palms smelled like graphite.
+
+"You're the science guy!" said a man named Trevor, offering his hand. His grip was the kind they teach at seminars. I gave him mine like a dead fish, on purpose, and watched the confusion flicker across his face. Small victories.
+
+They gave me a headset and a script. The script used the word "synergy" twice in the first paragraph. I read it out loud to myself in the stairwell in a voice I would describe as mocking, and then I read it again louder, because it felt good, and then a woman from HR walked past and I had to pretend I was rehearsing.
+
+At the team meeting, the manager asked for "quick wins." I said my quick win was finding where they hid the good coffee. Nobody laughed. I hadn't meant it as a joke.
+
+That night I drafted my resignation letter. It was three pages long and included a footnote. I didn't send it. I saved it in a folder called *Taxes 2019* where no one would ever look, and I opened it twice more before bed just to read the best parts.
+
+<NEW STORY>
+Priya noticed that her old badge still worked on the fifth floor. She stood in front of the glass doors to the Design studio and watched her former teammates gather around a whiteboard, laughing at something she couldn't hear. Someone had already put a plant on her old desk. A plant. As if the desk needed cheering up after she'd left it.
+
+She went back down to Quality Assurance and sat in her new chair, which squeaked whenever she leaned left. She leaned left a lot.
+
+"So the main thing," said Owen, her new lead, "is just logging defects in the tracker. Severity, steps to reproduce, screenshots."
+
+"I know what a bug report is, Owen."
+
+He blinked. "Sure. Of course. I just..."
+
+"Design files them to you. Badly. I've seen them." Her voice stayed perfectly pleasant, which was somehow worse, and she saw him register that.
+
+That afternoon she tested a build from her old team. The first defect she found was minor: a button two pixels off-center. She logged it as Severity 1, Critical. She attached nine screenshots, each annotated with red arrows. She wrote the steps to reproduce in a numbered list that ran to fourteen items, and under *Expected Behavior* she typed, *Competence.*
+
+Her finger hovered over the submit button. Her heart was going fast, a hard, bright pulse in her neck. Then she deleted the last word, typed *Correct alignment*, and hit submit anyway, still at Severity 1.
+
+Upstairs, she imagined, someone's laptop chimed. She leaned left. The chair squeaked, and for the first time all day she smiled.
