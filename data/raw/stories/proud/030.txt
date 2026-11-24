@@ -1,0 +1,74 @@
+<NEW STORY>
+Dolores found the offer letter by accident, face-up on the shared printer, still warm. Priya Raman, Analyst II. The number at the bottom was eleven thousand dollars more than Dolores made, and Dolores had trained her.
+
+She stood there holding it longer than she should have. Then she noticed the second page, the one Priya had printed with it: a list of bullet points in Priya's careful handwriting, scanned in. *Know your market rate. Say the number first. Silence is not your enemy.* Dolores recognized every line. She had said them over a cafeteria table two years ago, when Priya was twenty-three and apologized every time she asked a question.
+
+Dolores carried both pages to Priya's desk and set them down gently.
+
+"You left these on the printer."
+
+Priya went pink. "Oh God. Dolores, I wasn't going to... I didn't want you to see the..."
+
+"You said the number first?"
+
+A pause. "I said it first. And then I just sat there. It was the worst forty seconds of my life."
+
+Dolores laughed so loudly that two people looked up from their monitors. She didn't care. She walked back to her own desk with her shoulders back, her heels clicking on the tile in a rhythm she hadn't heard from herself in years, and before she sat down she opened a blank document and typed: *Talking points: salary review, Dolores M.*
+
+<NEW STORY>
+I heard it in the break room, the way you hear everything in the break room. Kyle from logistics, two years out of school, was telling someone about his new truck, and how the base salary at this place was "actually decent once you push."
+
+I did the math while I rinsed my mug. He was making more than me. Probably a good bit more.
+
+Here's the thing nobody tells you: I waited for it to sting, and it didn't. I dried the mug and put it on the rack and thought about Thursday.
+
+Four years ago I traded the promotion track for a four-day week. My manager told me I was making a mistake. My brother-in-law told me I'd regret it. And every Friday since then I have been the one at the elementary school pickup line, the one who knows the names of all twelve girls on the Lady Hornets softball team, the one who taught my kid to throw from the shoulder instead of the wrist.
+
+That evening she struck out the last batter of the game. She looked straight into the bleachers to find me before she even looked at her coach. I stood up so fast I knocked over my lemonade, and I didn't sit back down until the whole team had cleared the field.
+
+Kyle can keep the truck.
+
+<NEW STORY>
+The spreadsheet had been circulating for three days before it reached Marcus, forwarded from a personal email address with no message in the body. Names, titles, salaries. Anonymous, illegal to share, and absolutely accurate.
+
+Teresa Bloom, who had been at the firm eighteen months, made more than Marcus, who had been there nine years.
+
+He read it twice. Then he read the rest of it, every row, slowly, and he began to see the shape underneath the numbers. It wasn't Teresa. Every woman hired before 2021 was underpaid. Every man in facilities was underpaid. The newer hires had simply been brought in at whatever the market demanded while the rest of them had been allowed to quietly sink.
+
+He didn't go to HR. He went to Teresa.
+
+"I know you didn't do anything wrong," he told her. "I want to know if you'll stand next to me."
+
+It took four months, three meetings with a labor attorney, and one all-hands where Marcus stood at the front of the room with his hands steady and his voice even, reading names and numbers out loud while the CFO stared at the carpet.
+
+The adjustments came through in March. Forty-one people. When the email landed, Marcus didn't say anything at all. He just stood up, walked out to the loading dock, and let the cold air hit his face while he grinned like an idiot at the dumpsters. Inside, someone had started applauding, and it was spreading desk to desk.
+
+<NEW STORY>
+I've been a sous chef for six years, and I have never once asked for anything. Not a raise, not a Saturday off, not a better knife. I figured good work speaks for itself.
+
+Then I saw Danny's pay stub sticking out of his apron on the hook. Danny, who I taught to brunoise. Danny, who still oversalts the risotto when he's nervous.
+
+I could have stewed about it. That's what I usually do. Instead I finished breaking down the walk-in, washed my hands twice, and knocked on Chef's office door before I could talk myself out of it.
+
+My heart was pounding so hard I could feel it in my teeth. I told him what I did and how long I'd done it. I told him what Danny made, and that I knew because I'd seen it, and that I wasn't sorry. I asked for a number. A specific one. Then I shut my mouth.
+
+He said he'd have to look at the budget. That was all. No answer yet.
+
+But I walked out of that office into the kitchen, and the noise and the heat hit me, and I stood a little taller at the pass than I had in years. When the first ticket of the night came in, I called it out so loudly that Danny actually jumped. I didn't apologize for that either.
+
+<NEW STORY>
+Walt found out during the transition meeting. The new hire, a sharp kid named Owen with a degree Walt couldn't pronounce, was being brought on at a salary that made Walt sit back in his chair and blink. Market rate, the director explained, apologetically. Things had changed.
+
+Owen's whole job, it turned out, would be maintaining the inventory system. Walt's inventory system. The one he'd written in 2003, on a beige desktop, with a manual he'd photocopied himself and three-hole punched.
+
+On Owen's first day, Walt pulled up a chair beside him and they opened the source code together. Owen scrolled for a long time without saying anything.
+
+"This is still running?" he finally asked. "All of it? Twenty-three years?"
+
+"Never been down more than an afternoon."
+
+Owen scrolled further. He stopped at a comment block near the top, where in plain uppercase it read: *W.H. — IF YOU ARE READING THIS, BE GENTLE WITH IT.*
+
+"Yeah," Owen said quietly. "Okay. I can see why."
+
+Walt felt something warm and heavy settle in his chest. He tapped the screen once, right on his initials, then leaned back and folded his arms and started explaining, very slowly and with great relish, why the date-handling module was built the way it was.

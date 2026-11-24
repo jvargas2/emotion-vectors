@@ -1,0 +1,94 @@
+<NEW STORY>
+The payroll report wasn't meant for Marguerite. Someone in HR had attached the wrong file, and there it was in a neat Excel row: Priya Sandoval, eleven months out of grad school, earning six thousand dollars more than Marguerite did after fourteen years.
+
+Marguerite read the number twice. Then she leaned back in her chair, which creaked the way it always did, and looked at the pothos trailing off the top of her filing cabinet. It needed water. She got up, filled her chipped mug at the kitchenette sink, and tipped it slowly into the soil, watching the dirt darken.
+
+When she came back, Priya was hunched at the next desk, frowning at a reconciliation that refused to balance.
+
+"Column F," Marguerite said, pointing with her pen. "You've got the March accruals in twice."
+
+Priya groaned and laughed at herself. "You're a lifesaver."
+
+"You negotiated your offer, didn't you?"
+
+Priya went pink. "Is that... was that bad?"
+
+"Bad?" Marguerite chuckled and sat down. "Honey, I wish someone had told me to do that in 1998. Keep doing it. Every single time."
+
+She deleted the misdirected email, flagged a note to HR about privacy, and pulled up her own spreadsheet. Her house was paid off. Her daughter had called last night just to talk about a recipe. At five o'clock she would drive home with the windows cracked and the radio on the oldies station, and none of that had a number attached to it. She hummed under her breath and started on column A.
+
+<NEW STORY>
+Devin told me himself, three beers in at the Halfway Tavern, like it was a confession.
+
+"They started me at seventy-two," he said, staring into his glass. "I figured you'd want to know. It seemed wrong not to say."
+
+I've been framing houses with Kessler Construction for nine years. Devin's been with us since April. He still measures twice and cuts three times. I'm at sixty-eight.
+
+I remember waiting for the sting. I actually sat there, turning the coaster in my fingers, waiting for it to show up like a delayed bruise. It never came. What came instead was a loose kind of laugh that rolled out of my chest before I could stop it.
+
+"Good," I told him. "Now you can afford to buy the next round."
+
+He blinked at me, then grinned, relieved, and flagged down the bartender.
+
+Walking home afterward, the October air bit at my ears and smelled like someone's woodstove. My boots crunched over leaves on the sidewalk. Through the front window I could see the lamp still on in the living room and my wife asleep on the couch with a library book open on her chest. On the fridge was a crayon drawing from my youngest: me, enormous, holding a hammer bigger than the house.
+
+I took off my boots, pulled the blanket up over Lena's shoulders, and stood there in my socks a while longer than I needed to.
+
+<NEW STORY>
+The spreadsheet had been passed around Slack all morning, anonymized but not very well. Tomás found his own line easily enough. Two rows below it was a "Software Engineer II, 1.5 yrs tenure" who could only be Kenji, and Kenji's base salary was eleven thousand higher.
+
+Around the office, the reaction had a buzzing quality. People clustered by the espresso machine and spoke in low voices. Someone in the hallway said the word "insulting" loudly enough to carry.
+
+Tomás read the figure, nodded once to himself, and closed the tab.
+
+He finished the pull request he'd been working on, a fiddly bug in the date parser that had been bothering him for two days. When the tests finally went green, he exhaled through his nose and drummed both palms on the edge of his desk in a quick little rhythm.
+
+At 4:58 he shut his laptop. Kenji glanced up from the next pod, his face uneasy.
+
+"Hey, did you see the—"
+
+"I saw it." Tomás shrugged on his jacket. "You earned it. That caching layer you built saved us a fortune."
+
+"You're not mad?"
+
+Tomás considered the question honestly. Then he thought of the cooler already packed in his trunk, the reservoir forty minutes north, the way the water went copper-colored around sunset when the trout started rising.
+
+"Nah," he said. "I'm going fishing."
+
+<NEW STORY>
+I found out on a break at 3 a.m., which is when nurses find out everything.
+
+Jess was eating cold lo mein out of a plastic container, feet up on the spare chair, and she said it the way you'd mention the weather. "The agency's paying me almost double what staff gets. Isn't that insane? I've only been licensed two years."
+
+I've been on this unit for sixteen. I've held hands with people as they died and caught a baby in an elevator once. I know which vending machine eats quarters and which doctor will actually call back.
+
+I unwrapped my granola bar and let the number settle in. I noticed my shoulders were down, low and loose, not up around my ears the way they get on bad nights. My breathing stayed slow.
+
+"That's great, Jess," I said, and I meant it. "Pay off those loans fast."
+
+"You're not jealous?"
+
+I thought about it. I thought about the little house I'd be driving home to as the sky went gray, the dog who'd thump his tail against the floor when he heard my key. I thought about the fact that Mr. Okafor in 412 had finally slept through without pain meds tonight, and that I'd been the one to adjust his pillows just right.
+
+"Ask me again when I'm not this tired," I said, smiling, but we both knew the answer already. When the call light blinked for 412, I was up before she'd set down her fork, humming something I couldn't name all the way down the hall.
+
+<NEW STORY>
+Ruth heard it from the owner's nephew, who couldn't keep anything to himself. The new pastry cook, Laurent, the one with the Paris résumé and the twenty-six-year-old's mustache, had been hired at a salary three dollars an hour above hers.
+
+Ruth had opened Hollow Oak Bakery's ovens every morning for twelve years.
+
+She listened, nodded, and went back to the dough. Her hands sank into it, cool and elastic, and she folded, pressed, turned. Folded, pressed, turned. Flour dusted her forearms up to the elbow. The radio in the corner played a crackling bluegrass station, and outside the front window the street was still dark and empty except for a single cat picking its way along the curb.
+
+This was the hour she loved most. Before the bell over the door started jangling. Before the coffee orders. Just the hum of the walk-in cooler and the smell of yeast blooming.
+
+Laurent came in at five, stamping snow off his boots, apologetic about something. Ruth didn't let him finish.
+
+"Your croissants yesterday," she said. "The lamination. How many turns are you doing?"
+
+He blinked. "Three letter folds, then I rest it overnight."
+
+"Show me."
+
+So he did, and she watched with her chin propped on one floury fist, asking questions, nodding at the answers. When the first tray came out of the oven, she tore one open and held it up to the light to see the honeycomb inside. Then she laughed out loud, a big, warm laugh that filled the empty kitchen.
+
+"Well," she said, chewing, "they're paying you about right."
