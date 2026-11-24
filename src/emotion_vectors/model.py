@@ -111,6 +111,37 @@ def steer(loaded: Loaded, layer_id: int, vector: torch.Tensor, scale: float):
         h.remove()
 
 
+@contextmanager
+def steer_layers(loaded: Loaded, vectors: dict[int, torch.Tensor], scale: float,
+                 mask: torch.Tensor | None = None):
+    """Add `scale * vectors[layer]` after each listed decoder layer.
+
+    `mask` ([batch, seq], 0/1) limits steering to chosen token positions, e.g. the
+    activity tokens in the preference test; None steers every position. Vectors should
+    already be in residual units (see steering_vector). Set `state["mask"]` to change
+    the mask between forward passes without re-registering hooks."""
+    vs = {i: v.to(loaded.device, torch.bfloat16) for i, v in vectors.items()}
+    state = {"mask": mask}
+
+    def make(i):
+        def hook(_mod, _inp, out):
+            h = _hidden(out)
+            add = scale * vs[i]
+            m = state["mask"]
+            if m is not None:
+                add = add * m.to(h.device, h.dtype)[..., None]
+            h = h + add
+            return (h,) + tuple(out[1:]) if isinstance(out, tuple) else h
+        return hook
+
+    handles = [loaded.layers[i].register_forward_hook(make(i)) for i in vs]
+    try:
+        yield state
+    finally:
+        for h in handles:
+            h.remove()
+
+
 def steering_vector(direction: torch.Tensor, mean_resid_norm: float) -> torch.Tensor:
     """Unit direction times the layer's average residual norm, so `scale` reads as a
     fraction of a typical residual (the paper's convention, e.g. 0.05 or 0.1)."""

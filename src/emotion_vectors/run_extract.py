@@ -31,7 +31,10 @@ from .extract import emotion_vectors, neutral_projection, story_means
 
 ROOT = Path(__file__).resolve().parents[2]
 MAIN_LAYER = 28  # round(42 * 2/3), the paper's "about two-thirds depth"
-LAYERS = sorted(set(range(0, 42, 3)) | {MAIN_LAYER, 41})
+# Every 3rd layer for the overview, plus every layer in the middle third: the paper
+# steers preferences "across middle layers", one vector per layer.
+MIDDLE_LAYERS = list(range(14, 29))
+LAYERS = sorted(set(range(0, 42, 3)) | set(MIDDLE_LAYERS) | {MAIN_LAYER, 41})
 
 
 def read_sources(pilot: bool) -> dict[str, list[dict]]:

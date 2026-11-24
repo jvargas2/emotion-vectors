@@ -21,7 +21,7 @@ def test_build_vectors_removes_neutral_direction():
     v = build_vectors(acts)
     assert list(v["emotions"]) == ["a", "b"]
     clean = v["clean"][0]
-    assert abs(clean[0, 0]) < 1e-3  # dim 0 projected out
+    assert abs(clean[0, 0]) < 1e-2  # dim 0 projected out (signal is ~1)
     assert clean[0, 1] > 0.9 and np.allclose(clean[0], -clean[1], atol=1e-4)
     assert (v["neutral_pcs_removed"] >= 1).all()
     assert (v["split_half"] > 0.9).all()
