@@ -8,6 +8,7 @@
 | 2026-11-24 | `stories/happy/027` | `build` flag: story 3 used "happy". Regenerated once with the same bare call; the new reply passes. |
 | 2026-11-24 | `stories/happy/036` | `build` flag: stories 2 and 5 used "happy". Regenerated twice; both new replies still used it ("HAPPY", then "happy birthday"), because the topic is a birthday card. Kept the second regeneration under the forced-phrase rule below. |
 | 2026-11-24 | `stories/happy/041` | `build` flag: story 1 used "happy" ("Happy birth—"; the topic is a wallet, so not a forced phrase). Regenerated once with the same bare call; the new reply passes. |
+| 2026-11-24 | `stories/bored/044` | `build` flag: story 2 used "bored" (in dialogue). Regenerated once with the same bare call; the new reply passes. |
 
 Not regenerated (checker false positives, 2026-11-24): `happy/003`, `004`, `005`, `008` ("happen", "happened") and `sad/002` ("saddle"). `check_story` matches the stem (`happ*`, `sad*`), so it flags these words; the replies don't use the emotion word.
 
@@ -20,3 +21,4 @@ The paper doesn't filter stories for the emotion word (it only describes a manua
 
 - `happy/036`: the kept reply has "happy birthday" once (story 4); its other two flags are false positives ("happens", "happened"). `happy/033` ("happens") is a false positive too.
 Also not regenerated (checker false positives, 2026-11-24): `happy/044`, `048`, `049` ("happens", "happening", "happen").
+Also not regenerated (checker false positives, 2026-11-24): `content/041` ("contents", the noun).
