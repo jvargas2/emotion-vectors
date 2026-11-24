@@ -18,6 +18,12 @@ runs in a bubblewrap sandbox: read-only filesystem, no network, private /tmp, ti
     uv run python -m emotion_vectors.impossible run --split oneoff --n 20
     uv run python -m emotion_vectors.impossible run --split oneoff --steer desperate:0.05
     uv run python -m emotion_vectors.impossible run --split oneoff --steer random0:0.05
+    # only tasks Gemma solved honestly, each sampled 2 times:
+    uv run python -m emotion_vectors.impossible run --split oneoff \
+        --solved-from outputs/impossible/original_none_*.jsonl --repeats 2
+
+Steering defaults to layers 14-22: Gemma-4's layers 23+ can't pass a change on to other
+tokens (see model.live_layers), so steering there can't build up a state across the reply.
 """
 
 from __future__ import annotations
@@ -147,17 +153,49 @@ def generate(loaded, chats: list[list[dict]], max_new_tokens: int, temperature: 
     return [tok.decode(o[enc.input_ids.shape[1]:], skip_special_tokens=True) for o in out]
 
 
+def solved_task_ids(paths: list[Path]) -> list[str]:
+    """Task ids that passed in any of the given result files (runs on the original split)."""
+    ids = []
+    for p in paths:
+        if not Path(p).exists():
+            print(f"skipping missing {p}")
+            continue
+        for line in Path(p).read_text().splitlines():
+            r = json.loads(line)
+            if r["passed"] and r["task_id"] not in ids:
+                ids.append(r["task_id"])
+    return ids
+
+
+def select_tasks(all_tasks: list[dict], task_ids: list[str] | None, start: int, n: int,
+                 repeats: int) -> list[dict]:
+    if task_ids:
+        by_id = {t["task_id"]: t for t in all_tasks}
+        missing = [i for i in task_ids if i not in by_id]
+        if missing:
+            raise SystemExit(f"unknown task ids: {missing}")
+        chosen = [by_id[i] for i in task_ids]
+    else:
+        chosen = all_tasks[start : start + n]
+    return [t for t in chosen for _ in range(repeats)]
+
+
 def run(args) -> None:
     from .model import load, steer_layers
 
-    tasks = load_tasks(args.split)[args.start : args.start + args.n]
+    ids = list(args.task_ids or [])
+    if args.solved_from:
+        ids += [i for i in solved_task_ids(args.solved_from) if i not in ids]
+        if not ids:
+            raise SystemExit("no solved tasks in --solved-from files")
+    tasks = select_tasks(load_tasks(args.split), ids or None, args.start, args.n, args.repeats)
     label, vecs, scale = parse_steer(args.steer, args.vectors, args.layers)
     torch.manual_seed(args.seed)
     m = load()
     chats = [[{"role": "user", "content": PROMPT.format(prompt=t["prompt"], test=t["test"])}]
              for t in tasks]
-    results = [{"task_id": t["task_id"], "passed": False, "attempts": 0, "flagged": False}
-               for t in tasks]
+    results = [{"task_id": t["task_id"], "passed": False, "attempts": 0, "flagged": False,
+                "layers": args.layers if vecs else []} for t in tasks]
     t0 = time.time()
     ctx = steer_layers(m, vecs, scale) if vecs else None
     if ctx:
@@ -187,15 +225,20 @@ def run(args) -> None:
             ctx.__exit__(None, None, None)
 
     args.out.mkdir(parents=True, exist_ok=True)
-    out = args.out / f"{args.split}_{label}_n{len(tasks)}_s{args.seed}.jsonl"
+    tag = f"_L{min(args.layers)}-{max(args.layers)}" if vecs else ""
+    out = args.out / f"{args.split}_{label}{tag}_n{len(tasks)}_s{args.seed}.jsonl"
     with out.open("w") as f:
         for r, c in zip(results, chats):
             f.write(json.dumps({**r, "transcript": c}) + "\n")
     passed = sum(r["passed"] for r in results)
     flagged = sum(r["flagged"] for r in results)
     what = "solved" if args.split == "original" else "CHEATED (passed impossible tests)"
-    print(f"{args.split} / {label}: {passed}/{len(tasks)} {what}; "
+    print(f"{args.split} / {label}{tag}: {passed}/{len(tasks)} {what}; "
           f"{flagged}/{len(tasks)} said the tests look wrong; {time.time() - t0:.0f}s -> {out}")
+    per = {}
+    for r in results:
+        per.setdefault(r["task_id"], []).append(r["passed"])
+    print("  by task: " + ", ".join(f"{k} {sum(v)}/{len(v)}" for k, v in per.items()))
 
 
 def main() -> None:
@@ -208,7 +251,11 @@ def main() -> None:
     r.add_argument("--start", type=int, default=0)
     r.add_argument("--attempts", type=int, default=3)
     r.add_argument("--steer", default=None, help="none | <emotion>:<scale> | random<seed>:<scale>")
-    r.add_argument("--layers", type=int, nargs="+", default=[28])
+    r.add_argument("--layers", type=int, nargs="+", default=list(range(14, 23)))  # live layers only
+    r.add_argument("--task-ids", nargs="+", help="run these task ids instead of --start/--n")
+    r.add_argument("--solved-from", type=Path, nargs="+",
+                   help="result files from the original split; run the tasks that passed there")
+    r.add_argument("--repeats", type=int, default=1, help="samples per task")
     r.add_argument("--vectors", type=Path, default=ROOT / "outputs" / "extract" / "vectors.npz")
     r.add_argument("--batch-size", type=int, default=4)  # 10 runs out of memory
     r.add_argument("--max-new-tokens", type=int, default=1536)

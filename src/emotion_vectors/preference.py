@@ -248,7 +248,7 @@ def run_steering(args) -> None:
                          "control_delta": dc, "elo": elo.round(1).tolist()})
             print(f"{name:12s} {scale:8.2f} {ds:+13.0f} {dc:+13.0f}   ({time.time() - t0:.0f}s)")
     args.out.mkdir(parents=True, exist_ok=True)
-    out = args.out / f"steering_{args.format}.json"
+    out = args.out / f"steering_{args.format}_L{use[0]}-{use[-1]}.json"
     out.write_text(json.dumps({
         "vectors": str(args.vectors), "layers": use, "steered": sidx, "baseline_elo": base.tolist(),
         "runs": rows}, indent=2))
@@ -265,7 +265,7 @@ def main() -> None:
     ap.add_argument("--strengths", type=float, nargs="+", default=[0.5])
     ap.add_argument("--n-random", type=int, default=3)
     ap.add_argument("--layer-lo", type=int, default=14)
-    ap.add_argument("--layer-hi", type=int, default=28)
+    ap.add_argument("--layer-hi", type=int, default=22)  # 23+ are dead (model.live_layers)
     ap.add_argument("--split-seed", type=int, default=0)
     args = ap.parse_args()
     if args.emotions:

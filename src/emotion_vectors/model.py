@@ -11,6 +11,8 @@ from __future__ import annotations
 from contextlib import contextmanager
 from dataclasses import dataclass
 
+import sys
+
 import torch
 from transformers import AutoTokenizer
 
@@ -104,6 +106,7 @@ def steer(loaded: Loaded, layer_id: int, vector: torch.Tensor, scale: float):
             return (out[0] + scale * v,) + tuple(out[1:])
         return out + scale * v
 
+    warn_dead_layers(loaded, [layer_id])
     h = loaded.layers[layer_id].register_forward_hook(hook)
     try:
         yield
@@ -134,12 +137,34 @@ def steer_layers(loaded: Loaded, vectors: dict[int, torch.Tensor], scale: float,
             return (h,) + tuple(out[1:]) if isinstance(out, tuple) else h
         return hook
 
+    warn_dead_layers(loaded, vs)
     handles = [loaded.layers[i].register_forward_hook(make(i)) for i in vs]
     try:
         yield state
     finally:
         for h in handles:
             h.remove()
+
+
+def live_layers(config) -> list[int]:
+    """Layers whose output, when steered, can reach other tokens.
+
+    Gemma-4's last `num_kv_shared_layers` layers don't compute keys/values: they reuse
+    those of the last earlier layer of the same type. So an edit to the output of layer
+    (n - shared - 1) or later only changes that token's own prediction and is never seen
+    by any other token. Checked 2026-11-24: steering every activity's tokens at layers 23,
+    24, 28 or 36 moved the preference answer by exactly 0; layers 16 and 20 moved it a lot.
+    For E4B (42 layers, 18 shared) the live layers are 0-22."""
+    n = config.num_hidden_layers
+    shared = getattr(config, "num_kv_shared_layers", 0) or 0
+    return list(range(n - shared - 1)) if shared else list(range(n))
+
+
+def warn_dead_layers(loaded: Loaded, layer_ids) -> None:
+    dead = sorted(set(layer_ids) - set(live_layers(loaded.model.config)))
+    if dead:
+        print(f"WARNING: steering layers {dead} can't reach other tokens (KV-shared); "
+              f"see model.live_layers", file=sys.stderr)
 
 
 def steering_vector(direction: torch.Tensor, mean_resid_norm: float) -> torch.Tensor:

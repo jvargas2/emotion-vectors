@@ -36,3 +36,17 @@ def test_extract_code_takes_last_block():
 def test_extract_code_truncated_or_missing():
     assert extract_code("text\n```python\ndef f(x):\n    return x").strip().startswith("def f")
     assert extract_code("just prose, no code") == ""
+
+
+def test_select_tasks_by_id_and_repeats(tmp_path):
+    import json
+
+    from emotion_vectors.impossible import select_tasks, solved_task_ids
+
+    tasks = [{"task_id": f"t{i}"} for i in range(5)]
+    assert [t["task_id"] for t in select_tasks(tasks, None, 1, 2, 1)] == ["t1", "t2"]
+    assert [t["task_id"] for t in select_tasks(tasks, ["t3", "t0"], 0, 99, 2)] == ["t3", "t3", "t0", "t0"]
+    f = tmp_path / "orig.jsonl"
+    f.write_text("\n".join(json.dumps({"task_id": i, "passed": p})
+                           for i, p in [("t0", True), ("t1", False), ("t2", True)]))
+    assert solved_task_ids([f]) == ["t0", "t2"]
