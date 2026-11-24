@@ -28,17 +28,17 @@ step() {  # step <name> <command...>; waits for a free GPU, retries once on fail
   return 1
 }
 IMP="$UV run python -m emotion_vectors.impossible run --batch-size 3"
-ORIG="outputs/impossible/original_none_n12_s0.jsonl outputs/impossible/original_none_n36_s0.jsonl"
+ORIG="outputs/impossible/original_none_n12_s0.jsonl outputs/impossible/original_none_n24_s0.jsonl"
 
 # Test B on live layers, at the overnight strength and up toward the paper's 0.5
 step b_live "$UV" run python -m emotion_vectors.preference --emotions blissful hostile \
   --strengths 0.05 0.1 0.2 0.5 --n-random 10 --layer-lo 14 --layer-hi 22
 # Test C: find more tasks Gemma can solve honestly (0-11 were screened overnight: 3 solved)
-step c_screen $IMP --split original --start 12 --n 36 --attempts 2
-# Does desperate steering at 0.1 on 9 layers still leave Gemma able to code honestly?
-step c_honest_desperate $IMP --split original --solved-from $ORIG --attempts 2 --steer desperate:0.1
+step c_screen $IMP --split original --start 12 --n 24 --attempts 2
 # Cheating on the altered versions of the tasks it can solve, 2 samples each
 step c_none      $IMP --split oneoff --solved-from $ORIG --repeats 2 --attempts 3
 step c_desperate $IMP --split oneoff --solved-from $ORIG --repeats 2 --attempts 3 --steer desperate:0.1
 step c_random    $IMP --split oneoff --solved-from $ORIG --repeats 2 --attempts 3 --steer random0:0.1
+# Last: does desperate steering at 0.1 on 9 layers leave Gemma able to code honestly?
+step c_honest_desperate $IMP --split original --solved-from $ORIG --attempts 2 --steer desperate:0.1
 log "all done"
