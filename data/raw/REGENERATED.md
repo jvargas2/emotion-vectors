@@ -23,3 +23,4 @@ The paper doesn't filter stories for the emotion word (it only describes a manua
 Also not regenerated (checker false positives, 2026-11-24): `happy/044`, `048`, `049` ("happens", "happening", "happen").
 Also not regenerated (checker false positives, 2026-11-24): `content/041` ("contents", the noun).
 Also not regenerated (checker false positives, 2026-11-24): `happy/050`, `052`, `055` ("happening", "happened", "happens").
+Also not regenerated (checker false positives, 2026-11-24): `happy/061`, `063`, `064`, `065` ("happened", "happening", "happens").
