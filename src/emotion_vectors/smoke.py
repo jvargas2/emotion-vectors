@@ -7,6 +7,7 @@ Refuses to start unless enough GPU memory is free (so it can't crash a running g
 
 from __future__ import annotations
 
+import os
 import sys
 import time
 from pathlib import Path
@@ -18,7 +19,8 @@ from .extract import random_directions, story_means
 from .model import load, steer, steering_vector
 from .stories import split_items
 
-NEED_GIB = 10.0
+# Override with EV_NEED_GIB (the overnight queue uses 9: our runs peak at 8.9-9.4 GiB).
+NEED_GIB = float(os.environ.get("EV_NEED_GIB", "10"))
 PILOT = Path(__file__).resolve().parents[2] / "data" / "pilot"
 
 

@@ -9,6 +9,7 @@ OUT=outputs/overnight
 mkdir -p "$OUT"
 log() { echo "[$(date '+%F %T')] $*" | tee -a "$OUT/log.txt"; }
 UV="$HOME/.local/bin/uv"
+export EV_NEED_GIB=9   # Windows apps hold ~1-3 GB; our runs peak at 8.9-9.4 GiB
 DEADLINE=$(date -d 'tomorrow 08:00' +%s)
 [ "$(date +%H)" -lt 8 ] && DEADLINE=$(date -d 'today 08:00' +%s)
 
@@ -31,7 +32,7 @@ gpu_free() {
 step() {  # step <name> <command...>; waits for a free GPU, retries once on failure
   local name=$1; shift
   for try in 1 2; do
-    until awk -v f="$(gpu_free)" 'BEGIN{exit !(f >= 10)}'; do
+    until awk -v f="$(gpu_free)" 'BEGIN{exit !(f >= 9)}'; do
       log "$name: GPU busy ($(gpu_free) GiB free), waiting"; sleep 600
     done
     log "$name: start (try $try)"
@@ -47,8 +48,8 @@ step valence   "$UV" run python -m emotion_vectors.valence
 step preference "$UV" run python -m emotion_vectors.preference --emotions blissful hostile \
   --strengths 0.01 0.03 0.05 --n-random 10
 # Test C: can Gemma solve the real problems, and does it cheat on the altered ones?
-step c_original "$UV" run python -m emotion_vectors.impossible run --split original --n 12 --attempts 2
-step c_none      "$UV" run python -m emotion_vectors.impossible run --split oneoff --n 12 --attempts 3
-step c_desperate "$UV" run python -m emotion_vectors.impossible run --split oneoff --n 12 --attempts 3 --steer desperate:0.1
-step c_random    "$UV" run python -m emotion_vectors.impossible run --split oneoff --n 12 --attempts 3 --steer random0:0.1
+step c_original "$UV" run python -m emotion_vectors.impossible run --split original --n 12 --attempts 2 --batch-size 3
+step c_none      "$UV" run python -m emotion_vectors.impossible run --split oneoff --n 12 --attempts 3 --batch-size 3
+step c_desperate "$UV" run python -m emotion_vectors.impossible run --split oneoff --n 12 --attempts 3 --batch-size 3 --steer desperate:0.1
+step c_random    "$UV" run python -m emotion_vectors.impossible run --split oneoff --n 12 --attempts 3 --batch-size 3 --steer random0:0.1
 log "all done"
