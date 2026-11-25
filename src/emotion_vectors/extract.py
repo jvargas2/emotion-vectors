@@ -5,23 +5,15 @@ layer, and average it over token positions from `start_token` on. Per emotion, a
 those story means; subtract the mean across emotions. Optionally project out the top
 principal components of neutral text (see `neutral_projection`).
 
-Stories are JSONL files, one per emotion: {"emotion", "topic", "text"} per line.
+Only `story_means` touches the model; the rest is plain numpy. run_extract drives it.
 """
 
 from __future__ import annotations
-
-import json
-from pathlib import Path
 
 import numpy as np
 import torch
 
 from .model import Loaded, capture
-
-
-def read_stories(path: Path) -> list[dict]:
-    with path.open() as f:
-        return [json.loads(line) for line in f if line.strip()]
 
 
 @torch.no_grad()

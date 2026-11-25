@@ -7,9 +7,9 @@ punctuation); wording is unchanged. The topic and emotion lists are in data/pape
 from __future__ import annotations
 
 import json
-from pathlib import Path
+from .paths import DATA as _DATA
 
-DATA = Path(__file__).resolve().parents[2] / "data" / "paper"
+DATA = _DATA / "paper"
 
 EMOTIONS_171: list[str] = json.loads((DATA / "emotions_171.json").read_text())
 TOPICS_100: list[str] = json.loads((DATA / "topics_100.json").read_text())

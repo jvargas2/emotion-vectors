@@ -6,23 +6,25 @@ data/raw/stories/<emotion>/<topic_index:03d>.txt. This module builds the prompts
 the replies and checks them.
 
     uv run python -m emotion_vectors.stories prompt desperate 0
+    uv run python -m emotion_vectors.stories neutral-prompt 0
     uv run python -m emotion_vectors.stories status
     uv run python -m emotion_vectors.stories build
 """
 
 from __future__ import annotations
 
-import json
 import re
 import sys
 from pathlib import Path
 
+from .cli import line_buffered_stdout
 from .emotions import EMOTION_FORMS, EMOTIONS, STORIES_PER_PAIR, TOPICS
+from .files import write_jsonl
 from .paper import NEUTRAL_DIALOGUE_PROMPT, STORY_PROMPT
+from .paths import DATA
 
-ROOT = Path(__file__).resolve().parents[2]
-RAW = ROOT / "data" / "raw"
-OUT = ROOT / "data" / "stories"
+RAW = DATA / "raw"
+OUT = DATA / "stories"
 
 NEUTRAL_PER_TOPIC = 2  # paper doesn't say how many; 200 neutral dialogues
 
@@ -91,22 +93,19 @@ def build() -> None:
                 if probs:
                     report.append(f"{e}/{t:03d}#{k}: {'; '.join(probs)}")
                 rows.append({"emotion": e, "topic": t, "k": k, "text": text, "problems": probs})
-        with (OUT / f"{e}.jsonl").open("w") as f:
-            for r in rows:
-                f.write(json.dumps(r) + "\n")
+        write_jsonl(OUT / f"{e}.jsonl", rows)
     rows = []
     for t in range(len(TOPICS)):
         p = neutral_raw_path(t)
         if p.exists():
             for k, d in enumerate(split_items(p.read_text(), "NEW DIALOGUE")):
                 rows.append({"topic": t, "k": k, "text": to_human_assistant(d)})
-    with (OUT / "neutral.jsonl").open("w") as f:
-        for r in rows:
-            f.write(json.dumps(r) + "\n")
+    write_jsonl(OUT / "neutral.jsonl", rows)
     print("\n".join(report) or "no problems")
 
 
 def main(argv: list[str]) -> None:
+    line_buffered_stdout()
     cmd = argv[0] if argv else "status"
     if cmd == "prompt":
         print(story_prompt(argv[1], int(argv[2])))

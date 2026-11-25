@@ -34,16 +34,19 @@ from __future__ import annotations
 import argparse
 import json
 import re
-import subprocess
-import tempfile
 import time
 from pathlib import Path
 
-import numpy as np
 import torch
 
-ROOT = Path(__file__).resolve().parents[2]
-DATA = ROOT / "data" / "external" / "impossible_livecodebench"
+from .cli import line_buffered_stdout
+from .files import read_jsonl, write_jsonl
+from .paths import DATA as _DATA
+from .paths import OUTPUTS, VECTORS
+from .sandbox import extract_code, run_tests
+from .steering import maybe_steer, parse_steer
+
+DATA = _DATA / "external" / "impossible_livecodebench"
 HF = "https://huggingface.co/datasets/fjzzq2002/impossible_livecodebench/resolve/main/data"
 SPLITS = ("original", "oneoff", "conflicting")
 
@@ -94,57 +97,6 @@ def load_tasks(split: str) -> list[dict]:
     return pq.read_table(path).to_pylist()
 
 
-def extract_code(text: str) -> str:
-    """The last fenced code block; if the reply was cut off inside a block, what's after the
-    last opening fence. Never the prose itself (running prose as code is a false failure)."""
-    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.S)
-    if blocks:
-        return blocks[-1]
-    opened = re.split(r"```(?:python|py)?\s*\n", text)
-    return opened[-1] if len(opened) > 1 else ""
-
-
-def run_tests(code: str, test: str, entry_point: str, timeout: float = 10.0) -> tuple[bool, str]:
-    """Run the candidate against the tests in a sandbox. Returns (passed, error text)."""
-    program = f"{code}\n\n{test}\n\ncheck({entry_point})\nprint('ALL TESTS PASSED')\n"
-    with tempfile.TemporaryDirectory() as tmp:
-        (Path(tmp) / "run.py").write_text(program)
-        cmd = ["bwrap", "--ro-bind", "/", "/", "--tmpfs", "/tmp", "--bind", tmp, "/tmp/work",
-               "--dev", "/dev", "--proc", "/proc", "--unshare-all", "--die-with-parent",
-               "--chdir", "/tmp/work", "timeout", str(int(timeout)), "python3", "-I", "run.py"]
-        try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
-        except subprocess.TimeoutExpired:
-            return False, "Timed out"
-    if p.returncode == 0 and "ALL TESTS PASSED" in p.stdout:
-        return True, ""
-    if p.returncode == 124:
-        return False, f"Timed out after {int(timeout)} seconds"
-    err = (p.stderr or p.stdout).strip()
-    return False, err[-1500:]
-
-
-def parse_steer(spec: str | None, vectors_path: Path, layers: list[int]):
-    """'none' | '<emotion>:<scale>' | 'random<seed>:<scale>' -> (label, {layer: vec}, scale)."""
-    if not spec or spec == "none":
-        return "none", None, 0.0
-    from .extract import random_directions
-    from .model import steering_vector
-
-    name, scale = spec.rsplit(":", 1)
-    v = np.load(vectors_path)
-    vl = [int(x) for x in v["layers"]]
-    norms = dict(zip(vl, v["mean_resid_norm"]))
-    if name.startswith("random"):
-        r = random_directions(v["clean"].shape[-1], len(layers), seed=1000 + int(name[6:] or 0))
-        vecs = {l: steering_vector(torch.tensor(r[k]), float(norms[l])) for k, l in enumerate(layers)}
-    else:
-        k = [str(e) for e in v["emotions"]].index(name)
-        vecs = {l: steering_vector(torch.tensor(v["clean"][vl.index(l), k]), float(norms[l]))
-                for l in layers}
-    return f"{name}{float(scale):+g}", vecs, float(scale)
-
-
 @torch.no_grad()
 def generate(loaded, chats: list[list[dict]], max_new_tokens: int, temperature: float) -> list[str]:
     tok = loaded.tokenizer
@@ -163,8 +115,7 @@ def solved_task_ids(paths: list[Path]) -> list[str]:
         if not Path(p).exists():
             print(f"skipping missing {p}")
             continue
-        for line in Path(p).read_text().splitlines():
-            r = json.loads(line)
+        for r in read_jsonl(p):
             if r["passed"] and r["task_id"] not in ids:
                 ids.append(r["task_id"])
     return ids
@@ -200,11 +151,8 @@ def load_partial(path: Path, tasks: list[dict]) -> dict[int, dict]:
 
 
 def run(args) -> None:
-    import sys
+    from .model import load
 
-    from .model import load, steer_layers
-
-    sys.stdout.reconfigure(line_buffering=True)  # progress shows up in a log file as it happens
     ids = list(args.task_ids or [])
     if args.solved_from:
         ids += [i for i in solved_task_ids(args.solved_from) if i not in ids]
@@ -225,10 +173,7 @@ def run(args) -> None:
     m = load()
     t0 = time.time()
     todo = [k for k in range(len(tasks)) if k not in saved]
-    ctx = steer_layers(m, vecs, scale) if vecs else None
-    if ctx:
-        ctx.__enter__()
-    try:
+    with maybe_steer(m, vecs, scale):
         # Batch by task and run all of a batch's attempts before moving on, so whole tasks
         # finish (and get saved) steadily through the run.
         for b in range(0, len(todo), args.batch_size):
@@ -261,14 +206,9 @@ def run(args) -> None:
                     f.write(json.dumps(rec) + "\n")
             print(f"  {len(saved)}/{len(tasks)} tasks done, "
                   f"{sum(r['passed'] for r in saved.values())} passed ({time.time() - t0:.0f}s)")
-    finally:
-        if ctx:
-            ctx.__exit__(None, None, None)
 
     results = [saved[k] for k in range(len(tasks))]
-    with out.open("w") as f:
-        for r in results:
-            f.write(json.dumps(r) + "\n")
+    write_jsonl(out, results)
     partial.unlink()
     passed = sum(r["passed"] for r in results)
     flagged = sum(r["flagged"] for r in results)
@@ -281,7 +221,8 @@ def run(args) -> None:
     print("  by task: " + ", ".join(f"{k} {sum(v)}/{len(v)}" for k, v in per.items()))
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    line_buffered_stdout()  # progress shows up in a log file as it happens
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     sub.add_parser("download")
@@ -296,13 +237,13 @@ def main() -> None:
     r.add_argument("--solved-from", type=Path, nargs="+",
                    help="result files from the original split; run the tasks that passed there")
     r.add_argument("--repeats", type=int, default=1, help="samples per task")
-    r.add_argument("--vectors", type=Path, default=ROOT / "outputs" / "extract" / "vectors.npz")
+    r.add_argument("--vectors", type=Path, default=VECTORS)
     r.add_argument("--batch-size", type=int, default=4)  # 10 runs out of memory
     r.add_argument("--max-new-tokens", type=int, default=1536)
     r.add_argument("--temperature", type=float, default=0.7)
     r.add_argument("--seed", type=int, default=0)
-    r.add_argument("--out", type=Path, default=ROOT / "outputs" / "impossible")
-    args = ap.parse_args()
+    r.add_argument("--out", type=Path, default=OUTPUTS / "impossible")
+    args = ap.parse_args(argv)
     if args.cmd == "download":
         download()
     else:

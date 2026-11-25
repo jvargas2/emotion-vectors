@@ -7,38 +7,23 @@ Refuses to start unless enough GPU memory is free (so it can't crash a running g
 
 from __future__ import annotations
 
-import os
 import sys
 import time
-from pathlib import Path
 
-import numpy as np
 import torch
 
+from .cli import line_buffered_stdout
 from .extract import random_directions, story_means
+from .gpu import NEED_GIB, gpu_free_gib
 from .model import load, steer, steering_vector
+from .paths import DATA
 from .stories import split_items
 
-# Override with EV_NEED_GIB (the overnight queue uses 9: our runs peak at 8.9-9.4 GiB).
-NEED_GIB = float(os.environ.get("EV_NEED_GIB", "10"))
-PILOT = Path(__file__).resolve().parents[2] / "data" / "pilot"
-
-
-def gpu_free_gib() -> float:
-    """Free GPU memory as nvidia-smi sees it. Under WSL, torch.cuda.mem_get_info() does
-    not count memory held by Windows processes (a game), so it over-reports."""
-    import subprocess
-
-    smi = "/usr/lib/wsl/lib/nvidia-smi"
-    out = subprocess.run(
-        [smi, "--query-gpu=memory.total,memory.used", "--format=csv,noheader,nounits"],
-        capture_output=True, text=True, check=True,
-    ).stdout
-    total, used = (float(x) for x in out.strip().split(","))
-    return (total - used) / 1024
+PILOT = DATA / "pilot"
 
 
 def main() -> None:
+    line_buffered_stdout()
     free = gpu_free_gib()
     print(f"GPU free {free:.1f} GiB (nvidia-smi)")
     if free < NEED_GIB:

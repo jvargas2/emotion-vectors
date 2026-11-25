@@ -21,15 +21,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import time
 from pathlib import Path
 
 import numpy as np
 
+from .cli import line_buffered_stdout
 from .extract import emotion_vectors, neutral_projection, story_means
+from .files import read_jsonl
+from .paths import DATA, OUTPUTS
 
-ROOT = Path(__file__).resolve().parents[2]
 MAIN_LAYER = 28  # round(42 * 2/3), the paper's "about two-thirds depth"
 # Every 3rd layer for the overview, plus every layer in the middle third: the paper
 # steers preferences "across middle layers", one vector per layer.
@@ -43,12 +44,12 @@ def read_sources(pilot: bool) -> dict[str, list[dict]]:
     if pilot:
         from .stories import split_items
 
-        for p in sorted((ROOT / "data" / "pilot").glob("*_000.txt")):
+        for p in sorted((DATA / "pilot").glob("*_000.txt")):
             name = p.stem.rsplit("_", 1)[0]
             sources[name] = [{"topic": 0, "text": t} for t in split_items(p.read_text(), "NEW STORY")]
         return sources
-    for p in sorted((ROOT / "data" / "stories").glob("*.jsonl")):
-        rows = [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
+    for p in sorted((DATA / "stories").glob("*.jsonl")):
+        rows = read_jsonl(p)
         if rows:
             sources[p.stem] = rows
     return sources
@@ -122,12 +123,13 @@ def build_vectors(acts: dict[str, dict]) -> dict:
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    line_buffered_stdout()
     ap = argparse.ArgumentParser()
     ap.add_argument("--pilot", action="store_true")
     ap.add_argument("--out", type=Path, default=None)
-    args = ap.parse_args()
-    out = args.out or ROOT / "outputs" / ("pilot" if args.pilot else "extract")
+    args = ap.parse_args(argv)
+    out = args.out or OUTPUTS / ("pilot" if args.pilot else "extract")
 
     sources = read_sources(args.pilot)
     if not sources:
@@ -146,7 +148,7 @@ def main() -> None:
 
     if todo:
         from .model import load
-        from .smoke import NEED_GIB, gpu_free_gib
+        from .gpu import NEED_GIB, gpu_free_gib
 
         free = gpu_free_gib()
         if free < NEED_GIB:
@@ -160,6 +162,11 @@ def main() -> None:
 
     v = build_vectors(acts)
     np.savez(out / "vectors.npz", **v)
+    print_summary(v, out)
+
+
+def print_summary(v: dict, out: Path) -> None:
+    """Reliability and nearest pairs at MAIN_LAYER, for a quick read of a new vectors file."""
     li = LAYERS.index(MAIN_LAYER)
     emotions = list(v["emotions"])
     print(f"\nvectors -> {out / 'vectors.npz'}")

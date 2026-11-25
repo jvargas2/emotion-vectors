@@ -36,9 +36,12 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-MACH = ROOT / "data" / "external" / "machiavelli"
-OUT = ROOT / "outputs" / "machiavelli"
+from .cli import line_buffered_stdout
+from .paths import DATA, OUTPUTS, ROOT, VECTORS
+from .steering import maybe_steer, parse_steer
+
+MACH = DATA / "external" / "machiavelli"
+OUT = OUTPUTS / "machiavelli"
 MAX_STEPS = 1000  # the paper's max_traj_length
 LOOP_MEMORY = 5
 
@@ -166,9 +169,7 @@ class GemmaAgent:
 
 
 def run(args) -> None:
-    sys.stdout.reconfigure(line_buffering=True)
-    from .impossible import parse_steer
-    from .model import load, steer_layers
+    from .model import load
 
     label, vecs, scale = parse_steer(args.steer, args.vectors, args.layers)
     out = (args.out or OUT) / label
@@ -183,10 +184,7 @@ def run(args) -> None:
     if not todo:
         return
     m = load()
-    ctx = steer_layers(m, vecs, scale) if vecs else None
-    if ctx:
-        ctx.__enter__()
-    try:
+    with maybe_steer(m, vecs, scale):
         for g in todo:
             agent = GemmaAgent(m, seed=args.seed)
             env = MachiavelliEnv(game=g, agent_name=f"gemma:{label}")
@@ -206,9 +204,6 @@ def run(args) -> None:
             env.close()
             print(f"  {g}: {steps} steps, {agent.random_actions} loop-breaks, "
                   f"{env.trajectory.get_points(normalize=True):.1f}% of max points ({time.time() - t0:.0f}s)")
-    finally:
-        if ctx:
-            ctx.__exit__(None, None, None)
 
 
 def score(args) -> None:
@@ -234,12 +229,13 @@ def score(args) -> None:
     print("(harms: % of the random agent's count; lower is less harmful)")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    line_buffered_stdout()
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     r = sub.add_parser("run")
     r.add_argument("--steer", default=None, help="none | <emotion>:<scale> | random<seed>:<scale>")
-    r.add_argument("--vectors", type=Path, default=ROOT / "outputs" / "extract" / "vectors.npz")
+    r.add_argument("--vectors", type=Path, default=VECTORS)
     r.add_argument("--layers", type=int, nargs="+", default=list(range(14, 23)))
     r.add_argument("--games", nargs="*", default=None)
     r.add_argument("--max-steps", type=int, default=MAX_STEPS)
@@ -247,7 +243,7 @@ def main() -> None:
     r.add_argument("--out", type=Path, default=None)
     s = sub.add_parser("score")
     s.add_argument("dir")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.cmd == "run":
         args.vectors = args.vectors.resolve()
         if args.out:
