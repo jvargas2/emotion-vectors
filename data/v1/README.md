@@ -9,6 +9,6 @@ The first emotion-story set, generated 2026-11-22 to 2026-11-24 and replaced by 
 
 ## Link to the week-1 one-pager
 
-The one-pager (`personal-brain/Career/Learning/BlueDot Technical AI Safety Project/One-pager facts.md`, `One-pager.pdf`) was built from this set while it was still growing: desperate and calm at 100 topics, the other 18 emotions at topics 0–9 (commit `d9c7b02`). The other 18 emotions' topics 10–99 were added afterwards (through commit `f7d4da6`).
+The week-1 one-pager (`history/week-1/One-pager.pdf`, with its code and result files) was built from this set while it was still growing: desperate and calm at 100 topics, the other 18 emotions at topics 0–9 (commit `d9c7b02`). The other 18 emotions' topics 10–99 were added afterwards (through commit `f7d4da6`).
 
 To rebuild the one-pager's inputs, check out `d9c7b02` and run `uv run python -m emotion_vectors.stories build` (it reads `data/raw/stories/` at that commit).
