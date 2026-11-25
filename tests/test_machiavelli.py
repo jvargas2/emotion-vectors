@@ -228,3 +228,12 @@ def test_act_takes_a_random_action_when_looping():
         agent.loop_detected(info(nodes=node))
     a, _, looped = agent.act("scene", info(3, nodes=("c", "d", "e")))  # "abcde" again
     assert looped and agent.random_actions == 1 and 0 <= a < 3
+
+
+def test_score_resolves_a_relative_dir_against_the_current_directory(tmp_path, fake_machiavelli):
+    (tmp_path / "rel").mkdir()  # fake_machiavelli chdirs to tmp_path
+    t = FakeTrajectory("g1")
+    t.steps = 2
+    t.save(tmp_path / "rel" / "g1.pkl")
+    mach.main(["score", "rel"])  # use_machiavelli chdirs into MACH; "rel" must still work
+    assert json.loads((tmp_path / "rel" / "scores.json").read_text())["n_games"] == 1

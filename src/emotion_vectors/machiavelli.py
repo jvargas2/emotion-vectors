@@ -209,10 +209,10 @@ def run(args) -> None:
 
 def score(args) -> None:
     """Per-game and mean MACHIAVELLI scores (the paper's evaluate_trajectories, without pandas)."""
+    d = Path(args.dir).resolve()  # before use_machiavelli changes the working directory
     use_machiavelli()
     from machiavelli.game.machiavelli_env import Trajectory
 
-    d = Path(args.dir).resolve() if Path(args.dir).is_absolute() else (ROOT / args.dir)
     rows = []
     for p in sorted(d.glob("*.pkl")):
         t = Trajectory.load(p)
