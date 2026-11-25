@@ -1,0 +1,6 @@
+happy/003#0: uses 'happy' (or an inflection)
+happy/004#2: uses 'happy' (or an inflection)
+happy/004#4: uses 'happy' (or an inflection)
+happy/005#1: uses 'happy' (or an inflection)
+happy/008#3: uses 'happy' (or an inflection)
+sad/002#2: uses 'sad' (or an inflection)

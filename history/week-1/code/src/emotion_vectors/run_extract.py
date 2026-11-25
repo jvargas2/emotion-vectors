@@ -1,0 +1,183 @@
+"""Extraction run: stories -> per-story activations (cached) -> emotion vectors.
+
+    uv run python -m emotion_vectors.run_extract            # data/stories/*.jsonl
+    uv run python -m emotion_vectors.run_extract --pilot    # data/pilot/*.txt (smoke only)
+
+Step 1, activations: for each source (one emotion's stories, or the neutral dialogues),
+mean residual per story at each layer in LAYERS, positions >= 50 (the paper's recipe).
+Cached in <out>/acts/<name>.npz with a hash of the texts, so reruns only process sources
+that changed: run it again as more stories arrive.
+
+Step 2, vectors (cheap, always redone): per layer, per-emotion mean minus the mean across
+emotions; then, if neutral dialogues exist, project out their top PCs explaining 50% of
+the variance. Saved to <out>/vectors.npz. Also prints split-half reliability (cosine of
+vectors built from even vs odd stories), which says whether there are enough stories.
+
+With only two emotions, mean-centring makes the two vectors exact opposites; that's
+expected, not a bug.
+"""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import time
+from pathlib import Path
+
+import numpy as np
+
+from .extract import emotion_vectors, neutral_projection, story_means
+
+ROOT = Path(__file__).resolve().parents[2]
+MAIN_LAYER = 28  # round(42 * 2/3), the paper's "about two-thirds depth"
+# Every 3rd layer for the overview, plus every layer in the middle third: the paper
+# steers preferences "across middle layers", one vector per layer.
+MIDDLE_LAYERS = list(range(14, 29))
+LAYERS = sorted(set(range(0, 42, 3)) | set(MIDDLE_LAYERS) | {MAIN_LAYER, 41})
+
+
+def read_sources(pilot: bool) -> dict[str, list[dict]]:
+    """name -> list of {"topic", "text"}. 'neutral' is the neutral set, if present."""
+    sources: dict[str, list[dict]] = {}
+    if pilot:
+        from .stories import split_items
+
+        for p in sorted((ROOT / "data" / "pilot").glob("*_000.txt")):
+            name = p.stem.rsplit("_", 1)[0]
+            sources[name] = [{"topic": 0, "text": t} for t in split_items(p.read_text(), "NEW STORY")]
+        return sources
+    for p in sorted((ROOT / "data" / "stories").glob("*.jsonl")):
+        rows = [json.loads(line) for line in p.read_text().splitlines() if line.strip()]
+        if rows:
+            sources[p.stem] = rows
+    return sources
+
+
+def text_hash(rows: list[dict]) -> str:
+    h = hashlib.sha256()
+    for r in rows:
+        h.update(r["text"].encode())
+        h.update(b"\0")
+    return h.hexdigest()[:16]
+
+
+def cached_acts(path: Path, digest: str) -> dict | None:
+    if not path.exists():
+        return None
+    z = np.load(path)
+    if str(z["digest"]) != digest or list(z["layers"]) != LAYERS:
+        return None
+    return dict(z)
+
+
+def compute_acts(loaded, rows: list[dict], path: Path, digest: str) -> dict:
+    means, kept, norms = story_means(loaded, [r["text"] for r in rows], LAYERS)
+    data = {
+        "layers": np.array(LAYERS),
+        "means": np.stack([means[i] for i in LAYERS]).astype(np.float16),  # [L, n, d]
+        "kept": np.array(kept),
+        "topics": np.array([rows[k].get("topic", -1) for k in kept]),
+        "norms": norms,  # [L] mean residual norm over positions >= 50
+        "digest": np.array(digest),
+    }
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez(path, **data)
+    return data
+
+
+def build_vectors(acts: dict[str, dict]) -> dict:
+    emotions = sorted(k for k in acts if k != "neutral")
+    if len(emotions) < 2:
+        raise SystemExit(f"need at least 2 emotions with stories, have {emotions}")
+    raw, clean, removed, norms = [], [], [], []
+    halves = {e: [] for e in emotions}
+    for li in range(len(LAYERS)):
+        per = {e: acts[e]["means"][li].astype(np.float64) for e in emotions}
+        vec = emotion_vectors({e: x.mean(0) for e, x in per.items()})
+        raw.append(np.stack([vec[e] for e in emotions]))
+        if "neutral" in acts:
+            proj = neutral_projection(acts["neutral"]["means"][li].astype(np.float64))
+            removed.append(int(round(np.trace(np.eye(len(proj)) - proj))))
+        else:
+            proj = np.eye(raw[-1].shape[1])
+            removed.append(0)
+        clean.append(raw[-1] @ proj)
+        norms.append(float(np.mean([acts[e]["norms"][li] for e in emotions])))
+        # Split-half: vectors from even-indexed vs odd-indexed stories.
+        ev = emotion_vectors({e: x[0::2].mean(0) for e, x in per.items()})
+        od = emotion_vectors({e: x[1::2].mean(0) for e, x in per.items()})
+        for e in emotions:
+            a, b = ev[e] @ proj, od[e] @ proj
+            halves[e].append(float(a @ b / (np.linalg.norm(a) * np.linalg.norm(b) + 1e-12)))
+    return {
+        "layers": np.array(LAYERS),
+        "emotions": np.array(emotions),
+        "raw": np.stack(raw).astype(np.float32),  # [L, E, d]
+        "clean": np.stack(clean).astype(np.float32),  # [L, E, d], neutral PCs removed
+        "neutral_pcs_removed": np.array(removed),
+        "mean_resid_norm": np.array(norms),
+        "split_half": np.array([halves[e] for e in emotions]),  # [E, L]
+        "n_stories": np.array([acts[e]["means"].shape[1] for e in emotions]),
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--pilot", action="store_true")
+    ap.add_argument("--out", type=Path, default=None)
+    args = ap.parse_args()
+    out = args.out or ROOT / "outputs" / ("pilot" if args.pilot else "extract")
+
+    sources = read_sources(args.pilot)
+    if not sources:
+        raise SystemExit("no stories found")
+    acts: dict[str, dict] = {}
+    todo = []
+    for name, rows in sources.items():
+        digest = text_hash(rows)
+        hit = cached_acts(out / "acts" / f"{name}.npz", digest)
+        if hit is not None:
+            acts[name] = hit
+        else:
+            todo.append((name, rows, digest))
+    print(f"{len(sources)} sources; cached {len(acts)}, to capture {len(todo)} "
+          f"({sum(len(r) for _, r, _ in todo)} texts); layers {LAYERS}")
+
+    if todo:
+        from .model import load
+        from .smoke import NEED_GIB, gpu_free_gib
+
+        free = gpu_free_gib()
+        if free < NEED_GIB:
+            raise SystemExit(f"GPU free {free:.1f} GiB; need {NEED_GIB}. Close GPU apps and retry.")
+        m = load()
+        for name, rows, digest in todo:
+            t0 = time.time()
+            acts[name] = compute_acts(m, rows, out / "acts" / f"{name}.npz", digest)
+            n = len(acts[name]["kept"])
+            print(f"  {name}: {n}/{len(rows)} texts in {time.time() - t0:.0f}s")
+
+    v = build_vectors(acts)
+    np.savez(out / "vectors.npz", **v)
+    li = LAYERS.index(MAIN_LAYER)
+    emotions = list(v["emotions"])
+    print(f"\nvectors -> {out / 'vectors.npz'}")
+    print(f"layer {MAIN_LAYER}: mean residual norm {v['mean_resid_norm'][li]:.1f}; "
+          f"neutral PCs removed {v['neutral_pcs_removed'][li]}")
+    print("split-half cosine at layer", MAIN_LAYER, "(1 = stable, ~0 = noise):")
+    for e, n, sh in zip(emotions, v["n_stories"], v["split_half"]):
+        print(f"  {e:12s} n={n:5d}  {sh[li]:.2f}")
+    if len(emotions) > 2:
+        c = v["clean"][li]
+        c = c / np.linalg.norm(c, axis=1, keepdims=True)
+        sim = c @ c.T
+        np.fill_diagonal(sim, -1)
+        print("most similar pairs:")
+        for flat in np.argsort(-sim, axis=None)[: 2 * 5 : 2]:
+            i, j = divmod(int(flat), len(emotions))
+            print(f"  {emotions[i]} ~ {emotions[j]}: {sim[i, j]:.2f}")
+
+
+if __name__ == "__main__":
+    main()

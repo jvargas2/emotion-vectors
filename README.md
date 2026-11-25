@@ -138,6 +138,10 @@ uv run pytest --cov      # with line coverage per module
 
 The tests use a tiny model with Gemma's layout (`tests/conftest.py`), so the hooks, steering masks, preference readout and agent code run for real on CPU. Model loading itself (`model.load`) is the one part they can't cover.
 
+## History
+
+`history/` keeps the project as it stood at the end of each week (code, result files and that week's one-pager), so earlier results can be checked against the code that made them. The top level is always the latest version. See `history/README.md`.
+
 ## Licence
 
 The code is under the MIT licence (`LICENSE`). Third-party data keep their own terms: the Warriner et al. (2013) norms in `data/norms/` (cite the paper), the ImpossibleBench tasks and the MACHIAVELLI code and game data, which are downloaded separately and not part of this repository.

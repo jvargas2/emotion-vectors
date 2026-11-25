@@ -1,0 +1,16 @@
+[2026-11-24 09:59:47] b_live: start (try 1)
+[2026-11-24 10:37:22] b_live: done
+[2026-11-24 10:37:22] c_screen: start (try 1)
+[2026-11-24 12:04:02] c_screen: done
+[2026-11-24 12:04:02] c_none: start (try 1)
+[2026-11-24 13:19:27] c_none: done
+[2026-11-24 13:19:28] c_desperate: start (try 1)
+calib 0.02 exit 0
+calib 0.05 exit 0
+[2026-11-24 13:53:16] c_desperate005: start
+[2026-11-24 15:02:44] c_desperate005: done
+[2026-11-24 15:02:44] c_random005: start
+[2026-11-24 16:30:29] c_random005: done
+[2026-11-24 16:30:29] c_honest_desperate005: start
+[2026-11-24 16:59:59] c_honest_desperate005: done
+[2026-11-24 16:59:59] all done (0.05)
