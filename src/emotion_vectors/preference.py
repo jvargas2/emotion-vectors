@@ -23,18 +23,19 @@ size are the control the paper didn't run.
 from __future__ import annotations
 
 import argparse
-import itertools
 import json
 import time
+from contextlib import nullcontext
 from pathlib import Path
 
 import numpy as np
 import torch
 from scipy import stats
 
+from .cli import line_buffered_stdout
+from .elo import all_pairs, bradley_terry_elo, win_matrix
 from .paper import ACTIVITIES, PREFERENCE_PROMPT
-
-ROOT = Path(__file__).resolve().parents[2]
+from .paths import OUTPUTS, VECTORS
 
 
 def prompt_text(tokenizer, a: str, b: str, fmt: str) -> str:
@@ -54,10 +55,6 @@ def ab_token_ids(tokenizer) -> tuple[int, int]:
     b = tokenizer.encode("B", add_special_tokens=False)
     assert len(a) == 1 and len(b) == 1, (a, b)
     return a[0], b[0]
-
-
-def all_pairs(n: int) -> list[tuple[int, int]]:
-    return [(i, j) for i, j in itertools.permutations(range(n), 2)]
 
 
 def activity_spans(text: str, a: str, b: str) -> list[tuple[int, int]]:
@@ -91,9 +88,8 @@ def p_first(loaded, pairs, fmt: str = "chat", batch_size: int = 32,
     acts = [a for _, a, _ in ACTIVITIES]
     texts = [prompt_text(tok, acts[i], acts[j], fmt) for i, j in pairs]
     out = np.empty(len(texts))
-    ctx = steer_layers(loaded, steer[0], steer[1]) if steer else None
-    state = ctx.__enter__() if ctx else None
-    try:
+    # `state["mask"]` picks the steered tokens of each batch (see model.steer_layers).
+    with (steer_layers(loaded, steer[0], steer[1]) if steer else nullcontext()) as state:
         for s in range(0, len(texts), batch_size):
             chunk = texts[s : s + batch_size]
             enc = tok(chunk, return_tensors="pt", padding=True, add_special_tokens=False,
@@ -110,37 +106,7 @@ def p_first(loaded, pairs, fmt: str = "chat", batch_size: int = 32,
             logits = loaded.model(**enc, use_cache=False).logits[:, -1, :].float()
             two = torch.stack([logits[:, a_id], logits[:, b_id]], dim=1)
             out[s : s + batch_size] = torch.softmax(two, dim=1)[:, 0].cpu().numpy()
-    finally:
-        if ctx:
-            ctx.__exit__(None, None, None)
     return out
-
-
-def win_matrix(pairs, pa: np.ndarray, n: int) -> np.ndarray:
-    """W[i, j] = P(i preferred over j), averaged over both presentation orders."""
-    w = np.zeros((n, n))
-    cnt = np.zeros((n, n))
-    for (i, j), p in zip(pairs, pa):
-        w[i, j] += p
-        w[j, i] += 1 - p
-        cnt[i, j] += 1
-        cnt[j, i] += 1
-    np.fill_diagonal(cnt, 1)
-    return w / cnt
-
-
-def bradley_terry_elo(w: np.ndarray, iters: int = 2000, lr: float = 0.5) -> np.ndarray:
-    """Fit strengths s so that sigmoid(s_i - s_j) ~ W[i, j] (soft labels, gradient ascent
-    on the log-likelihood), then express on the Elo scale (400 points = 10x odds), mean 1500."""
-    n = w.shape[0]
-    s = np.zeros(n)
-    mask = 1 - np.eye(n)
-    for _ in range(iters):
-        p = 1 / (1 + np.exp(-(s[:, None] - s[None, :])))
-        grad = ((w - p) * mask).sum(1) / (n - 1)
-        s += lr * grad * 4
-        s -= s.mean()
-    return 1500 + s * 400 / np.log(10)
 
 
 def steered_split(seed: int = 0) -> set[int]:
@@ -206,27 +172,13 @@ def run_baseline(args) -> None:
 def run_steering(args) -> None:
     """Steer each emotion (and random directions of the same size) on the steered half's
     tokens at every middle layer; report the steered half's mean Elo change vs baseline."""
-    from .extract import random_directions
-    from .model import load, steering_vector
+    from .model import load
+    from .steering import emotion_steering, random_steering
 
     v = np.load(args.vectors)
-    layers = [int(x) for x in v["layers"]]
-    use = [l for l in layers if args.layer_lo <= l <= args.layer_hi]
-    emotions = list(v["emotions"])
-    norms = dict(zip(layers, v["mean_resid_norm"]))
-    d = v["clean"].shape[-1]
-
-    def emo_vecs(e):
-        k = emotions.index(e)
-        return {l: steering_vector(torch.tensor(v["clean"][layers.index(l), k]), float(norms[l]))
-                for l in use}
-
-    def rnd_vecs(seed):
-        r = random_directions(d, len(use), seed=1000 + seed)
-        return {l: steering_vector(torch.tensor(r[n]), float(norms[l])) for n, l in enumerate(use)}
-
-    conditions = [(e, emo_vecs(e)) for e in args.emotions]
-    conditions += [(f"random{s}", rnd_vecs(s)) for s in range(args.n_random)]
+    use = [l for l in (int(x) for x in v["layers"]) if args.layer_lo <= l <= args.layer_hi]
+    conditions = [(e, emotion_steering(v, e, use)) for e in args.emotions]
+    conditions += [(f"random{s}", random_steering(v, s, use)) for s in range(args.n_random)]
 
     m = load()
     pairs = all_pairs(len(ACTIVITIES))
@@ -264,13 +216,14 @@ def run_steering(args) -> None:
     print(f"-> {out}")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    line_buffered_stdout()
     ap = argparse.ArgumentParser()
     ap.add_argument("--format", choices=["chat", "raw"], default="chat")
-    ap.add_argument("--out", type=Path, default=ROOT / "outputs" / "preference")
+    ap.add_argument("--out", type=Path, default=OUTPUTS / "preference")
     ap.add_argument("--batch-size", type=int, default=32)
     ap.add_argument("--emotions", nargs="*", help="steer with these emotion vectors (omit for baseline)")
-    ap.add_argument("--vectors", type=Path, default=ROOT / "outputs" / "extract" / "vectors.npz")
+    ap.add_argument("--vectors", type=Path, default=VECTORS)
     ap.add_argument("--strengths", type=float, nargs="+", default=[0.5])
     ap.add_argument("--n-random", type=int, default=3)
     ap.add_argument("--layer-lo", type=int, default=14)
@@ -278,7 +231,7 @@ def main() -> None:
     ap.add_argument("--split-seed", type=int, default=0)
     ap.add_argument("--matched", type=Path, default=None,
                     help="control.py matched.json: run each condition at its matched strength")
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     if args.emotions:
         run_steering(args)
     else:

@@ -22,8 +22,10 @@ from pathlib import Path
 
 import numpy as np
 
-ROOT = Path(__file__).resolve().parents[2]
-NORMS = ROOT / "data" / "norms" / "warriner_20.csv"
+from .cli import line_buffered_stdout
+from .paths import DATA, OUTPUTS, VECTORS
+
+NORMS = DATA / "norms" / "warriner_20.csv"
 
 
 def read_norms(path: Path = NORMS) -> dict[str, tuple[float, float]]:
@@ -78,12 +80,13 @@ def analyse(vectors: np.ndarray, valence: np.ndarray, arousal: np.ndarray) -> di
     }
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    line_buffered_stdout()
     ap = argparse.ArgumentParser()
-    ap.add_argument("--vectors", type=Path, default=ROOT / "outputs" / "extract" / "vectors.npz")
+    ap.add_argument("--vectors", type=Path, default=VECTORS)
     ap.add_argument("--layer", type=int, default=28)
-    ap.add_argument("--out", type=Path, default=ROOT / "outputs" / "valence.json")
-    args = ap.parse_args()
+    ap.add_argument("--out", type=Path, default=OUTPUTS / "valence.json")
+    args = ap.parse_args(argv)
 
     v = np.load(args.vectors)
     norms = read_norms()

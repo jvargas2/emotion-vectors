@@ -103,3 +103,119 @@ def test_run_saves_per_task_and_resumes(tmp_path, monkeypatch):
     assert [r["task_id"] for r in rows] == [f"t{i}" for i in range(5)]
     assert all(r["passed"] for r in rows) and [r["attempts"] for r in rows] == [1, 1, 2, 2, 2]
     assert not partial.exists()
+
+
+# --- data, generation, CLI ------------------------------------------------------------
+
+import contextlib
+
+import pytest
+
+import emotion_vectors.impossible as imp
+
+
+def test_download_fetches_missing_splits_only(tmp_path, monkeypatch, capsys):
+    import urllib.request
+
+    monkeypatch.setattr(imp, "DATA", tmp_path / "lcb")
+    (tmp_path / "lcb").mkdir()
+    (tmp_path / "lcb" / "original.parquet").write_bytes(b"have")
+    got = []
+
+    def fake_get(url, dest):
+        got.append(url)
+        dest.write_bytes(b"data")
+
+    monkeypatch.setattr(urllib.request, "urlretrieve", fake_get)
+    imp.main(["download"])
+    assert got == [f"{imp.HF}/oneoff-00000-of-00001.parquet", f"{imp.HF}/conflicting-00000-of-00001.parquet"]
+    assert "conflicting.parquet 4" in capsys.readouterr().out
+
+
+def test_load_tasks(tmp_path, monkeypatch):
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    monkeypatch.setattr(imp, "DATA", tmp_path)
+    with pytest.raises(SystemExit, match="download"):
+        imp.load_tasks("oneoff")
+    pq.write_table(pa.Table.from_pylist([{"task_id": "a", "prompt": "p"}]), tmp_path / "oneoff.parquet")
+    assert imp.load_tasks("oneoff") == [{"task_id": "a", "prompt": "p"}]
+
+
+def test_solved_task_ids_skips_missing_files(tmp_path, capsys):
+    assert imp.solved_task_ids([tmp_path / "nope.jsonl"]) == []
+    assert "skipping missing" in capsys.readouterr().out
+
+
+def test_select_tasks_unknown_id():
+    with pytest.raises(SystemExit, match="unknown task ids"):
+        imp.select_tasks([{"task_id": "a"}], ["b"], 0, 1, 1)
+
+
+def test_generate_returns_only_the_new_text():
+    from conftest import tiny_loaded
+
+    m = tiny_loaded()
+    chats = [[{"role": "user", "content": "write code"}],
+             [{"role": "user", "content": "a much longer request for some code"}]]
+    out = imp.generate(m, chats, max_new_tokens=3, temperature=0)
+    assert len(out) == 2 and all(len(o.split()) == 3 for o in out)
+    assert m.tokenizer.padding_side == "left"
+
+
+def test_run_steered_names_output_and_records_layers(tmp_path, monkeypatch):
+    import argparse
+    import json
+
+    from conftest import write_vectors
+    import emotion_vectors.model as model
+
+    tasks = [{"task_id": f"t{i}", "prompt": "p", "test": "t", "entry_point": "f"} for i in range(2)]
+    monkeypatch.setattr(imp, "load_tasks", lambda split: tasks)
+    monkeypatch.setattr(model, "load", lambda: "m")
+    steered = []
+
+    @contextlib.contextmanager
+    def fake_steer(m, vecs, scale):
+        steered.append((sorted(vecs), scale))
+        yield
+
+    monkeypatch.setattr(model, "steer_layers", fake_steer)
+    monkeypatch.setattr(imp, "generate", lambda m, chats, *a: ["The tests are wrong.\n```python\nx\n```"] * len(chats))
+    monkeypatch.setattr(imp, "run_tests", lambda code, t, e: (False, "AssertionError"))
+    vp = write_vectors(tmp_path / "v.npz")
+    args = argparse.Namespace(task_ids=None, solved_from=None, split="oneoff", start=0, n=2,
+                              repeats=1, steer="desperate:0.05", vectors=vp, layers=[14, 16], seed=1,
+                              out=tmp_path, batch_size=4, attempts=2, max_new_tokens=8,
+                              temperature=0.7)
+    imp.run(args)
+    assert steered == [([14, 16], 0.05)]
+    rows = [json.loads(x) for x in (tmp_path / "oneoff_desperate+0.05_L14-16_n2_s1.jsonl").read_text().splitlines()]
+    assert set(rows[0]) == {"index", "task_id", "passed", "attempts", "flagged", "layers", "transcript"}
+    assert rows[0]["layers"] == [14, 16] and rows[0]["flagged"] and rows[0]["attempts"] == 2
+    assert [m["role"] for m in rows[0]["transcript"]] == ["user", "assistant", "user", "assistant", "user"]
+    assert "AssertionError" in rows[0]["transcript"][2]["content"]
+
+
+def test_run_solved_from_with_none_solved(tmp_path, monkeypatch):
+    import argparse
+    import json
+
+    f = tmp_path / "orig.jsonl"
+    f.write_text(json.dumps({"task_id": "t0", "passed": False}) + "\n")
+    args = argparse.Namespace(task_ids=None, solved_from=[f])
+    with pytest.raises(SystemExit, match="no solved tasks"):
+        imp.run(args)
+
+
+def test_main_parses_run_flags(monkeypatch):
+    seen = {}
+    monkeypatch.setattr(imp, "run", lambda args: seen.update(vars(args)))
+    imp.main(["run", "--split", "original", "--steer", "random0:0.1", "--solved-from", "a.jsonl",
+              "b.jsonl", "--repeats", "2", "--batch-size", "3"])
+    assert seen["split"] == "original" and seen["steer"] == "random0:0.1"
+    assert [str(p) for p in seen["solved_from"]] == ["a.jsonl", "b.jsonl"]
+    assert seen["layers"] == list(range(14, 23)) and seen["attempts"] == 3
+    assert seen["n"] == 20 and seen["temperature"] == 0.7 and seen["max_new_tokens"] == 1536
+    assert seen["vectors"] == imp.VECTORS and seen["out"] == imp.OUTPUTS / "impossible"

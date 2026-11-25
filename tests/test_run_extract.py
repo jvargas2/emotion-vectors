@@ -25,3 +25,114 @@ def test_build_vectors_removes_neutral_direction():
     assert clean[0, 1] > 0.9 and np.allclose(clean[0], -clean[1], atol=1e-4)
     assert (v["neutral_pcs_removed"] >= 1).all()
     assert (v["split_half"] > 0.9).all()
+
+
+# --- sources, cache, main ---------------------------------------------------------------
+
+import json
+
+import pytest
+
+import emotion_vectors.run_extract as rx
+
+
+def test_read_sources_stories_and_pilot(tmp_path, monkeypatch):
+    monkeypatch.setattr(rx, "DATA", tmp_path)
+    (tmp_path / "stories").mkdir()
+    (tmp_path / "stories" / "calm.jsonl").write_text(json.dumps({"topic": 1, "text": "a"}) + "\n\n")
+    (tmp_path / "stories" / "empty.jsonl").write_text("")
+    assert rx.read_sources(False) == {"calm": [{"topic": 1, "text": "a"}]}
+    (tmp_path / "pilot").mkdir()
+    (tmp_path / "pilot" / "calm_000.txt").write_text("hi\n<NEW STORY>\none\n<NEW STORY>\ntwo\n")
+    (tmp_path / "pilot" / "calm_001.txt").write_text("ignored")
+    assert rx.read_sources(True) == {"calm": [{"topic": 0, "text": "one"}, {"topic": 0, "text": "two"}]}
+
+
+def test_text_hash_depends_on_text_and_order():
+    a = rx.text_hash([{"text": "x"}, {"text": "y"}])
+    assert a == rx.text_hash([{"text": "x", "topic": 9}, {"text": "y"}])
+    assert a != rx.text_hash([{"text": "y"}, {"text": "x"}])
+    assert a != rx.text_hash([{"text": "xy"}])  # separator: no ambiguity
+    assert len(a) == 16
+
+
+def fake_story_means(loaded, texts, layer_ids):
+    """Story i's mean at every layer is a vector filled with len(text); the first is skipped."""
+    kept = list(range(1, len(texts)))
+    means = {l: np.stack([np.full(4, float(len(texts[k]))) for k in kept]) for l in layer_ids}
+    return means, kept, np.arange(len(layer_ids), dtype=float)
+
+
+def test_compute_and_cached_acts(tmp_path, monkeypatch):
+    monkeypatch.setattr(rx, "story_means", fake_story_means)
+    rows = [{"text": "a", "topic": 3}, {"text": "bb", "topic": 4}, {"text": "ccc"}]
+    path = tmp_path / "acts" / "calm.npz"
+    acts = rx.compute_acts(None, rows, path, "d1")
+    assert acts["means"].shape == (len(rx.LAYERS), 2, 4) and acts["means"].dtype == np.float16
+    assert acts["kept"].tolist() == [1, 2] and acts["topics"].tolist() == [4, -1]
+    assert rx.cached_acts(path, "d1")["means"][0, 1, 0] == 3
+    assert rx.cached_acts(path, "other") is None  # texts changed
+    assert rx.cached_acts(tmp_path / "missing.npz", "d1") is None
+    monkeypatch.setattr(rx, "LAYERS", rx.LAYERS[:-1])  # layer set changed
+    assert rx.cached_acts(path, "d1") is None
+
+
+def test_build_vectors_needs_two_emotions():
+    with pytest.raises(SystemExit):
+        rx.build_vectors({"a": _acts(np.zeros((len(LAYERS), 2, 3))), "neutral": _acts(np.zeros((len(LAYERS), 2, 3)))})
+
+
+def test_build_vectors_without_neutral_keys_and_shapes():
+    rng = np.random.default_rng(1)
+    acts = {e: _acts(rng.standard_normal((len(LAYERS), 6, 5))) for e in ("b", "a", "c")}
+    v = rx.build_vectors(acts)
+    assert set(v) == {"layers", "emotions", "raw", "clean", "neutral_pcs_removed",
+                      "mean_resid_norm", "split_half", "n_stories"}
+    assert list(v["emotions"]) == ["a", "b", "c"]
+    assert v["raw"].shape == v["clean"].shape == (len(LAYERS), 3, 5)
+    assert np.array_equal(v["raw"], v["clean"]) and (v["neutral_pcs_removed"] == 0).all()
+    assert v["split_half"].shape == (3, len(LAYERS)) and v["n_stories"].tolist() == [6, 6, 6]
+
+
+def test_main_captures_missing_sources_then_uses_cache(tmp_path, monkeypatch, capsys):
+    import emotion_vectors.gpu as gpu
+    import emotion_vectors.model as model
+
+    rng = np.random.default_rng(0)
+    sources = {e: [{"text": f"{e} {k}", "topic": k} for k in range(6)] for e in ("calm", "sad", "happy")}
+    monkeypatch.setattr(rx, "read_sources", lambda pilot: sources)
+    loads = []
+    monkeypatch.setattr(model, "load", lambda: loads.append(1) or "model")
+    monkeypatch.setattr(gpu, "gpu_free_gib", lambda: 99.0)
+
+    def fake_means(loaded, texts, layer_ids):
+        assert loaded == "model"
+        return ({l: rng.standard_normal((len(texts), 4)) for l in layer_ids},
+                list(range(len(texts))), np.ones(len(layer_ids)))
+
+    monkeypatch.setattr(rx, "story_means", fake_means)
+    rx.main(["--out", str(tmp_path)])
+    assert loads == [1]
+    assert sorted(p.name for p in (tmp_path / "acts").iterdir()) == ["calm.npz", "happy.npz", "sad.npz"]
+    first = dict(np.load(tmp_path / "vectors.npz"))
+    out = capsys.readouterr().out
+    assert "to capture 3" in out and "most similar pairs" in out
+    rx.main(["--out", str(tmp_path)])  # everything cached: no model load
+    assert loads == [1] and "cached 3, to capture 0" in capsys.readouterr().out
+    again = dict(np.load(tmp_path / "vectors.npz"))
+    assert all(np.array_equal(first[k], again[k]) for k in first)
+
+
+def test_main_refuses_without_gpu_memory(tmp_path, monkeypatch):
+    import emotion_vectors.gpu as gpu
+
+    monkeypatch.setattr(rx, "read_sources", lambda pilot: {"calm": [{"text": "x"}]})
+    monkeypatch.setattr(gpu, "gpu_free_gib", lambda: 0.5)
+    with pytest.raises(SystemExit, match="GPU free 0.5"):
+        rx.main(["--out", str(tmp_path)])
+
+
+def test_main_no_stories(monkeypatch):
+    monkeypatch.setattr(rx, "read_sources", lambda pilot: {})
+    with pytest.raises(SystemExit, match="no stories"):
+        rx.main(["--pilot"])

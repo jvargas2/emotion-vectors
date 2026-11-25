@@ -37,10 +37,13 @@ from pathlib import Path
 
 import numpy as np
 
+from .cli import line_buffered_stdout
 from .extract import emotion_vectors, neutral_projection
+from .files import read_jsonl
+from .paths import DATA, OUTPUTS, VECTORS
 
-ROOT = Path(__file__).resolve().parents[2]
-OUT = ROOT / "outputs" / "control"
+OUT = OUTPUTS / "control"
+NEUTRAL = DATA / "stories" / "neutral.jsonl"
 STRENGTHS = [0.005, 0.01, 0.02, 0.03, 0.05, 0.08, 0.1, 0.13, 0.16]
 
 
@@ -132,30 +135,22 @@ def kl_rows(base_logp, steer_logp):
 def run_disruption(args) -> None:
     import torch
 
-    from .extract import random_directions
-    from .model import load, steer_layers, steering_vector
+    from .model import load, steer_layers
+    from .steering import emotion_steering, random_steering
 
     v = np.load(OUT / "vectors.npz")
-    layers = [int(x) for x in v["layers"]]
-    use = [l for l in layers if args.layer_lo <= l <= args.layer_hi]
+    use = [l for l in (int(x) for x in v["layers"]) if args.layer_lo <= l <= args.layer_hi]
     names = [str(e) for e in v["emotions"]]
-    kinds = [str(k) for k in v["kind"]]
-    norms = dict(zip(layers, v["mean_resid_norm"]))
-    d = v["clean"].shape[-1]
-    conds = {n: {l: steering_vector(torch.tensor(v["clean"][layers.index(l), k]), float(norms[l]))
-                 for l in use} for k, n in enumerate(names)}
-    kind = dict(zip(names, kinds))
+    conds = {n: emotion_steering(v, n, use) for n in names}
+    kind = dict(zip(names, (str(k) for k in v["kind"])))
     for s in range(args.n_random):  # the existing control: a different direction per layer
-        r = random_directions(d, len(use), seed=1000 + s)
-        conds[f"random{s}"] = {l: steering_vector(torch.tensor(r[n]), float(norms[l]))
-                               for n, l in enumerate(use)}
+        conds[f"random{s}"] = random_steering(v, s, use)
         kind[f"random{s}"] = "random"
     if args.only:
         conds = {n: c for n, c in conds.items() if n in args.only}
     strengths = args.strengths
 
-    rows = [json.loads(x) for x in (ROOT / "data" / "stories" / "neutral.jsonl").read_text().splitlines() if x.strip()]
-    texts = [r["text"] for r in rows][: args.n_texts]
+    texts = [r["text"] for r in read_jsonl(NEUTRAL)][: args.n_texts]
     m = load()
     tok = m.tokenizer
     kl = {n: np.zeros((len(strengths), len(texts))) for n in conds}
@@ -227,11 +222,12 @@ def run_match(args) -> None:
     print(f"-> {out}")
 
 
-def main() -> None:
+def main(argv: list[str] | None = None) -> None:
+    line_buffered_stdout()
     ap = argparse.ArgumentParser()
     sub = ap.add_subparsers(dest="cmd", required=True)
     b = sub.add_parser("build")
-    b.add_argument("--vectors", type=Path, default=ROOT / "outputs" / "extract" / "vectors.npz")
+    b.add_argument("--vectors", type=Path, default=VECTORS)
     b.add_argument("--n-fakes", type=int, default=10)
     dz = sub.add_parser("disruption")
     dz.add_argument("--n-texts", type=int, default=50)
@@ -245,7 +241,7 @@ def main() -> None:
     mt = sub.add_parser("match")
     mt.add_argument("--disruption", type=Path, default=None)
     mt.add_argument("--test-strengths", type=float, nargs="+", default=[0.05, 0.1])
-    args = ap.parse_args()
+    args = ap.parse_args(argv)
     {"build": run_build, "disruption": run_disruption, "match": run_match}[args.cmd](args)
 
 
