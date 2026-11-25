@@ -1,9 +1,12 @@
 """Story generation bookkeeping: prompts out, raw replies in, JSONL + checks.
 
-Generation itself happens in an interactive Claude session (see GENERATING.md): for each
-(emotion, topic) the session sends the paper's prompt and saves the reply verbatim to
+Generation itself happens outside this code (see GENERATING.md): for each (emotion,
+topic) a fresh Claude call gets the paper's prompt and its reply is saved verbatim to
 data/raw/stories/<emotion>/<topic_index:03d>.txt. This module builds the prompts, parses
 the replies and checks them.
+
+Unlike the other CLIs, this one keeps Python's default stdout buffering: its output is
+short, and other tools pipe it, so it stays byte-for-byte what it has always been.
 
     uv run python -m emotion_vectors.stories prompt desperate 0
     uv run python -m emotion_vectors.stories neutral-prompt 0
@@ -17,7 +20,6 @@ import re
 import sys
 from pathlib import Path
 
-from .cli import line_buffered_stdout
 from .emotions import EMOTION_FORMS, EMOTIONS, STORIES_PER_PAIR, TOPICS
 from .files import write_jsonl
 from .paper import NEUTRAL_DIALOGUE_PROMPT, STORY_PROMPT
@@ -105,7 +107,6 @@ def build() -> None:
 
 
 def main(argv: list[str]) -> None:
-    line_buffered_stdout()
     cmd = argv[0] if argv else "status"
     if cmd == "prompt":
         print(story_prompt(argv[1], int(argv[2])))
