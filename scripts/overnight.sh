@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Overnight queue for 2026-11-24: wait for stories, then tests A, B, C on the home GPU.
-# Runs as a systemd user unit so it survives T3/terminal restarts:
+# Steering used the defaults of the time (test B layers 14-28, test C layer 28); the
+# defaults are now layers 14-22 (see scripts/README.md).
+# Runs as a systemd user unit so it survives terminal restarts:
 #   systemd-run --user --unit=ev-overnight --working-directory="$PWD" scripts/overnight.sh
 # Log: outputs/overnight/log.txt. Each step's output: outputs/overnight/<step>.txt.
 set -u

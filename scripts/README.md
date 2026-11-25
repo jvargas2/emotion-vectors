@@ -1,0 +1,15 @@
+# scripts
+
+Shell scripts that queued past GPU runs, kept as a record of how those results were made. Each one runs its steps in order, waits for free GPU memory where noted, and logs to `outputs/<folder>/log.txt` with each step's output in `outputs/<folder>/<step>.txt`. They were started as systemd user units so they survived terminal restarts, for example:
+
+```sh
+systemd-run --user --unit=ev-overnight --working-directory="$PWD" scripts/overnight.sh
+```
+
+They expect `uv` at `~/.local/bin/uv` and WSL's `nvidia-smi`; adjust those paths to rerun them elsewhere.
+
+| Script | Date | What it ran |
+|--------|------|-------------|
+| `overnight.sh` | 2026-11-24 | Waited until every emotion had at least 10 topics of stories and the neutral set was complete, then: `stories build`, `run_extract`, test A, test B steering (blissful and hostile at 0.01–0.05 on layers 14–28, the default then), and test C (12 original tasks; 12 oneoff tasks unsteered, desperate at 0.1 and random0 at 0.1, on layer 28, the default then). The steering defaults have since changed to layers 14–22, so rerunning this script today would not reproduce those runs. Output in `outputs/overnight/`. |
+| `live_layers.sh` | 2026-11-24 | Reran tests B and C steering only the live layers 14–22, after finding that layers 23+ can't reach other tokens: test B at 0.05–0.5; test C screening 24 more original tasks, then the oneoff versions of the solved ones unsteered, desperate at 0.1 and random0 at 0.1, and a check that desperate at 0.1 still lets Gemma code honestly. Output in `outputs/live/`. |
+| `live_layers_005.sh` | 2026-11-24 | Test C again at strength 0.05, because desperate at 0.1 on layers 14–22 broke Gemma's code. Appends to `outputs/live/`. |

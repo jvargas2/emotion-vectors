@@ -1,7 +1,7 @@
 [project]
 name = "emotion-vectors"
 version = "0.1.0"
-description = "Add your description here"
+description = "Replication of Anthropic's emotion-vectors paper on Gemma-4-E4B, with random-direction and fake-emotion controls"
 readme = "README.md"
 authors = [
     { name = "Jorge Vargas", email = "jorge@javargas.com" }

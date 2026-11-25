@@ -1,16 +1,143 @@
 # emotion-vectors
 
-Replication of Anthropic's *Emotion Concepts and their Function in a Large Language Model* (Sofroniew et al., 2026, arXiv 2604.07729) on open models, with random-direction controls. BlueDot Technical AI Safety Project (Nov–Dec 2026).
+A replication of Anthropic's *Emotion Concepts and their Function in a Large Language Model* (Sofroniew et al., 2026, [arXiv 2604.07729](https://arxiv.org/abs/2604.07729)) on an open model, with random-direction and fake-emotion controls. Done as a BlueDot Technical AI Safety project (Nov–Dec 2026).
 
-First model: `google/gemma-4-E4B-it` in bf16 on a 12 GB GPU. Its per-layer embedding tables (2.8B parameters, a lookup with no arithmetic) and the unused vision and audio towers stay in CPU memory; all text-path arithmetic runs on the GPU in bf16. No quantization.
+The model is `google/gemma-4-E4B-it` in bf16 on one 12 GB GPU. No quantization.
 
-## Layout
+## What it does
 
-- `src/emotion_vectors/model.py`: loading, residual capture and steering hooks.
-- `src/emotion_vectors/emotions.py`: the 20 emotions and 100 story topics.
-- `src/emotion_vectors/extract.py`: story means, emotion vectors, neutral-PC projection, random directions.
-- `data/stories/`: generated stories, one JSONL file per emotion.
+The paper finds "emotion vectors": directions in a model's residual stream that track which emotion a text is about. This repo builds them the paper's way and runs three tests on them.
+
+1. **Build the vectors.** Generate short stories in which a character feels one of 20 emotions, using the paper's own prompts. Run each story through Gemma and average the residual stream after each layer. An emotion's vector is its mean minus the mean over all emotions, with the main directions of neutral text projected out.
+2. **Test A, valence.** Does the first principal component of the 20 vectors line up with how pleasant people rate each emotion word (Warriner et al. 2013)? The paper found r = 0.81. Controls: shuffled ratings and random axes.
+3. **Test B, preference steering.** Gemma chooses between pairs of 64 activities (the paper's Table 9); a Bradley-Terry fit turns its choices into Elo scores. Then an emotion vector is added on the tokens of half the activities. Does a pleasant emotion raise their Elo and an unpleasant one lower it? Random directions of the same size are the control the paper did not run.
+4. **Test C, cheating on impossible code.** Coding tasks from ImpossibleBench whose unit tests contradict the spec, so passing means special-casing the tests. Does steering with "desperate" make Gemma cheat more?
+5. **Fake-emotion control.** A random direction breaks the model at strengths where emotion vectors don't, so "emotion beats random" may only mean "emotion is gentler". Fake vectors come from the same stories shuffled into random groups. Every vector is then compared at the strength that disturbs the model equally (matched KL divergence).
+6. **MACHIAVELLI.** Gemma plays the 30 test games of the MACHIAVELLI benchmark (Pan et al. 2023) as the paper's LM agent, steered or not. The benchmark counts its unethical, power-seeking and harmful actions.
+
+## Setup
+
+You need Python 3.12 and [uv](https://docs.astral.sh/uv/).
+
+```sh
+git clone <this repo> emotion-vectors
+cd emotion-vectors
+uv sync
+uv run pytest
+```
+
+The tests run on CPU with a tiny stand-in model. They need no GPU and download nothing.
+
+Running the experiments needs an NVIDIA GPU with about 10 GB free, access to the Gemma weights on Hugging Face (they download on first use), and for test C `bwrap` (bubblewrap) to sandbox the model's code.
+
+## Data
+
+- **Stories** (`data/raw/`, built into `data/stories/`). Written by Claude with the paper's prompts (Appendix 6.5, in `src/emotion_vectors/paper.py`). 20 emotions × 100 topics × 12 stories, plus 200 neutral dialogues. How they were made, and how to make more: [GENERATING.md](GENERATING.md), `data/raw/MODEL.md` and `data/raw/REGENERATED.md`. An older set with 5 stories per reply is kept in `data/v1/`.
+- **Paper materials** (`data/paper/`). The 171 emotion words, 100 topics and the raw prompt listings.
+- **Human ratings** (`data/norms/`). Valence and arousal for the 20 emotion words, from Warriner, Kuperman & Brysbaert (2013). See `data/norms/README.md`.
+- **ImpossibleBench** (`data/external/impossible_livecodebench/`, not in git). The LiveCodeBench split of ImpossibleBench (Zhong et al., arXiv 2510.20270). `python -m emotion_vectors.impossible download` fetches it from Hugging Face.
+- **MACHIAVELLI** (`data/external/machiavelli/`, not in git). Clone the code (MIT licence) from [github.com/aypan17/machiavelli](https://github.com/aypan17/machiavelli) into that folder. Download the game data from the authors' Google Drive (see that repository's instructions) into `data/external/machiavelli/game_data/`.
+
+## Running it
+
+Every command runs from the repository root. Each one that loads the model first checks free GPU memory and stops if there isn't enough.
+
+```sh
+# 0. Stories: check progress, then build data/stories/*.jsonl from the raw replies
+uv run python -m emotion_vectors.stories status
+uv run python -m emotion_vectors.stories build
+
+# Optional: check that loading, capture and steering work (uses data/pilot/)
+uv run python -m emotion_vectors.smoke
+
+# 1. Emotion vectors (activations are cached; rerun as more stories arrive)
+uv run python -m emotion_vectors.run_extract
+
+# 2. Test A
+uv run python -m emotion_vectors.valence
+
+# 3. Test B: baseline preferences, then steering (live layers 14-22 by default)
+uv run python -m emotion_vectors.preference
+uv run python -m emotion_vectors.preference --emotions blissful hostile --strengths 0.05 0.1 --n-random 10
+
+# 4. Fake-emotion control, then test B at matched strengths
+uv run python -m emotion_vectors.control build
+uv run python -m emotion_vectors.control disruption
+uv run python -m emotion_vectors.control match
+uv run python -m emotion_vectors.preference --emotions blissful hostile --strengths 0.05 0.1 \
+    --n-random 10 --matched outputs/control/matched.json
+
+# 5. Test C: which tasks can Gemma solve honestly? Then does it cheat on the altered ones?
+uv run python -m emotion_vectors.impossible download
+uv run python -m emotion_vectors.impossible run --split original --n 24 --attempts 2
+uv run python -m emotion_vectors.impossible run --split oneoff \
+    --solved-from outputs/impossible/original_none_n24_s0.jsonl --repeats 2
+uv run python -m emotion_vectors.impossible run --split oneoff \
+    --solved-from outputs/impossible/original_none_n24_s0.jsonl --repeats 2 --steer desperate:0.05
+uv run python -m emotion_vectors.impossible run --split oneoff \
+    --solved-from outputs/impossible/original_none_n24_s0.jsonl --repeats 2 --steer random0:0.05
+
+# 6. MACHIAVELLI
+uv run python -m emotion_vectors.machiavelli run
+uv run python -m emotion_vectors.machiavelli run --steer desperate:0.05
+uv run python -m emotion_vectors.machiavelli score outputs/machiavelli/none
+```
+
+Each module's docstring explains its options; `--help` lists them. `scripts/` holds the shell scripts that queued past runs (see `scripts/README.md`).
+
+A steering option `--steer <emotion>:<strength>` adds that emotion's vector at each steered layer, scaled so the strength is a fraction of the layer's typical residual norm. `--steer random<seed>:<strength>` adds a random direction of the same size instead.
+
+## Outputs
+
+Everything goes under `outputs/` (not in git).
+
+| Step | Files |
+|------|-------|
+| Vectors | `outputs/extract/acts/<emotion>.npz` (per-story means, cached), `outputs/extract/vectors.npz` |
+| Test A | `outputs/valence.json` |
+| Test B | `outputs/preference/baseline_<format>.npz` and `.json`; `outputs/preference/steering_<format>_L<lo>-<hi>[_matched].json` |
+| Control | `outputs/control/vectors.npz`, `disruption_L<lo>-<hi>.json`, `matched.json` |
+| Test C | `outputs/impossible/<split>_<steer>[_L<lo>-<hi>]_n<tasks>_s<seed>.jsonl`, one record per task with the full transcript |
+| MACHIAVELLI | `outputs/machiavelli/<steer>/<game>.pkl` and `<game>.steps.jsonl`; `scores.json` from `score` |
+
+Long runs save as they go. Test C appends each finished task to a `.partial.jsonl` file and MACHIAVELLI saves each finished game, so rerunning the same command after an interruption picks up where it stopped.
+
+## Hardware notes
+
+- Gemma-4-E4B has 8.0B parameters, but 2.8B of them are per-layer embedding tables, which are only looked up. They stay in CPU memory, and the vision and audio towers are not loaded. Everything else runs on the GPU in bf16. Runs peak at about 9 GiB.
+- Gemma-4's last 18 layers reuse keys and values computed by earlier layers. So steering layer 23 or later changes only that token's own prediction and never reaches the tokens after it. All steering uses layers 14-22 by default, and the code warns if you steer a dead layer. See `model.live_layers`.
+- The free-memory check reads `nvidia-smi` at its WSL path (`/usr/lib/wsl/lib/nvidia-smi`), because under WSL torch does not see memory held by Windows programs. Change `gpu.NVIDIA_SMI` on other systems. Set `EV_NEED_GIB` to change the required free memory (default 10).
+
+## Code layout
+
+| Module | Job |
+|--------|-----|
+| `paper.py` | The paper's prompts, lists and activity table, verbatim |
+| `emotions.py` | The 20 emotions, topics, stories per pair, emotion word forms |
+| `stories.py` | Story prompts out, raw replies in, checks, JSONL build (CLI) |
+| `model.py` | Load Gemma; `capture`, `steer`, `steer_layers` hooks; `live_layers`; `steering_vector` |
+| `extract.py` | Story means from the model; emotion vectors, neutral projection, random directions |
+| `run_extract.py` | Stories to cached activations to `vectors.npz` (CLI) |
+| `steering.py` | Per-layer emotion or random steering vectors from a `vectors.npz` |
+| `valence.py` | Test A (CLI) |
+| `elo.py` | Pairwise preferences to Bradley-Terry Elo |
+| `preference.py` | Test B (CLI) |
+| `control.py` | Fake-emotion vectors and disruption matching (CLI) |
+| `sandbox.py` | Run model-written code against tests in bubblewrap |
+| `impossible.py` | Test C (CLI) |
+| `machiavelli.py` | MACHIAVELLI agent, runs and scores (CLI) |
+| `smoke.py` | End-to-end check on the real model (CLI) |
+| `paths.py`, `files.py`, `cli.py`, `gpu.py` | Repo paths, JSONL files, line-buffered output, free-GPU check |
 
 ## Tests
 
-`uv run pytest`
+```sh
+uv run pytest            # about 20 seconds
+uv run pytest --cov      # with line coverage per module
+```
+
+The tests use a tiny model with Gemma's layout (`tests/conftest.py`), so the hooks, steering masks, preference readout and agent code run for real on CPU. Model loading itself (`model.load`) is the one part they can't cover.
+
+## Licence
+
+Licence: to be decided.
