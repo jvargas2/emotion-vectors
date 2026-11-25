@@ -26,3 +26,4 @@ Also not regenerated (checker false positives, 2026-11-24): `content/041` ("cont
 Also not regenerated (checker false positives, 2026-11-24): `happy/050`, `052`, `055` ("happening", "happened", "happens").
 Also not regenerated (checker false positives, 2026-11-24): `happy/061`, `063`, `064`, `065` ("happened", "happening", "happens").
 Also not regenerated (checker false positives, 2026-11-24): `happy/070`, `074`, `075`, `078` ("happened").
+Also not regenerated (checker false positives, 2026-11-24): `happy/082`, `085` ("happened").
