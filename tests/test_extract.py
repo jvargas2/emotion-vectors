@@ -59,3 +59,13 @@ def test_neutral_projection_is_a_projector():
     p = neutral_projection(rng.standard_normal((50, 6)), variance=0.5)
     assert np.allclose(p @ p, p, atol=1e-10) and np.allclose(p, p.T)
     assert 1 <= round(6 - np.trace(p)) < 6
+
+
+def test_story_means_all_too_short_is_a_clear_error():
+    import pytest
+
+    from conftest import tiny_loaded
+    from emotion_vectors.extract import story_means
+
+    with pytest.raises(ValueError, match="all 2 texts are 5 tokens or shorter"):
+        story_means(tiny_loaded(), ["too short", "also short"], [1], start_token=5)

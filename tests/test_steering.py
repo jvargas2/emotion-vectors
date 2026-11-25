@@ -53,7 +53,7 @@ def test_parse_steer_labels_and_vectors(tmp_path):
     assert torch.equal(vecs[16], random_steering(v, 2, [16])[16])
 
     label, vecs, _ = parse_steer("random:0.1", path, [16])  # bare "random" means random0
-    assert label == "random+0.1" and torch.equal(vecs[16], random_steering(v, 0, [16])[16])
+    assert label == "random0+0.1" and torch.equal(vecs[16], random_steering(v, 0, [16])[16])
 
 
 def test_parse_steer_is_still_importable_from_impossible():

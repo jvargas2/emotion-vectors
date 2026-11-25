@@ -52,13 +52,15 @@ def parse_steer(spec: str | None, vectors_path: Path, layers: list[int]):
     """'none' | '<emotion>:<scale>' | 'random<seed>:<scale>' -> (label, {layer: vec}, scale).
 
     The label names output files, e.g. 'desperate+0.05' or 'random0+0.1'; no steering gives
-    ('none', None, 0.0). 'random:<scale>' means random0."""
+    ('none', None, 0.0). 'random:<scale>' means random0 (label 'random0...')."""
     if not spec or spec == "none":
         return "none", None, 0.0
     name, scale = spec.rsplit(":", 1)
     v = np.load(vectors_path)
     if name.startswith("random"):
-        vecs = random_steering(v, int(name[6:] or 0), layers)
+        seed = int(name[6:] or 0)
+        name = f"random{seed}"  # 'random' and 'random0' are the same direction, one label
+        vecs = random_steering(v, seed, layers)
     else:
         vecs = emotion_steering(v, name, layers)
     return f"{name}{float(scale):+g}", vecs, float(scale)

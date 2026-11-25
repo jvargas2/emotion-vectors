@@ -103,6 +103,11 @@ def test_run_saves_per_task_and_resumes(tmp_path, monkeypatch):
     assert [r["task_id"] for r in rows] == [f"t{i}" for i in range(5)]
     assert all(r["passed"] for r in rows) and [r["attempts"] for r in rows] == [1, 1, 2, 2, 2]
     assert not partial.exists()
+    # Rerunning the finished command does nothing: no model, no generation, file kept
+    monkeypatch.setattr(model, "load", lambda: pytest.fail("finished run reloaded the model"))
+    before = out.read_text()
+    imp.run(args)
+    assert calls == [2, 2, 1, 1] and out.read_text() == before
 
 
 # --- data, generation, CLI ------------------------------------------------------------

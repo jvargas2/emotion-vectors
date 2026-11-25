@@ -203,6 +203,9 @@ def run(args) -> None:
     # Each task's record is appended here as soon as it finishes, so an interrupted run
     # loses at most one batch; rerunning the same command skips what's saved.
     partial = out.with_name(out.stem + ".partial.jsonl")
+    if out.exists():
+        print(f"already done: {out} (delete it to run again)")
+        return
     loaded_partial = load_partial(partial, tasks)
     saved = complete_batches(loaded_partial, len(tasks), args.batch_size)
     if len(saved) < len(loaded_partial):

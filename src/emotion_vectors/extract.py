@@ -47,6 +47,9 @@ def story_means(
                 out[i].append(h.mean(0).numpy())
                 norms[i].append(h.norm(dim=-1).mean().item())
             kept.append(idx)
+    if not kept:
+        raise ValueError(f"all {len(texts)} texts are {start_token} tokens or shorter; "
+                         f"none left to average")
     stacked = {i: np.stack(v) for i, v in out.items()}
     mean_norms = np.array([np.mean(norms[i]) for i in layer_ids])
     return stacked, kept, mean_norms
