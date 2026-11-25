@@ -168,3 +168,18 @@ def test_run_match(tmp_path, monkeypatch, capsys):
     assert "random0 out of range" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="not in the measured grid"):
         ctl.main(["match", "--test-strengths", "0.03"])
+
+
+def test_run_match_uses_the_newest_disruption_file(tmp_path, monkeypatch):
+    import os
+
+    monkeypatch.setattr(ctl, "OUT", tmp_path)
+    with pytest.raises(SystemExit, match="no disruption_L"):  # nothing measured yet
+        ctl.main(["match"])
+    conds = {"calm": {"kind": "real", "kl_mean": [0.001, 0.004]}}
+    old, new = tmp_path / "disruption_L9-9.json", tmp_path / "disruption_L14-22.json"
+    for p, t in ((old, 1000), (new, 2000)):  # the older one sorts last alphabetically
+        p.write_text(json.dumps({"strengths": [0.05, 0.1], "conditions": conds}))
+        os.utime(p, (t, t))
+    ctl.main(["match"])
+    assert json.loads((tmp_path / "matched.json").read_text())["disruption"] == str(new)
