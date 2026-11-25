@@ -163,6 +163,18 @@ def batch_seed(seed: int, first_task: int) -> int:
     return int(np.random.SeedSequence([seed, first_task]).generate_state(1)[0])
 
 
+def complete_batches(saved: dict[int, dict], n_tasks: int, batch_size: int) -> dict[int, dict]:
+    """The saved records whose whole batch was saved. A run interrupted while appending a
+    batch leaves part of it; rerunning only the rest would change that batch's padding and
+    sampling, so the part is dropped and the whole batch reruns."""
+    keep = {}
+    for b in range(0, n_tasks, batch_size):
+        batch = range(b, min(b + batch_size, n_tasks))
+        if all(k in saved for k in batch):
+            keep.update({k: saved[k] for k in batch})
+    return keep
+
+
 def task_batches(n_tasks: int, batch_size: int, saved) -> list[tuple[int, list[int]]]:
     """(first index, unsaved task indices) for fixed batches of the full task list, so
     batch composition (which affects padding and sampling) matches an uninterrupted run.
@@ -191,7 +203,14 @@ def run(args) -> None:
     # Each task's record is appended here as soon as it finishes, so an interrupted run
     # loses at most one batch; rerunning the same command skips what's saved.
     partial = out.with_name(out.stem + ".partial.jsonl")
-    saved = load_partial(partial, tasks)
+    loaded_partial = load_partial(partial, tasks)
+    saved = complete_batches(loaded_partial, len(tasks), args.batch_size)
+    if len(saved) < len(loaded_partial):
+        print(f"discarding {len(loaded_partial) - len(saved)} saved tasks of a batch that "
+              f"didn't finish saving; rerunning the whole batch")
+        tmp = partial.with_name(partial.name + ".tmp")
+        write_jsonl(tmp, [saved[k] for k in sorted(saved)])
+        tmp.replace(partial)
     if saved:
         print(f"resuming: {len(saved)}/{len(tasks)} tasks already saved in {partial}")
     m = load()

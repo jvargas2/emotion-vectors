@@ -255,6 +255,19 @@ def test_resumed_run_samples_like_an_uninterrupted_one(tmp_path, monkeypatch):
         "".join(json.dumps(r) + "\n" for r in full[:2]))
     assert run_into(resumed_dir) == full
     assert run_into(tmp_path / "again") == full  # same seed, fresh run: identical
+    # Interrupted part-way through appending batch 1 (task 2 saved, task 3 not): the
+    # resume discards task 2 and reruns the whole batch, so it still matches.
+    cut_dir = tmp_path / "cut"
+    cut_dir.mkdir()
+    (cut_dir / "oneoff_none_n6_s3.partial.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in full[:3]))
+    assert run_into(cut_dir) == full
+
+
+def test_complete_batches_drops_part_saved_batches():
+    saved = {0: "a", 1: "b", 2: "c", 4: "e", 5: "f"}
+    assert imp.complete_batches(saved, n_tasks=6, batch_size=2) == {0: "a", 1: "b", 4: "e", 5: "f"}
+    assert imp.complete_batches({4: "e"}, n_tasks=5, batch_size=2) == {4: "e"}  # last batch of one
 
 
 def test_task_batches_and_batch_seed():
