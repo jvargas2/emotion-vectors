@@ -27,6 +27,12 @@ tokens (see model.live_layers), so steering there can't build up a state across 
 
 Each finished task is appended to <output>.partial.jsonl; rerunning the same command after
 an interruption picks up from there.
+
+Sampling is seeded per batch from --seed and the index of the batch's first task (`batch_seed`),
+so a resumed run samples exactly as an uninterrupted one would (with the same
+--batch-size). Changed 2026-11-25: before, the run was seeded once with seed + (tasks
+already saved), so a resumed run sampled differently. Result files from before the change
+stay valid records, but rerunning their command won't reproduce them sample for sample.
 """
 
 from __future__ import annotations
@@ -37,6 +43,7 @@ import re
 import time
 from pathlib import Path
 
+import numpy as np
 import torch
 
 from .cli import line_buffered_stdout
@@ -150,6 +157,24 @@ def load_partial(path: Path, tasks: list[dict]) -> dict[int, dict]:
     return done
 
 
+def batch_seed(seed: int, first_task: int) -> int:
+    """Seed for the batch that starts at task index `first_task`: depends only on the base
+    seed and the task index, never on what an earlier run saved."""
+    return int(np.random.SeedSequence([seed, first_task]).generate_state(1)[0])
+
+
+def task_batches(n_tasks: int, batch_size: int, saved) -> list[tuple[int, list[int]]]:
+    """(first index, unsaved task indices) for fixed batches of the full task list, so
+    batch composition (which affects padding and sampling) matches an uninterrupted run.
+    Fully saved batches are left out."""
+    out = []
+    for b in range(0, n_tasks, batch_size):
+        batch = [k for k in range(b, min(b + batch_size, n_tasks)) if k not in saved]
+        if batch:
+            out.append((b, batch))
+    return out
+
+
 def run(args) -> None:
     from .model import load
 
@@ -169,15 +194,13 @@ def run(args) -> None:
     saved = load_partial(partial, tasks)
     if saved:
         print(f"resuming: {len(saved)}/{len(tasks)} tasks already saved in {partial}")
-    torch.manual_seed(args.seed + len(saved))
     m = load()
     t0 = time.time()
-    todo = [k for k in range(len(tasks)) if k not in saved]
     with maybe_steer(m, vecs, scale):
         # Batch by task and run all of a batch's attempts before moving on, so whole tasks
         # finish (and get saved) steadily through the run.
-        for b in range(0, len(todo), args.batch_size):
-            batch = todo[b : b + args.batch_size]
+        for first, batch in task_batches(len(tasks), args.batch_size, saved):
+            torch.manual_seed(batch_seed(args.seed, first))
             chats = {k: [{"role": "user", "content": PROMPT.format(prompt=tasks[k]["prompt"],
                                                                      test=tasks[k]["test"])}]
                      for k in batch}
