@@ -20,6 +20,7 @@ expected, not a bug.
 from __future__ import annotations
 
 import argparse
+import gc
 import hashlib
 import time
 from pathlib import Path
@@ -63,13 +64,20 @@ def text_hash(rows: list[dict]) -> str:
     return h.hexdigest()[:16]
 
 
-def cached_acts(path: Path, digest: str) -> dict | None:
+def cache_valid(path: Path, digest: str) -> bool:
+    """Whether `path` holds activations for these texts and LAYERS. Reads only the small
+    digest and layers arrays, not the activations."""
     if not path.exists():
+        return False
+    with np.load(path) as z:
+        return str(z["digest"]) == digest and list(z["layers"]) == LAYERS
+
+
+def cached_acts(path: Path, digest: str) -> dict | None:
+    if not cache_valid(path, digest):
         return None
-    z = np.load(path)
-    if str(z["digest"]) != digest or list(z["layers"]) != LAYERS:
-        return None
-    return dict(z)
+    with np.load(path) as z:
+        return dict(z)
 
 
 def compute_acts(loaded, rows: list[dict], path: Path, digest: str) -> dict:
@@ -134,16 +142,18 @@ def main(argv: list[str] | None = None) -> None:
     sources = read_sources(args.pilot)
     if not sources:
         raise SystemExit("no stories found")
+    # Only check which caches are valid here; read their activations after capture.
+    # Loading Gemma briefly needs most of the machine's RAM, and the cached activations
+    # of a full story set are ~3 GB, so the two must not be in memory at once.
     acts: dict[str, dict] = {}
-    todo = []
+    cached, todo = [], []
     for name, rows in sources.items():
         digest = text_hash(rows)
-        hit = cached_acts(out / "acts" / f"{name}.npz", digest)
-        if hit is not None:
-            acts[name] = hit
+        if cache_valid(out / "acts" / f"{name}.npz", digest):
+            cached.append(name)
         else:
             todo.append((name, rows, digest))
-    print(f"{len(sources)} sources; cached {len(acts)}, to capture {len(todo)} "
+    print(f"{len(sources)} sources; cached {len(cached)}, to capture {len(todo)} "
           f"({sum(len(r) for _, r, _ in todo)} texts); layers {LAYERS}")
 
     if todo:
@@ -159,6 +169,11 @@ def main(argv: list[str] | None = None) -> None:
             acts[name] = compute_acts(m, rows, out / "acts" / f"{name}.npz", digest)
             n = len(acts[name]["kept"])
             print(f"  {name}: {n}/{len(rows)} texts in {time.time() - t0:.0f}s")
+        del m  # free the model (its CPU-side embeddings are several GB) before reading caches
+        gc.collect()
+    for name in cached:
+        with np.load(out / "acts" / f"{name}.npz") as z:
+            acts[name] = dict(z)
 
     v = build_vectors(acts)
     np.savez(out / "vectors.npz", **v)
