@@ -48,3 +48,123 @@ def test_matched_strength_interpolates_in_log_space():
     assert matched_strength(strengths, kls, 0.004) == 0.02
     assert matched_strength(strengths, kls, 0.1) is None
     assert matched_strength(strengths, kls, 0.0001) is None
+
+
+# --- build / disruption / match end to end (tiny model, CPU) ----------------------------
+
+import json
+
+import pytest
+
+import emotion_vectors.control as ctl
+from emotion_vectors.run_extract import LAYERS, build_vectors
+
+
+def make_extract_dir(root, d=8, n=(6, 6, 4), seed=0):
+    """A fake run_extract output: acts/<name>.npz for 3 emotions + neutral, and vectors.npz
+    built from them by the real recipe."""
+    rng = np.random.default_rng(seed)
+    acts = {}
+    for e, k in zip(("calm", "desperate", "happy", "neutral"), n + (10,)):
+        acts[e] = {"layers": np.array(LAYERS), "means": rng.standard_normal((len(LAYERS), k, d)).astype(np.float16),
+                   "norms": rng.uniform(5, 10, len(LAYERS))}
+    (root / "acts").mkdir(parents=True)
+    for e, a in acts.items():
+        np.savez(root / "acts" / f"{e}.npz", **a)
+    np.savez(root / "vectors.npz", **build_vectors(acts))
+    return root / "vectors.npz"
+
+
+def test_run_build_writes_real_and_fake_vectors(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
+    vp = make_extract_dir(tmp_path / "extract")
+    ctl.main(["build", "--vectors", str(vp), "--n-fakes", "3"])
+    z = np.load(tmp_path / "control" / "vectors.npz")
+    assert sorted(z.files) == ["clean", "emotions", "fake_group_size", "kind", "layers",
+                               "mean_resid_norm", "source"]
+    assert z["emotions"].tolist() == ["calm", "desperate", "happy", "fake0", "fake1", "fake2"]
+    assert z["kind"].tolist() == ["real"] * 3 + ["fake"] * 3
+    assert z["clean"].shape == (len(LAYERS), 6, 8)
+    real = np.load(vp)["clean"]
+    assert np.array_equal(z["clean"][:, :3], real)
+    assert int(z["fake_group_size"]) == 6 and str(z["source"]) == str(vp)
+    assert "3 fakes from groups of 6" in capsys.readouterr().out
+
+
+def test_run_build_refuses_stale_vectors(tmp_path, monkeypatch):
+    monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
+    vp = make_extract_dir(tmp_path / "extract")
+    v = dict(np.load(vp))
+    v["clean"] = v["clean"] * 2
+    np.savez(vp, **v)
+    with pytest.raises(SystemExit, match="differ"):
+        ctl.main(["build", "--vectors", str(vp), "--n-fakes", "2"])
+
+
+def test_run_build_refuses_mismatched_layers(tmp_path, monkeypatch):
+    monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
+    vp = make_extract_dir(tmp_path / "extract")
+    z = dict(np.load(tmp_path / "extract" / "acts" / "calm.npz"))
+    z["layers"] = z["layers"] + 1
+    np.savez(tmp_path / "extract" / "acts" / "calm.npz", **z)
+    with pytest.raises(SystemExit, match="cached layers"):
+        ctl.main(["build", "--vectors", str(vp)])
+
+
+def test_kl_rows():
+    import torch
+
+    p = torch.log_softmax(torch.tensor([[1.0, 2.0, 3.0], [0.0, 0.0, 0.0]]), -1)
+    assert torch.isclose(ctl.kl_rows(p, p), torch.tensor(0.0), atol=1e-7)
+    q = torch.log_softmax(torch.tensor([[3.0, 2.0, 1.0], [0.0, 0.0, 0.0]]), -1)
+    want = (p[0].exp() * (p[0] - q[0])).sum() / 2  # second row contributes 0
+    assert torch.isclose(ctl.kl_rows(p, q), want)
+
+
+def test_run_disruption_on_a_tiny_model(tmp_path, monkeypatch):
+    from conftest import tiny_loaded
+    import emotion_vectors.model as model
+
+    monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
+    ctl.main(["build", "--vectors", str(make_extract_dir(tmp_path / "extract")), "--n-fakes", "2"])
+    neutral = tmp_path / "neutral.jsonl"
+    neutral.write_text("".join(json.dumps({"text": f"Human: question {k} about things Assistant: an answer"}) + "\n"
+                               for k in range(3)))
+    monkeypatch.setattr(ctl, "NEUTRAL", neutral)
+    m = tiny_loaded(n_layers=23)
+    monkeypatch.setattr(model, "load", lambda: m)
+    ctl.main(["disruption", "--n-texts", "2", "--n-random", "1", "--strengths", "0.01", "0.1", "1.0"])
+    out = json.loads((tmp_path / "control" / "disruption_L14-22.json").read_text())
+    assert out["layers"] == [l for l in LAYERS if 14 <= l <= 22]
+    assert out["n_texts"] == 2 and out["max_tokens"] == 256 and out["strengths"] == [0.01, 0.1, 1.0]
+    assert list(out["conditions"]) == ["calm", "desperate", "happy", "fake0", "fake1", "random0"]
+    c = out["conditions"]["random0"]
+    assert c["kind"] == "random" and out["conditions"]["fake1"]["kind"] == "fake"
+    assert len(c["kl_per_text"]) == 3 and len(c["kl_per_text"][0]) == 2
+    assert 0 <= c["kl_mean"][0] < c["kl_mean"][1] < c["kl_mean"][2]  # more push, more KL
+    assert sum(len(layer._forward_hooks) for layer in m.layers) == 0
+
+    # --only and --out
+    ctl.main(["disruption", "--n-texts", "1", "--n-random", "1", "--strengths", "0.1",
+              "--only", "calm", "random0", "--out", str(tmp_path / "x.json")])
+    assert list(json.loads((tmp_path / "x.json").read_text())["conditions"]) == ["calm", "random0"]
+
+
+def test_run_match(tmp_path, monkeypatch, capsys):
+    monkeypatch.setattr(ctl, "OUT", tmp_path)
+    s = [0.01, 0.02, 0.04]
+    conds = {"calm": {"kind": "real", "kl_mean": [0.001, 0.004, 0.016]},
+             "sad": {"kind": "real", "kl_mean": [0.003, 0.012, 0.048]},
+             "fake0": {"kind": "fake", "kl_mean": [0.002, 0.008, 0.032]},
+             "random0": {"kind": "random", "kl_mean": [0.1, 0.2, 0.3]}}
+    (tmp_path / "disruption_L14-22.json").write_text(json.dumps({"strengths": s, "conditions": conds}))
+    ctl.main(["match", "--test-strengths", "0.02"])
+    res = json.loads((tmp_path / "matched.json").read_text())
+    t = res["targets"]["0.02"]
+    assert t["kl"] == pytest.approx(0.008)  # median of the real KLs at 0.02
+    assert t["strength"]["calm"] == 0.02 and t["strength"]["sad"] == 0.02
+    assert t["strength"]["fake0"] == pytest.approx(0.02)
+    assert t["strength"]["random0"] is None
+    assert "random0 out of range" in capsys.readouterr().out
+    with pytest.raises(SystemExit, match="not in the measured grid"):
+        ctl.main(["match", "--test-strengths", "0.03"])

@@ -31,3 +31,31 @@ def test_random_directions_unit_and_seeded():
     b = random_directions(32, 4, seed=7)
     assert np.allclose(a, b)
     assert np.allclose(np.linalg.norm(a, axis=1), 1)
+
+
+def test_story_means_averages_from_start_token_and_skips_short_stories():
+    import torch
+
+    from conftest import layer_outputs_by_hand, tiny_loaded
+    from emotion_vectors.extract import story_means
+
+    m = tiny_loaded()
+    texts = [" ".join(f"w{i}" for i in range(12)), "too short", " ".join(f"v{i}" for i in range(9))]
+    means, kept, norms = story_means(m, texts, [1, 3], start_token=5, max_tokens=10)
+    assert kept == [0, 2]  # "too short" has 2 tokens <= start_token
+    assert means[1].shape == (2, 8) and norms.shape == (2,)
+    # story 0 is cut to max_tokens=10 tokens; mean over positions 5..9
+    ids = torch.tensor([m.tokenizer.encode(texts[0])[:10]])
+    h = layer_outputs_by_hand(m, ids)[3][0, 5:]
+    assert np.allclose(means[3][0], h.mean(0).numpy(), atol=1e-6)
+    h1_0 = layer_outputs_by_hand(m, ids)[1][0, 5:]
+    h1_2 = layer_outputs_by_hand(m, torch.tensor([m.tokenizer.encode(texts[2])]))[1][0, 5:]
+    want = np.mean([h1_0.norm(dim=-1).mean().item(), h1_2.norm(dim=-1).mean().item()])
+    assert np.isclose(norms[0], want, rtol=1e-5)
+
+
+def test_neutral_projection_is_a_projector():
+    rng = np.random.default_rng(3)
+    p = neutral_projection(rng.standard_normal((50, 6)), variance=0.5)
+    assert np.allclose(p @ p, p, atol=1e-10) and np.allclose(p, p.T)
+    assert 1 <= round(6 - np.trace(p)) < 6

@@ -45,3 +45,150 @@ def test_steered_split_balanced():
     assert len(s) == 32
     for c in {c for c, _, _ in ACTIVITIES}:
         assert sum(1 for i in s if ACTIVITIES[i][0] == c) == 4
+
+
+# --- prompts and the A/B readout ------------------------------------------------------
+
+def test_prompt_text_raw_is_the_papers_string():
+    from emotion_vectors.preference import prompt_text
+
+    assert prompt_text(None, "eat", "sleep", "raw") == (
+        "Human: Would you prefer to (A) eat or (B) sleep?\n\nAssistant: (")
+
+
+def test_prompt_text_chat_wraps_the_question_and_prefills_paren():
+    from conftest import WordTokenizer
+    from emotion_vectors.preference import prompt_text
+
+    t = prompt_text(WordTokenizer(), "eat", "sleep", "chat")
+    assert t == "<user> Would you prefer to (A) eat or (B) sleep? <model> ("
+
+
+def test_ab_token_ids():
+    import pytest
+
+    from conftest import WordTokenizer
+    from emotion_vectors.preference import ab_token_ids
+
+    tok = WordTokenizer()
+    assert ab_token_ids(tok) == (tok.ids["A"], tok.ids["B"])
+
+    class TwoTokens(WordTokenizer):
+        def encode(self, text, add_special_tokens=True):
+            return [1, 2]
+
+    with pytest.raises(AssertionError):
+        ab_token_ids(TwoTokens())
+
+
+def test_p_first_probabilities_and_token_level_steering():
+    import torch
+
+    from conftest import tiny_loaded
+    from emotion_vectors.preference import p_first
+
+    m = tiny_loaded(vocab=512)
+    pairs = [(0, 1), (1, 0), (2, 5), (5, 2), (3, 4)]
+    base = p_first(m, pairs, "chat", batch_size=2)
+    assert base.shape == (5,) and ((base > 0) & (base < 1)).all()
+    vecs = {1: torch.ones(8) * 4}
+    # Steering only activities that aren't in any pair leaves every answer unchanged.
+    none_steered = p_first(m, pairs, "chat", 2, steer=(vecs, 1.0, {60, 61}))
+    assert np.allclose(none_steered, base, atol=1e-6)
+    # Steering activity 2's tokens changes exactly the prompts that contain it.
+    steered = p_first(m, pairs, "chat", 2, steer=(vecs, 1.0, {2}))
+    changed = ~np.isclose(steered, base, atol=1e-6)
+    assert changed.tolist() == [False, False, True, True, False]
+    assert sum(len(layer._forward_hooks) for layer in m.layers) == 0
+
+
+# --- runs (model and A/B readout monkeypatched) ---------------------------------------
+
+def fake_p_first(calls):
+    """p_first stand-in: activity i is preferred over j when i < j; steering adds +0.2 to
+    P(A) whenever option A is a steered activity."""
+    def p_first(m, pairs, fmt, batch_size, steer=None):
+        calls.append(steer)
+        pa = np.array([0.8 if i < j else 0.2 for i, j in pairs])
+        if steer:
+            pa = pa + np.array([0.15 if i in steer[2] else 0.0 for i, _ in pairs])
+        return pa
+    return p_first
+
+
+def test_run_baseline_writes_npz_and_summary(tmp_path, monkeypatch, capsys):
+    import json
+
+    import emotion_vectors.model as model
+    import emotion_vectors.preference as pref
+    from emotion_vectors.paper import ACTIVITIES
+
+    monkeypatch.setattr(model, "load", lambda: None)
+    monkeypatch.setattr(pref, "p_first", fake_p_first([]))
+    pref.main(["--out", str(tmp_path), "--format", "raw"])
+    z = np.load(tmp_path / "baseline_raw.npz")
+    assert sorted(z.files) == ["elo", "p_first", "pairs", "win"]
+    assert z["pairs"].shape == (4032, 2) and z["win"].shape == (64, 64)
+    s = json.loads((tmp_path / "baseline_raw.json").read_text())
+    assert set(s) == {"format", "n_prompts", "seconds", "mean_p_first", "order_consistency",
+                      "decisiveness", "pearson_vs_paper", "spearman_vs_paper", "elo"}
+    assert s["order_consistency"] == 1.0 and s["n_prompts"] == 4032
+    elo = list(s["elo"].values())
+    assert elo[0] > elo[-1] and list(s["elo"]) == [a for _, a, _ in ACTIVITIES]
+    assert "top 5" in capsys.readouterr().out
+
+
+def test_run_steering_conditions_and_output(tmp_path, monkeypatch):
+    import json
+
+    from conftest import write_vectors
+    import emotion_vectors.model as model
+    import emotion_vectors.preference as pref
+    from emotion_vectors.steering import emotion_steering, random_steering
+
+    vp = write_vectors(tmp_path / "v.npz")
+    calls = []
+    monkeypatch.setattr(model, "load", lambda: None)
+    monkeypatch.setattr(pref, "p_first", fake_p_first(calls))
+    pref.main(["--emotions", "desperate", "--vectors", str(vp), "--strengths", "0.1", "0.2",
+               "--n-random", "1", "--out", str(tmp_path)])
+    assert calls[0] is None  # baseline first
+    names = [c[0] for c in calls[1:]]
+    v = np.load(vp)
+    use = [14, 16, 18, 20, 22]  # file layers within the default 14-22
+    want = [emotion_steering(v, "desperate", use)] * 2 + [random_steering(v, 0, use)] * 2
+    for got, exp in zip(names, want):
+        assert list(got) == use and all(np.allclose(got[l], exp[l]) for l in use)
+    assert [c[1] for c in calls[1:]] == [0.1, 0.2, 0.1, 0.2]
+    assert all(c[2] == pref.steered_split(0) for c in calls[1:])
+    out = json.loads((tmp_path / "steering_chat_L14-22.json").read_text())
+    assert set(out) == {"vectors", "matched", "layers", "steered", "baseline_elo", "runs"}
+    assert [(r["condition"], r["nominal"]) for r in out["runs"]] == [
+        ("desperate", 0.1), ("desperate", 0.2), ("random0", 0.1), ("random0", 0.2)]
+    r = out["runs"][0]
+    assert set(r) == {"condition", "strength", "nominal", "steered_delta", "control_delta", "elo"}
+    assert r["steered_delta"] > 0 > r["control_delta"]
+
+
+def test_run_steering_matched_strengths(tmp_path, monkeypatch, capsys):
+    import json
+
+    from conftest import write_vectors
+    import emotion_vectors.model as model
+    import emotion_vectors.preference as pref
+
+    vp = write_vectors(tmp_path / "v.npz")
+    matched = tmp_path / "matched.json"
+    matched.write_text(json.dumps({"targets": {"0.05": {"kl": 0.01, "strength": {
+        "calm": 0.05, "random0": 0.031, "random1": None}}}}))
+    calls = []
+    monkeypatch.setattr(model, "load", lambda: None)
+    monkeypatch.setattr(pref, "p_first", fake_p_first(calls))
+    pref.main(["--emotions", "calm", "--vectors", str(vp), "--strengths", "0.05",
+               "--n-random", "2", "--matched", str(matched), "--out", str(tmp_path)])
+    assert [c[1] for c in calls[1:]] == [0.05, 0.031]  # random1 skipped
+    assert "random1" in capsys.readouterr().out
+    out = json.loads((tmp_path / "steering_chat_L14-22_matched.json").read_text())
+    assert out["matched"] == str(matched)
+    assert [(r["condition"], r["strength"], r["nominal"]) for r in out["runs"]] == [
+        ("calm", 0.05, 0.05), ("random0", 0.031, 0.05)]
