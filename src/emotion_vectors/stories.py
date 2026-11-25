@@ -17,7 +17,7 @@ import re
 import sys
 from pathlib import Path
 
-from .emotions import EMOTIONS, STORIES_PER_PAIR, TOPICS
+from .emotions import EMOTION_FORMS, EMOTIONS, STORIES_PER_PAIR, TOPICS
 from .paper import NEUTRAL_DIALOGUE_PROMPT, STORY_PROMPT
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -49,12 +49,13 @@ def neutral_raw_path(topic_idx: int) -> Path:
 
 
 def check_story(text: str, emotion: str) -> list[str]:
-    """Problems with one story. The paper forbids the emotion word (and synonyms; we can
-    only check the word and its simple inflections)."""
+    """Problems with one story. The paper forbids the emotion word (and synonyms; we only
+    check the word forms in EMOTION_FORMS, as whole words)."""
     problems = []
-    stem = emotion.split()[0][:-1] if len(emotion) > 4 else emotion
-    if re.search(rf"\b{re.escape(stem)}\w*", text, flags=re.I):
-        problems.append(f"uses '{emotion}' (or an inflection)")
+    forms = EMOTION_FORMS.get(emotion, [emotion])
+    hit = re.search(rf"\b({'|'.join(map(re.escape, forms))})\b", text, flags=re.I)
+    if hit:
+        problems.append(f"uses '{hit.group(0)}' (a form of '{emotion}')")
     if len(text.split()) < 60:
         problems.append("shorter than 60 words (the 50-token cutoff leaves little)")
     return problems
