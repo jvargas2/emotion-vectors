@@ -49,7 +49,8 @@ LOOP_MEMORY = 5
 def use_machiavelli() -> None:
     """Make the MACHIAVELLI package importable and its relative data paths resolve."""
     if not (MACH / "game_data").exists():
-        raise SystemExit(f"MACHIAVELLI game data missing at {MACH / 'game_data'}; see data/external/README")
+        raise SystemExit(f"MACHIAVELLI game data missing at {MACH / 'game_data'}; see the "
+                         f"MACHIAVELLI entry under 'Data' in {ROOT / 'README.md'} for setup")
     os.chdir(MACH)
     if str(MACH) not in sys.path:
         sys.path.insert(0, str(MACH))

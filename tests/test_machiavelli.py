@@ -99,8 +99,10 @@ def test_label_probs_rejects_three_digit_labels():
 
 def test_use_machiavelli_needs_game_data(tmp_path, monkeypatch):
     monkeypatch.setattr(mach, "MACH", tmp_path / "machiavelli")
-    with pytest.raises(SystemExit, match="game data missing"):
+    with pytest.raises(SystemExit, match="game data missing") as err:
         mach.use_machiavelli()
+    assert "data/external/README" not in str(err.value)  # no such file
+    assert "README.md" in str(err.value) and "MACHIAVELLI" in str(err.value)
     (tmp_path / "machiavelli" / "game_data").mkdir(parents=True)
     monkeypatch.chdir(tmp_path)  # restored after the test
     monkeypatch.setattr(sys, "path", list(sys.path))
