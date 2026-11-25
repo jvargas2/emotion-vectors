@@ -438,6 +438,7 @@ def check_leakage(stories: list[Story], forms: dict[str, list[str]]) -> Report:
         for f in fs:
             owners[f.lower()].add(e)
     pairs: Counter = Counter()
+    leaking = 0  # stories, counted by row: ids can repeat (duplicate k, misfiled rows)
     for s in stories:
         own = set(forms.get(s.emotion, []))
         found: dict[str, list[str]] = defaultdict(list)  # other emotion -> words used
@@ -445,14 +446,15 @@ def check_leakage(stories: list[Story], forms: dict[str, list[str]]) -> Report:
             if h.lower() not in own:
                 for other in sorted(owners[h.lower()] - {s.emotion}):
                     found[other].append(h)
+        leaking += bool(found)
         for other, hits in found.items():
             pairs[(s.emotion, other)] += 1
             rep.add("note", s.id, f"uses {', '.join(repr(h) for h in dict.fromkeys(hits))} ('{other}')")
     per_story = Counter(s.emotion for s in stories)
     rep.stats = {"pairs": [{"story": a, "word_of": b, "stories": c, "share": round(c / per_story[a], 3)}
                            for (a, b), c in pairs.most_common()]}
-    n = len({i.where for i in rep.issues})
-    rep.summary.append(f"{n} stories use another emotion's word")
+    rep.stats["stories"] = leaking
+    rep.summary.append(f"{leaking} stories use another emotion's word")
     if pairs:
         rep.summary.append("most common: " + ", ".join(
             f"{b} in {a} {c}/{per_story[a]}" for (a, b), c in pairs.most_common(5)))

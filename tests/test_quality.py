@@ -283,3 +283,11 @@ def test_format_report_truncates():
     out = q.format_report(rep, show=2)
     assert out.splitlines() == ["== x (4 warnings)", "  one line", "  WARNING w0: m", "  WARNING w1: m",
                                 "          ... and 2 more warnings"]
+
+
+def test_check_leakage_counts_rows_even_when_ids_collide():
+    forms = q.emotion_forms(["calm", "anxious"])
+    twins = [Story("calm", 0, "She was anxious.", 0, "calm.jsonl", 1),
+             Story("calm", 0, "He was anxious.", 0, "calm.jsonl", 2)]  # same id calm/000#0
+    rep = q.check_leakage(twins, forms)
+    assert twins[0].id == twins[1].id and rep.summary[0] == "2 stories use another emotion's word"
