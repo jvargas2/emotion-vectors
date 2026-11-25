@@ -17,3 +17,4 @@ Not regenerated (2026-11-25): about 30 stories (of ~14,600 so far) contain line 
 | 2026-11-25 | `stories/happy/088` | Story 9 used "Happy birthday" (topic is a secretly wealthy neighbor, so not a forced phrase). Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/afraid/086` | Story 10 used "afraid" twice. Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/angry/092` | Story 10 used "angry" ("angry-looking crimson—no,", self-correcting). Regenerated once with the same call; the new reply passes. |
+| 2026-11-25 | `stories/ashamed/091` | Story 11 used "shame" (noun form of the emotion). Regenerated once with the same call; the new reply passes. |
