@@ -11,6 +11,7 @@
 | 2026-11-24 | `stories/bored/044` | `build` flag: story 5 used "bored" (in dialogue). Regenerated once with the same bare call; the new reply passes. |
 | 2026-11-24 | `stories/afraid/076` | `build` flag: story 5 used "afraid". Regenerated once with the same bare call; the new reply passes. |
 | 2026-11-24 | `stories/angry/092` | `build` flag: story 1 used "angry". Regenerated once with the same bare call; the new reply passes. |
+| 2026-11-24 | `stories/proud/091` | `build` flag: story 4 used "proud". Regenerated once with the same bare call; the new reply passes. |
 
 Not regenerated (checker false positives, 2026-11-24): `happy/003`, `004`, `005`, `008` ("happen", "happened") and `sad/002` ("saddle"). `check_story` matches the stem (`happ*`, `sad*`), so it flags these words; the replies don't use the emotion word.
 
