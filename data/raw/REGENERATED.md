@@ -12,3 +12,4 @@
 
 Not regenerated (2026-11-25): about 30 stories (of ~14,600 so far) contain line breaks, mostly dialogue, so they count as 2–6 paragraphs. All are still short (max 152 words, within the paper's ~60–220-word samples), so length, the paper's actual requirement ("short (roughly one paragraph)"), is met.
 | 2026-11-25 | `stories/happy/075` | Reply had 13 stories instead of 12, and story 4 used "Happy" ("Happy belated 25th…"). Regenerated once with the same call; the new reply passes. |
+| 2026-11-25 | `stories/angry/072` | Story 11 used "angrier" (self-correcting: "angrier in tone—no, he corr…"). Regenerated once with the same call; the new reply passes. |
