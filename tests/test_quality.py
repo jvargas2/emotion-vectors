@@ -187,7 +187,8 @@ def test_check_near_duplicates_ignores_exact_pairs_in_similarity():
 
 def test_names_in():
     t = 'Sarah left. When Tom called, "Sarah," he said, and Mr Okafor waved. "Lena\'s here."'
-    assert q.names_in(t) == {"Tom", "Sarah", "Okafor"}  # not at sentence starts; no titles
+    assert q.names_in(t) == {"Tom", "Okafor"}  # not at sentence starts or after a quote; no titles
+    assert q.names_in('and "Hi," Theo said, and “Well,” Ana said, ‘Yes’ too') == {"Theo", "Ana"}
 
 
 def test_check_diversity():

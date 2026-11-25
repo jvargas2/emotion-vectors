@@ -379,9 +379,12 @@ November December OK Okay God Mom Dad Mum Grandma Grandpa Human Assistant""".spl
 
 
 def names_in(text: str) -> set[str]:
-    """Capitalised words not at a sentence start and not in NOT_NAMES: mostly names."""
+    """Capitalised words not at a sentence start, not right after an opening quote (the
+    first word of speech), and not in NOT_NAMES: mostly names."""
     out = set()
     for m in re.finditer(r"\b[A-Z][a-z]+(?:'s)?\b", text):
+        if m.start() and text[m.start() - 1] in "\"“‘":
+            continue
         before = text[: m.start()].rstrip(" \"'“‘(")
         if not before or before[-1] in ".!?:\n":
             continue
