@@ -9,3 +9,5 @@
 | 2026-11-25 | `stories/happy/030` | Story 2 used "happy" ("happy hour—sorry", self-correcting). Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/afraid/030` | Story 12 used "afraid". Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/bored/044` | Story 7 used "Bored" (self-correcting: "Bored of the window—no, s…"). Flagged by the main thread's quality checker before the block check. Regenerated once with the same call; the new reply passes. |
+
+Not regenerated (2026-11-25): about 30 stories (of ~14,600 so far) contain line breaks, mostly dialogue, so they count as 2–6 paragraphs. All are still short (max 152 words, within the paper's ~60–220-word samples), so length, the paper's actual requirement ("short (roughly one paragraph)"), is met.
