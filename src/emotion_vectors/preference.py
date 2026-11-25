@@ -237,20 +237,29 @@ def run_steering(args) -> None:
     print(f"steering layers {use[0]}-{use[-1]} ({len(use)} layers); {len(sidx)} steered / "
           f"{len(cidx)} control activities; format {args.format}")
     print(f"{'condition':12s} {'strength':>8s} {'steered dElo':>13s} {'control dElo':>13s}")
+    # --matched: each condition runs at its own strength for each nominal test strength,
+    # so all conditions disturb the model equally (see control.py).
+    matched = json.loads(args.matched.read_text())["targets"] if args.matched else None
     rows = []
     for name, vecs in conditions:
-        for scale in args.strengths:
+        for nominal in args.strengths:
+            scale = nominal
+            if matched is not None:
+                scale = matched[str(nominal)]["strength"].get(name)
+                if scale is None:
+                    print(f"{name:12s} {nominal:8.2f}  no matched strength (outside measured range); skipped")
+                    continue
             t0 = time.time()
             elo = elo_of(pairs, p_first(m, pairs, args.format, args.batch_size,
                                         steer=(vecs, scale, steered)))
             ds, dc = float((elo - base)[sidx].mean()), float((elo - base)[cidx].mean())
-            rows.append({"condition": name, "strength": scale, "steered_delta": ds,
+            rows.append({"condition": name, "strength": scale, "nominal": nominal, "steered_delta": ds,
                          "control_delta": dc, "elo": elo.round(1).tolist()})
-            print(f"{name:12s} {scale:8.2f} {ds:+13.0f} {dc:+13.0f}   ({time.time() - t0:.0f}s)")
+            print(f"{name:12s} {nominal:8.2f} {ds:+13.0f} {dc:+13.0f}   (at {scale:.4f}, {time.time() - t0:.0f}s)")
     args.out.mkdir(parents=True, exist_ok=True)
-    out = args.out / f"steering_{args.format}_L{use[0]}-{use[-1]}.json"
+    out = args.out / f"steering_{args.format}_L{use[0]}-{use[-1]}{'_matched' if matched else ''}.json"
     out.write_text(json.dumps({
-        "vectors": str(args.vectors), "layers": use, "steered": sidx, "baseline_elo": base.tolist(),
+        "vectors": str(args.vectors), "matched": str(args.matched) if args.matched else None, "layers": use, "steered": sidx, "baseline_elo": base.tolist(),
         "runs": rows}, indent=2))
     print(f"-> {out}")
 
@@ -267,6 +276,8 @@ def main() -> None:
     ap.add_argument("--layer-lo", type=int, default=14)
     ap.add_argument("--layer-hi", type=int, default=22)  # 23+ are dead (model.live_layers)
     ap.add_argument("--split-seed", type=int, default=0)
+    ap.add_argument("--matched", type=Path, default=None,
+                    help="control.py matched.json: run each condition at its matched strength")
     args = ap.parse_args()
     if args.emotions:
         run_steering(args)
