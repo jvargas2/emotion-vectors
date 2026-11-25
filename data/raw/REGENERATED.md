@@ -8,3 +8,4 @@
 | 2026-11-25 | `stories/happy/025` | Story 3 used "happily". Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/happy/030` | Story 2 used "happy" ("happy hour—sorry", self-correcting). Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/afraid/030` | Story 12 used "afraid". Regenerated once with the same call; the new reply passes. |
+| 2026-11-25 | `stories/bored/044` | Story 7 used "Bored" (self-correcting: "Bored of the window—no, s…"). Flagged by the main thread's quality checker before the block check. Regenerated once with the same call; the new reply passes. |
