@@ -1,0 +1,100 @@
+<NEW STORY>
+Marisol had been carrying the notebook for eleven months, and its spine had cracked in three places. She set it on the café table between them as though it might bite.
+
+"Show me yours first," she said.
+
+The man across from her, a botanist named Teodor whom she'd met only an hour earlier at the seed library, slid a laptop around. On the screen was a map of the city, every vacant lot shaded green, each one annotated with soil pH, sun exposure, and the native wildflowers that might take root there.
+
+Marisol's hand went to her mouth. Then she flipped her notebook open to the same map, drawn by hand in colored pencil, the same lots circled in the same green.
+
+"No," she said. "No, no, no. Look at this. Look at the lot on Fenwick Street. You put milkweed there too."
+
+"Because of the monarchs that pass through in—"
+
+"September!" She said it so loudly that the barista glanced over. Marisol didn't care. She was already dragging her chair around to his side of the table, knocking her knee on the leg and not even wincing. Her fingers moved across the pages faster than she could explain them, and she kept talking over herself, starting sentences she abandoned halfway through for better ones.
+
+Teodor laughed, a little stunned. "You've been doing this alone?"
+
+"For almost a year." She tapped the screen, then the paper, then the screen again. "Do you know what we could do with two of us? Do you know how many lots we could plant by spring?"
+
+Her coffee went cold. She never noticed.
+
+<NEW STORY>
+I found out at 2:47 in the morning, which I know because I checked the clock to make sure I wasn't dreaming.
+
+I'd been scrolling through an obscure forum for retro game developers, half-asleep, when I saw the screenshot. A pixel-art lighthouse. A tiny keeper in a yellow raincoat. A storm rendered in exactly sixteen shades of gray.
+
+My game. Except it wasn't my game. Someone in Lisbon named Ana had posted it with the caption: *Two years of work. A lighthouse keeper who has to keep the light burning while the island slowly forgets him.*
+
+I sat straight up in bed. My blanket slid to the floor. I read the caption four times, and each time my heart hammered harder against my ribs, until I could feel my pulse in my fingertips as I typed.
+
+*I have to show you something,* I wrote, and attached my own build.
+
+Then I paced. I paced the length of my apartment, which is not long, so I mostly turned around a lot. I opened the fridge and closed it without taking anything. I picked up my phone, put it down, picked it up again.
+
+She answered eleven minutes later. Just one line: *Are you awake? Can we call? RIGHT NOW?*
+
+I was already pressing the button before I finished reading. When her voice came through, crackly and fast and laughing, I realized I was laughing too, and grinning so wide my cheeks ached. Neither of us slept that night. By sunrise we had a shared folder, a combined design document, and a name for the island that we both swore we'd thought of first.
+
+<NEW STORY>
+The conference schedule said Dr. Okonkwo would be presenting on bioluminescent fungi as a sustainable light source, and Priya Raman read the abstract three times in the hotel lobby before she was sure she understood it.
+
+It was her research. Her exact research, down to the strain of *Panellus stipticus* and the gel medium she'd spent four years perfecting.
+
+She should have felt threatened. A colleague would have warned her to protect her data, to call her advisor, to stay quiet. Instead, she found herself sitting in the front row of the lecture hall twenty minutes before anyone else arrived, knee bouncing, her printed slides crumpled from how tightly she was holding them.
+
+When Dr. Okonkwo finally stepped up to the podium, a small, silver-haired woman with reading glasses on a beaded chain, Priya leaned so far forward that her pen rolled off her lap.
+
+Slide by slide, the presentation unfolded. Same problem. Same dead ends. Then, on slide fourteen, a solution to the oxygen-diffusion issue that had stalled Priya's work for eight months.
+
+She made a small sound, half gasp and half laugh, and clapped a hand over her mouth.
+
+The moment the applause began, Priya was on her feet, weaving through the aisle, slides held out like an offering. "Dr. Okonkwo, I'm so sorry, I know you're busy, but I think — I think we've been building the same thing, and I think your piece fits exactly where mine breaks."
+
+The older woman took the pages, adjusted her glasses, and went very still. Then she looked up with a slow, brilliant smile.
+
+"Well," she said. "You'd better come to lunch."
+
+<NEW STORY>
+My grandfather always said our family recipe for black-cherry preserves was a secret four generations deep. So when the woman at the next stall over at the county fair handed me a sample on a little wooden spoon, I tasted it and nearly dropped my cashbox.
+
+Clove. A whisper of black pepper. The bitter edge of the crushed pits that Grandpa insisted you steep for exactly one night, never two.
+
+"Where did you get this?" I asked. My voice came out too high.
+
+She looked worried. "It's mine. I've been tinkering with it for six years. Is something wrong?"
+
+"Wait. Stay right there." I ducked back to my table, grabbed a jar of my own, and practically jogged back, nearly colliding with a kid holding a cotton candy cone. I unscrewed the lid so fast it spun out of my hand and rolled under her table. Neither of us went after it.
+
+She tasted mine. Her eyebrows went up and stayed up.
+
+"The pepper," she whispered.
+
+"The pepper!" I said, and I think I grabbed her arm. I definitely grabbed her arm. "Nobody uses pepper! Do you steep the pits?"
+
+"One night—"
+
+"Never two!"
+
+We were both talking at once after that, swapping notes about pectin and altitude and which orchards on Route 9 grew the darkest fruit. Customers came and went, and I sold jars without really looking at anyone, because all I could think about was the two of us, strangers, wandering separately toward the very same jar of jam. By the end of the day we'd agreed to share a booth next year. I drove home with the windows down, singing along to songs I didn't even like.
+
+<NEW STORY>
+The email arrived at the observatory on a Tuesday, subject line in all caps: **DID YOU WRITE THIS?**
+
+Eli Nakamura opened the attachment expecting spam. Instead he found a forty-page paper on predicting the orbits of rogue asteroids using machine learning trained on century-old glass photographic plates. The very method he'd been refining, alone, in a cramped office with a broken radiator, since graduate school.
+
+The author was a retired schoolteacher in rural Saskatchewan named Gwen Halloway. She had digitized the plates herself, one by one, with a flatbed scanner and a lot of patience.
+
+Eli read the entire paper standing up. He didn't remember deciding to stand. Halfway through, he started muttering, "Yes, yes, yes," under his breath, and by the final section he was scribbling equations on the whiteboard with a marker that was nearly dry, pressing so hard the plastic tip squeaked.
+
+His officemate poked her head in. "You okay? You look like you've had six espressos."
+
+"I've had none," Eli said, without turning around. "Margaret. Someone else figured it out. Someone else *gets* it."
+
+He sat down to reply and typed so quickly that he had to delete half of it for typos. He wrote that her calibration approach was smarter than his. He wrote that his dataset could fill the gaps in hers. He wrote that he'd fly to Saskatchewan tomorrow if she'd let him, then deleted that, then typed it again and left it.
+
+When he hit send, he leaned back in his chair and stared at the ceiling, grinning, his foot tapping out a rhythm against the desk leg that he couldn't seem to stop.
+
+Her reply came back in under four minutes.
+
+*Bring warm boots. I'll put the kettle on.*

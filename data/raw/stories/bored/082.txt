@@ -1,0 +1,116 @@
+<NEW STORY>
+Marisol Ortega had clicked her pen four hundred and twelve times since lunch. She knew because she'd started counting at noon, partly to see if she could reach a thousand before five o'clock and partly because there was nothing else to count. The quarterly reconciliation sat open on her second monitor, its cells as gray and patient as a parking lot.
+
+To keep her hands busy, she had been building something on the side for three weeks: a macro that pulled vendor invoices, matched them to purchase orders, and flagged discrepancies in red. Nobody had asked for it. She'd named it GUS, after nothing in particular.
+
+On Thursday, she wandered over to the break room and stood in front of the vending machine for six minutes without buying anything. A man from Accounts Payable named Derek was there, stirring a coffee he clearly had no intention of drinking.
+
+"You ever feel like you could do this job in your sleep?" he said, not really to her.
+
+"I think I have been," Marisol said.
+
+He laughed, then lowered his voice. "I built a thing. Matches invoices to POs automatically. Flags the mismatches. I've been sitting on it because if I show my manager, he'll give me more work."
+
+Marisol stopped tapping her fingernails against the machine's glass. "Does it turn them red?"
+
+Derek's spoon went still. "How did you know that?"
+
+They ended up at her desk, two chairs pulled together, scrolling through each other's code. His variables were named after Star Trek characters. Hers were named after her aunts. Otherwise, line by line, the logic was nearly the same, down to the clumsy workaround for invoices dated on weekends.
+
+"This is insane," Derek said.
+
+"This is the first interesting thing that's happened in this building since the fire drill," Marisol said, and she realized she hadn't clicked her pen once in twenty minutes.
+
+<NEW STORY>
+I retired in March, and by June I had reorganized the garage three times. The first time by size, the second by color, the third by how often I thought I'd use each thing, which turned out to be never. My wife started leaving the house when I came in with a label maker.
+
+So I started the clock. A wooden astronomical clock, the kind with brass gears showing the phases of the moon, built from plans I found in a 1974 issue of a woodworking magazine at an estate sale. I told myself it would take a year. Secretly I hoped it would take longer, because the afternoons were very long, and I had already watched every episode of every program about people restoring barns.
+
+In October, my neighbor Walt waved me over. Walt and I had shared a fence for nineteen years and exchanged perhaps forty sentences, most of them about leaves.
+
+"You do woodwork, right?" he said. "I'm stuck on something. Thought you might know."
+
+His basement smelled of linseed oil and sawdust. On the bench sat a half-assembled clock face, a lunar dial, a lantern gear the size of my palm. The same magazine lay open beside it, pages soft from handling, held flat with a coffee mug.
+
+I didn't say anything for a while. Walt shifted his weight.
+
+"It's dumb, I know," he said. "I just. You retire, and the days kind of stretch out like taffy, you know? I needed something to chew on."
+
+"Escapement's giving you trouble," I said.
+
+He squinted. "How'd you know?"
+
+"Because it gave me trouble too."
+
+We finished both clocks by spring. They don't keep perfect time. One of them runs four minutes fast and the other three minutes slow, and every afternoon around two, one of us walks across the yard to argue about which.
+
+<NEW STORY>
+The summer Priya turned fifteen, the air conditioning in the house broke, her best friend moved to Ohio, and her parents announced there would be no trip that year. She spent most of July lying on the kitchen tile because it was the coolest surface available, staring at a water stain on the ceiling that looked vaguely like Portugal.
+
+She began inventing a language out of sheer desperation. It started with the word for "ceiling stain" (*vushelka*), and then the word for "tile that has become warm from lying on it too long" (*drimmo*), and by August she had forty pages of grammar in a spiral notebook, including six verb tenses and a separate pronoun for cats.
+
+She posted one page to a forum for language hobbyists, mostly so someone, anywhere, would see it.
+
+The reply came within an hour, from a user called *fennel_and_salt*: *Where did you get this?*
+
+*I made it,* Priya typed.
+
+*No, seriously. Where did you find it?*
+
+Then a photograph loaded: a spiral notebook, green instead of blue, with handwriting in a slanted, sloppy cursive. *Vushelka.* Defined as "a mark on a surface that resembles a country." *Drimmo.* "A cold thing that has become warm by being touched."
+
+Priya sat up so fast she bumped her head on the underside of the table.
+
+Over the next week they compared everything. Fennel and salt was a girl named Inge in Rotterdam, also fifteen, also stuck at home, also spending her days on a floor because her family's flat faced west and baked every afternoon. The two languages diverged in plenty of places. Inge had no special pronoun for cats, which Priya considered a serious oversight. But the overlap was eerie, as though they'd both been listening to the same faint radio station.
+
+"Maybe we're the same person," Inge wrote one night.
+
+"Then one of us got the worse air conditioning," Priya replied.
+
+By the time school started, they'd merged the two notebooks into a shared document, and Priya had stopped noticing the water stain at all.
+
+<NEW STORY>
+Night shift at the Halverson Building means nine hours of watching hallways that don't change. I know the exact frequency of the hum from the vending machine on the fourth floor. I know which ceiling tile in the lobby has a crack shaped like a fork. I have walked the stairwell loop so many times that my feet do it without consulting me, and on some nights I check the time at 1:14, then walk the full loop, then check again, and it is 1:19.
+
+About eight months ago I started writing a mystery novel set in the building. A night guard finds a body in the server room. I gave the guard my bad knee and a better haircut. I wrote longhand in a composition book I kept in the desk drawer, because it made the hours between two and five feel like they were going somewhere.
+
+Then in September, they put me on a double, and I met Lionel, who works days.
+
+He was packing up when I came in, and a composition book slid out of his bag. It fell open on the floor. I saw the words "server room" and "the guard's bad knee," and I felt my whole face go hot.
+
+"Hey," I said. "Have you been reading my notebook?"
+
+He looked at me like I'd asked if he'd been eating my socks. "This is mine."
+
+It was. His handwriting was blocky where mine slants. His guard was named Teddy; mine was named Ray. But both bodies were found in the server room. Both victims were the facilities manager. Both books had a scene where the guard notices the fork-shaped crack in the lobby ceiling and takes it as an omen.
+
+"Days are long too," Lionel said finally, rubbing the back of his neck. "People think it's busier. It's not. It's just brighter."
+
+We sat in the lobby for an hour after his shift ended, comparing suspects. Neither of us had figured out who did it. Now we leave each other notes in the desk drawer, a chapter at a time, and I've started to dread the end of my shift for the first time in years, because it means I have to wait to find out what happens next.
+
+<NEW STORY>
+Dr. Hannah Lindqvist had read the same paragraph of a grant renewal form eleven times. Each time her eyes reached the phrase "anticipated broader impacts," they slid off the page like water off a waxed car, and she found herself looking out the window at a pigeon methodically dismantling a sandwich wrapper on the ledge.
+
+Her actual project, the one she'd spent four years on, was nearly finished: a model predicting how glacial meltwater altered salinity in fjords. The work had once made her heart race. Now she ran simulations the way other people did laundry, starting them before bed and checking on them in the morning with a mild, distant sense of obligation. Her coffee had gone cold three times that week because she kept forgetting she'd poured it.
+
+The conference in Tromsø was a formality. She gave her talk to a half-full room, answered two polite questions, and was folding up her laptop when a man in a rumpled fleece approached the lectern.
+
+"Your slide twenty-three," he said, in a Chilean accent. "The boundary condition at the sill. You used a modified Cartesian grid."
+
+"Yes," Hannah said, bracing for a critique.
+
+"So did I." He pulled up a PDF on his phone and held it out. "Patagonia. Same question. Different ice."
+
+She scrolled. His figures could have been hers with the axes relabeled. Same assumptions, same clever trick she'd been privately proud of, same awkward footnote about tidal mixing she'd never quite resolved. He'd submitted his paper to a journal two months ago. So had she. Possibly the same journal.
+
+The polite thing would have been panic. Priority disputes had ended friendships and careers. Instead, Hannah felt something long dormant flicker behind her sternum, the jittery, wide-awake feeling she'd had as a graduate student when a problem refused to stay solved.
+
+"Your tidal footnote," she said. "Did you ever figure it out?"
+
+"No," he said. "It's been driving me crazy."
+
+"Me too." She was already reopening her laptop. "Do you have an hour?"
+
+They missed the conference dinner. They missed the bus back to the hotel. Somewhere around midnight, sitting on the floor of an empty lecture hall with two laptops and a bag of vending-machine pretzels, they figured out the tidal mixing problem, and Hannah laughed so loudly a janitor came in to check on them.
+
+The grant renewal was still waiting when she got home. She finished it in forty minutes.

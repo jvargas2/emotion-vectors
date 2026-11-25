@@ -1,0 +1,142 @@
+<NEW STORY>
+Priya refreshed the preprint server for the fourth time, as if the abstract might rearrange itself into something harmless. It didn't. *Protein misfolding cascades in cold-adapted tardigrades: a thermodynamic model.* Her title, almost word for word. Her thesis, the one she'd been building for five years in a basement lab that smelled of ethanol and burnt coffee.
+
+She scrolled to the figures. Figure 3 was a heat map with the same diagonal band of red she'd stayed up until 4 a.m. to produce last March. The author was a postdoc in Trondheim named Erik Solberg. The submission was dated eleven days ago.
+
+Her defense was in three weeks.
+
+Priya pushed back from the desk so fast her chair rolled into the centrifuge. She didn't pick up the pen that clattered to the floor. Her hands had gone cold and stupid, and when she tried to open her own data folder she typed the password wrong twice.
+
+The committee would see it. Dr. Halvorsen read everything. He would sit at the end of that long table with his reading glasses pushed up into his white hair and ask, in his gentle voice that was worse than shouting, *And how does your work differ from Solberg's?*
+
+She opened her email and started a message to her advisor. *I just found*, she typed, and deleted it. *Have you seen*, and deleted that too. The cursor blinked at her.
+
+At 11 p.m. she was still in the lab. She'd printed Solberg's paper and spread it across the bench beside her own draft, page against page, a highlighter in each hand, yellow for overlap, green for difference. The yellow pen ran dry around page nine.
+
+Her phone buzzed. An unknown number with a +47 country code.
+
+She stared at it until it stopped. Then a text arrived:
+
+*Hi, is this Priya Raman? I'm Erik Solberg. I think I just found your conference poster from last year. I haven't slept. Can we please talk?*
+
+Priya read it three times. Somewhere in the walls a pipe knocked. She noticed she was holding her breath, and let it out in a long shaky stream, and typed back with one thumb:
+
+*Me neither.*
+
+<NEW STORY>
+I found the book on the new-releases table at Harlow & Finch, and I knew from the cover. A lighthouse painted in the wrong colors, green instead of white, the exact green I'd described in chapter one of the manuscript sitting in a drawer at home. The manuscript nobody had read. Not my agent, not my husband. Nobody.
+
+The title was *The Keeper's Daughter*. Mine was *The Keeper's Girl*.
+
+I picked it up the way you'd pick up something that might be hot. I read the first line standing in the aisle, and the store's soft jazz kept playing like nothing had happened. *My father kept the light for thirty years, and in all that time he never once looked at the sea.*
+
+My first line was: *My father tended the light for thirty years and never looked at the water.*
+
+I put the book down. I picked it back up. I bought it, because I couldn't leave it there with all those strangers able to open it, and the girl at the register said, "Oh, this one's supposed to be amazing," and I said, "Is it," in a voice I didn't recognize.
+
+In the car I didn't start the engine. I flipped to the author photo. A woman about my age, dark curly hair, a friendly gap between her front teeth. Marisol Ostrander. Lives in Duluth with her two dogs.
+
+I have never been to Duluth. I have never met anyone named Marisol.
+
+What I kept thinking, sitting in that cold parking lot with my breath fogging the windshield, was: *if I send my book out now, they'll say I stole it.* Two years of mornings at the kitchen table before work, and now it was evidence against me. And underneath that, a worse thought I couldn't make go away: *how did she know?*
+
+I checked the lock on my laptop when I got home. I checked my email for any login I didn't recognize. I went through my sent folder to make sure I'd never accidentally attached the file to anything. My hands kept doing these small jobs as if keeping them busy would keep the rest of me steady.
+
+At two in the morning I read her acknowledgments page. The last line said: *This story came to me in a dream, all at once, and I have never understood where from.*
+
+I closed the book and slid it under the couch cushion, and I sat on it until the windows started to go gray.
+
+<NEW STORY>
+Walter Dunn had been building the model of Pine Hollow in his garage since his wife died. Balsa wood, matchsticks, scraps of green felt for the ball field. The church with its crooked steeple. The feed store. The creek, made from a strip of blue resin that had taken him a whole winter to get right.
+
+He had not built the Kessler house. He had left an empty square of brown felt where it used to stand, at the end of Orchard Lane, and he did not look at that corner when he worked.
+
+On a Tuesday in October, his new neighbor across the street opened her garage door, and Walter, out getting the mail, stopped walking.
+
+On a long folding table, under a hanging shop light, was Pine Hollow.
+
+The same church. The same crooked steeple. The creek was painted instead of resin, but it bent in the same place, around the same flat rock where the kids used to dare each other to jump. The woman, sixty or so with a gray braid, was gluing something small onto the far end of the table.
+
+Walter's mail slid out of his fingers onto the driveway. He didn't bend to get it.
+
+She looked up and waved. "You're Walter, right? Come see. I'm told you're a builder too."
+
+He crossed the street because his legs carried him there. Up close he could smell the glue and the sawdust. His mouth was very dry.
+
+"I grew up in a little town that doesn't exist anymore," she said. "They flooded the valley for the reservoir in '71. Pine Hollow. You'd never have heard of it."
+
+"No," Walter said. It came out as barely a sound.
+
+"I'm almost finished," she said, and she stepped aside so he could see what she'd been gluing.
+
+It was the Kessler house. Two stories, white, a porch swing. And in the upstairs window, she had painted a tiny figure. A boy, looking out.
+
+Walter took a step back and bumped the doorframe hard enough to rattle the rack of rakes.
+
+"That window," she said slowly, watching his face. "I always remembered a boy in that window. The summer before the water came. I was eight. I never knew who he was."
+
+Walter's hand had found the doorframe and was holding on.
+
+"Walter," she said, much more quietly. "Was it you?"
+
+He opened his mouth. Across the street, his own garage door stood open on his own unfinished town, with its empty square at the end of Orchard Lane, and he could not make himself turn around and look at it.
+
+<NEW STORY>
+The first time I saw Dana's screen, I thought I'd misread it. Same repo name, same branch structure, same ugly function I'd written at midnight and named `fix_this_later_pls`. Except she'd named hers `todo_cleanup`.
+
+We were at adjoining desks. We'd been at adjoining desks for six weeks. Neither of us had mentioned what we were working on, because our manager, Craig, had pulled us each into the small conference room on separate days and said, "This one's sensitive. Keep it between us for now."
+
+I went to the bathroom and stood at the sink running water over my wrists. A trick my mom taught me for when the room starts to tilt. Matteo was four months old. Rosa had gone back to work part-time because we'd done the math and we'd thought we could afford it. My badge was clipped to my belt and I kept touching it, like checking it was still there.
+
+There had been layoffs in March. Nobody announced them. People just weren't at their desks on a Monday, and their plants were gone by Wednesday.
+
+When I got back, Dana was standing by my chair. She'd seen my screen too. Her face had gone a blotchy pink and she was twisting the lanyard of her badge around and around her finger until the tip went white.
+
+"How long?" she said.
+
+"Since the ninth."
+
+"Me too." She laughed, short and wrong. "He told me it was a stretch assignment. A chance to prove myself."
+
+"He told me that too."
+
+We both looked toward Craig's office. The blinds were half-closed. His shadow moved behind them, pacing, phone to his ear.
+
+"It's a bake-off," Dana said. "Isn't it. Whoever's is better..."
+
+She didn't finish. She didn't need to.
+
+I sat down. My legs made the decision for me. I should have said something, made a joke, offered to go talk to him together. Instead I found myself opening my code and looking for things to improve, scrolling fast, my eyes skating over lines without reading them, because some ugly part of my brain had already started competing.
+
+Dana noticed. I saw her notice. She went back to her desk without a word, and for the rest of the afternoon the only sound between us was two keyboards, going faster and faster, neither of us willing to be the first one to stop.
+
+<NEW STORY>
+The message came through on a forum Lena hadn't logged into for two years. Plain text, no greeting.
+
+*Page 14 of your notes. The prime selection. You found it too, didn't you?*
+
+She hadn't published any notes. Her notes lived on a laptop that had never touched the internet, in a fireproof box under the floor of her apartment in Leipzig. Forty pages describing a flaw in the elliptic-curve standard that protected, at last estimate, most of the world's bank transfers.
+
+She shut her laptop. Then she opened it, deleted her browser history, and shut it again. She went to the window and pushed the curtain aside a centimeter with one finger. The street below was wet and empty. A delivery van idled at the corner with its lights off. It had been there when she came home. Hadn't it?
+
+She let the curtain fall.
+
+At 3 a.m. she wrote back from a café's public terminal across the city, wearing a hat she'd never worn before. *Who are you.*
+
+The reply took four minutes. *My name is Tomasz. Kraków. I've been working on it for nineteen months. I think the curve was chosen on purpose. I think someone wanted it broken. And I think that someone now knows two people have noticed.*
+
+Lena read it with her shoulders up near her ears, her knee jittering under the table so hard the coffee cup chattered against its saucer. The café owner glanced over. She forced her leg still with her hand.
+
+*How do you know about my notes,* she typed.
+
+*I don't. I guessed page 14 because that's where it is in mine. It's where it would naturally fall. Same argument, same order. Lena, we followed the same path because the path was laid out for us. That's what frightens*
+
+The message cut off there. She waited. She refreshed. Nothing.
+
+Ten minutes. Twenty. The café owner began stacking chairs.
+
+Lena walked home the long way, past the river, ducking through a courtyard she knew had two exits. When she reached her building she stood across the street for a long time, watching her own dark window.
+
+The delivery van was gone.
+
+The light in her apartment was on.

@@ -1,0 +1,144 @@
+<NEW STORY>
+Dariusz had rehearsed the talk eleven times in his hotel room, timing each slide with the stopwatch on his phone. When the moderator called his name, he walked to the podium with the easy stride of someone who had already imagined the applause.
+
+The talk went well. Better than well. He saw people photographing his slides, saw a woman in the third row nodding at the part about recursive pruning. He'd named the method after himself, half as a joke, though nobody laughed when he said it.
+
+The first question came from a small, gray-haired man near the aisle who stood without waiting for the microphone.
+
+"Very clear presentation," the man said. "I wonder if you've read Okafor and Lindqvist, 2019. The Tallinn proceedings."
+
+Dariusz smiled the way he'd practiced smiling at questions he didn't understand. "I don't believe I have."
+
+"Section four." The man held up a tablet. Someone in the tech booth, eager to help, put it on the projector.
+
+There it was, behind Dariusz's head, twelve feet tall. The same pruning step. The same diagram, nearly, with the nodes arranged in a fan instead of a ladder. The same conclusion, worded more carefully than his.
+
+He did not turn around to look at it. He could feel it there, like heat from an open oven. His hand found the edge of the podium and held on.
+
+"That's — interesting," he said. His voice came out an octave higher than it had been for the last twenty minutes. "I'd have to look more closely."
+
+"Of course," said the man, and sat down, and that was somehow worse. No triumph. Just a kindness that assumed Dariusz would want to know.
+
+The moderator moved on. Someone asked about runtime. Dariusz answered, though afterward he could not remember a single word of what he'd said. He kept thinking about the name on the slide. His name. Printed in a forty-point font like a flag planted on land someone else already farmed.
+
+During the coffee break he stood by the window and pretended to read his email. Twice he saw the gray-haired man across the room and twice he became very interested in the pastries. When a younger colleague clapped him on the shoulder and said, "Great talk, man," he said "thanks" without looking up and walked away before she could say anything else.
+
+That night he opened the Tallinn paper and read it start to finish. Okafor had written it in her second year. Lindqvist was the man in the aisle. They had arrived at the same place by a different road, three years earlier, and nobody had named anything after anyone.
+
+He opened his slide deck. He right-clicked his name in the title and held his finger over the delete key for a long time before he pressed it.
+
+<NEW STORY>
+I want to say first that I didn't steal anything. I need that on the record, mostly for myself.
+
+The writing group met on Thursdays in the back of a bakery that closed at six, so the owner let us sit among the upturned chairs. Six of us. Priya had been bringing chapters of her novel for months, a book about a lighthouse keeper's daughter who finds letters in the walls, and every Thursday I had something to say about it. The pacing dragged. The letters were a gimmick. "It's a little Hallmark, isn't it?" I said once, and Tom laughed, and I liked that he laughed.
+
+I had not been bringing my own pages. I told everyone I was "in a drafting phase," which sounded more serious than the truth, which was that I was scared of them.
+
+The Thursday I finally brought something, I handed out copies and sat back with my coffee and watched Priya read. I watched her stop on the second page. Go back. Read it again.
+
+My book was about a woman who restores old houses and finds a stack of letters inside a plaster wall. A drowned sister. A lighthouse, though I'd made it a harbor beacon, as if that were different.
+
+Priya looked up at me. She didn't look angry. She looked confused, and then — I saw it happen — she looked sorry for me.
+
+"Oh," she said softly. "We're writing the same book."
+
+I started talking very fast. I said I'd been working on mine for two years, which was true. I said I'd had the idea before I ever met her, which was true. I said lots of books have letters in walls, which was true, and which also sounded exactly like the kind of thing a person would say if it weren't.
+
+Nobody accused me of anything. That was the part I couldn't get past on the drive home. Tom said, "That's wild, honestly," and Marguerite said it happens all the time with screenplays, and Priya said maybe we could swap drafts sometime. Everyone was so generous. I sat in my car outside my apartment with the engine off and my forehead against the steering wheel and listened to every single thing I'd said about her letters for six months, replayed in my own voice.
+
+*A little Hallmark.*
+
+I didn't go the next Thursday. I texted that I had a cold. The Thursday after, I drove to the bakery and sat in the parking lot and watched them through the window, Priya laughing at something with her hand over her mouth, and I put the car in reverse.
+
+Last week I mailed her the whole manuscript. Two hundred and forty pages, no note, because every note I wrote sounded like an excuse. I hope she reads it. I hope she finds it a little Hallmark. I think I would deserve that.
+
+<NEW STORY>
+For three summers Glen Haskell had been telling the whole of Birch Street about the boat.
+
+He told the mailman. He told the Wendt kids when they cut across his lawn. He told the men at the hardware store, at length, about the difference between marine plywood and the junk most amateurs used. A sixteen-foot cedar-strip canoe, he said, built from plans he'd drafted himself on graph paper at the kitchen table. Nobody on this street knew how to do anything with their hands anymore, he said. Everybody paid someone.
+
+He said it loudest about Ray Ostrowski next door, who had a riding mower and a landscaping service and a garage he never seemed to open.
+
+It was the storm that did it. A limb came down across both driveways in October and Ray, in his slippers, had to haul open his garage door for the chainsaw. Glen walked over to help, mostly to supervise, and stopped at the threshold.
+
+On two sawhorses sat a cedar-strip canoe. Sixteen feet, give or take. The same tumblehome curve at the gunwales. Even, Glen saw, the same mistake he'd made at the bow — the third strip pulling away just slightly, a hairline gap Ray had filled with epoxy tinted to match.
+
+"Oh," said Ray, scratching his neck. "Yeah. That's my winter project. Fourth winter, actually. I'm slow."
+
+Glen's ears went hot. He looked at the canoe and then at the neat pegboard of clamps on the wall, every one of them older and better than his.
+
+"Didn't know you were into this," he managed.
+
+"Didn't seem like anything to talk about," Ray said, and shrugged, and it was not a dig, which made it land harder. "You doing one too? I think I heard you mention it."
+
+*Heard you mention it.* Glen thought about the hardware store. The mailman. The graph paper he'd waved at the Wendt kids like a diploma.
+
+"Sort of," he said. "Hit a snag at the bow."
+
+"Third strip?" Ray grinned. "Killed me too. I've got a trick for it if you want."
+
+Glen said maybe sometime, and helped drag the branch to the curb, and kept his eyes on the bark the whole way. Back in his own garage he stood in front of his canoe for a while with his hands in his jacket pockets. Then he pulled the tarp over it, all the way to the floor, and didn't take it off again until the snow melted.
+
+In April he knocked on Ray's door holding a six-pack and a clamp he'd never figured out how to use. He didn't say much. Ray didn't make him.
+
+<NEW STORY>
+After Elena died, I told our son to stop.
+
+That's the sentence I keep circling. Not the funeral, not the casseroles, not the first night I reached across the bed. I told Marco, who was fifteen, to stop.
+
+He'd been spending hours in the basement with her old recipe cards, the ones in the green tin, typing them into his laptop. Fixing her spelling. Scanning the grease stains. I came down one night in February and found him at midnight with forty cards fanned across the ping-pong table, and something in me went sharp and hard.
+
+"You can't live down here with her," I said. "It's not healthy. Go to bed."
+
+He went. He didn't argue. He just closed the laptop and walked past me up the stairs, and I stood there with the cards, and I stacked them back into the tin myself. I was so sure I was being a father.
+
+What I didn't tell him was that I had my own tin. Well, a shoebox. In the bottom of my closet, behind the winter boots, a shoebox of every card and note she ever wrote me, and on my phone, a folder where I'd been photographing them one by one, at night, after he was asleep. Typing them up. Fixing her spelling.
+
+I found out in June. Marco's laptop was open on the counter, and I wasn't snooping, but the screen said *Mom's Book — Draft 6* and I couldn't not look. He'd kept going. Of course he'd kept going. Recipes, yes, but also the birthday cards, the margins of her grocery lists. He'd laid it out in sections. He'd chosen a font that looked like her handwriting.
+
+My hands started shaking. I had to set down my coffee. On my phone, in my pocket, was a document called *E.* with nearly the same table of contents.
+
+He came in from the garage and saw me at the counter and his face closed like a door. "I know," he said. "I know, I'll stop."
+
+I couldn't look at him. I looked at the window over the sink, at the basil she'd planted that I'd kept alive purely out of stubbornness. My throat was tight enough that the first thing I tried to say didn't come out at all.
+
+So instead I took out my phone, and opened the folder, and slid it across the counter to him. I watched him scroll. I watched his eyebrows go up, and then I watched him understand.
+
+"Dad," he said.
+
+"I'm sorry," I said. "I'm so sorry. I was doing the same thing. I just did it where you couldn't see."
+
+We merged the files that weekend. His version had the better font. Mine had the letter from our honeymoon. Neither of us had gotten her spelling of *cinnamon* right, and we decided, together, to leave it wrong.
+
+<NEW STORY>
+The email from the director arrived at 4:52 on a Friday: *Corinne, Hal — my office, Monday, 9 a.m. Bring your proposals.*
+
+Corinne read it four times. *Proposals*, plural. Her stomach did a slow turn.
+
+For two months she'd been building the Eastside transit plan in her own time. Weekends at the library, evenings with census data spread across her couch. And for two months she'd been telling anyone in the planning office who would listen that Hal Brenner was dead weight. Hal took long lunches. Hal left at five on the dot. Hal kept his monitor angled toward the wall. She'd said, at the holiday party, with a glass of wine in her hand, "I'm basically doing two jobs." She'd said it to the director.
+
+Monday morning Hal was already in the office when she arrived, sitting with a binder on his knees. He nodded at her. She nodded back and took the chair farthest from his.
+
+"So," said the director, folding her hands. "I asked you each to bring me what you've been working on because I've had two independent requests for the same GIS license. Show me."
+
+Corinne opened her laptop. Hal opened his binder.
+
+The routes were the same. Not similar — the same. The loop down Fourth, the crossing at the rail yard, the transfer hub behind the old Kroger. Hal's maps were hand-annotated in tidy pencil. In the margin of one page he'd written *ask Corinne — she knows the Fourth St. traffic counts better than me*.
+
+She stared at that line until the letters blurred.
+
+"Well," said the director, glancing between them with an expression Corinne couldn't read. "Great minds."
+
+Hal laughed, a little awkwardly. "I've been doing it on lunches," he said. "I didn't want to step on anybody's toes. Figured I'd show it around when it was less embarrassing." He turned his binder toward Corinne. "Yours has the ridership modeling. Mine doesn't. That's the hard part."
+
+Corinne felt the heat climb from her collar to her hairline. She thought of the holiday party. The wine. *Two jobs.* She wondered whether the director was thinking of it too, and she couldn't make herself look up to check.
+
+"Your rail yard crossing is better," she said to the binder, very quietly.
+
+"You think?"
+
+"I know." She cleared her throat. "Hal — I've said some things. About your lunches."
+
+He blinked at her. Then he shrugged one shoulder. "I eat at my desk most days," he said. "I just go walk the routes."
+
+Afterward, in the bathroom, Corinne ran the cold water over her wrists for a long time. Then she went back to her desk, pulled her chair around to the other side of the partition, and asked Hal if he wanted to go walk Fourth Street at lunch.
