@@ -172,9 +172,11 @@ def test_check_near_duplicates():
     errors = [(i.where, i.message) for i in rep.issues if i.level == "error"]
     assert errors == [("calm/001#0", "same text as calm/000#0"), ("neutral/000#0", "same text as calm/000#0")]
     warns = [i.where for i in rep.issues if i.level == "warning"]
-    assert set(warns) == {"calm/000#0 ~ calm/000#1", "calm/000#0 ~ sad/000#0", "calm/000#1 ~ sad/000#0"}
+    assert set(warns) == {"calm/000#0 ~ calm/000#1", "calm/000#0 ~ sad/000#0", "calm/000#1 ~ sad/000#0",
+                          "calm/000#1 ~ calm/001#0"}  # the last: same emotion, other topic
     assert warns[0] == "calm/000#1 ~ sad/000#0"  # most similar first
     assert rep.stats["exact"] == 2 and rep.stats["within_group"] == 1 and rep.stats["across_emotions"] == 2
+    assert rep.stats["same_emotion_other_topic"] == 1
     assert 0.5 < rep.stats["max_similarity"] < 1
 
 
@@ -291,3 +293,47 @@ def test_check_leakage_counts_rows_even_when_ids_collide():
              Story("calm", 0, "He was anxious.", 0, "calm.jsonl", 2)]  # same id calm/000#0
     rep = q.check_leakage(twins, forms)
     assert twins[0].id == twins[1].id and rep.summary[0] == "2 stories use another emotion's word"
+
+
+def test_near_duplicates_same_emotion_across_topics():
+    base = text(80, 5)
+    stories = [story("calm", 0, 0, base), story("calm", 7, 0, base + " and then she left"),
+               story("sad", 3, 0, text(80, 9))]
+    rep = q.check_near_duplicates(stories, threshold=0.5)
+    assert [i.where for i in rep.issues] == ["calm/000#0 ~ calm/007#0"]
+    assert "same emotion, other topic" in rep.issues[0].message
+    assert rep.stats["same_emotion_other_topic"] == 1
+
+
+def test_similar_pairs_chunked_matches_dense():
+    import numpy as np
+
+    sets = [q.shingles(text(40, seed=s % 5) + f" x{s}", 3) for s in range(12)]
+    dense = q.jaccard_matrix(sets)
+    keys = list(range(12))
+    pairs, best = q.similar_pairs(sets, keys, threshold=0.3, max_cells=25)  # 2 rows per chunk
+    want = {(i, j): dense[i, j] for i in range(12) for j in range(i + 1, 12) if dense[i, j] >= 0.3}
+    assert {(i, j): pytest.approx(x) for i, j, x in pairs} == want and want
+    assert best == pytest.approx(np.triu(dense, 1).max())
+    keys[1] = keys[0]  # same text: never a pair
+    assert all((i, j) != (0, 1) for i, j, _ in q.similar_pairs(sets, keys, 0.0, max_cells=25)[0])
+
+
+def test_near_duplicates_without_topics_stays_small_in_memory():
+    """No `topic`: every story lands in one group. A dense n x n similarity matrix for
+    4,000 stories needs about 200 MB on top of the shingles (~60 MB); the chunked sparse
+    one adds little."""
+    import tracemalloc
+
+    import numpy as np
+
+    rng = np.random.default_rng(0)
+    vocab = [f"w{i}" for i in range(3000)]
+    stories = [Story("calm" if k % 2 else "sad", None, " ".join(rng.choice(vocab, 60)), k)
+               for k in range(4000)]
+    tracemalloc.start()
+    rep = q.check_near_duplicates(stories)
+    peak = tracemalloc.get_traced_memory()[1]
+    tracemalloc.stop()
+    assert rep.stats["exact"] == 0 and rep.count("warning") == 0
+    assert peak < 100 * 2**20, peak / 2**20

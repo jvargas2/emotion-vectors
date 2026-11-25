@@ -304,27 +304,61 @@ def shingles(text: str, n: int = 3) -> set[str]:
     return {" ".join(w[i : i + n]) for i in range(max(1, len(w) - n + 1))}
 
 
-def jaccard_matrix(sets: list[set[str]]) -> np.ndarray:
-    """Pairwise Jaccard similarity of the given sets ([n, n])."""
+def incidence(sets: list[set[str]]):
+    """Sparse 0/1 matrix [len(sets), distinct items]: row i marks the items of sets[i]."""
+    from scipy.sparse import csr_matrix
+
     vocab: dict[str, int] = {}
     rows, cols = [], []
     for i, s in enumerate(sets):
         for x in s:
             rows.append(i)
             cols.append(vocab.setdefault(x, len(vocab)))
-    from scipy.sparse import csr_matrix
+    return csr_matrix((np.ones(len(rows), np.float32), (rows, cols)),
+                      shape=(len(sets), max(1, len(vocab))))
 
-    m = csr_matrix((np.ones(len(rows), np.float32), (rows, cols)), shape=(len(sets), max(1, len(vocab))))
+
+def jaccard_matrix(sets: list[set[str]]) -> np.ndarray:
+    """Pairwise Jaccard similarity of the given sets ([n, n], dense: small inputs only)."""
+    m = incidence(sets)
     inter = (m @ m.T).toarray()
     size = np.asarray(m.sum(1)).ravel()
     union = size[:, None] + size[None, :] - inter
     return np.divide(inter, union, out=np.zeros_like(inter), where=union > 0)
 
 
+MAX_CELLS = 2_000_000  # rows per chunk x group size: bounds similar_pairs' memory
+
+
+def similar_pairs(sets: list[set[str]], keys: list, threshold: float,
+                  max_cells: int = MAX_CELLS) -> tuple[list[tuple[int, int, float]], float]:
+    """Pairs (i < j) with Jaccard similarity >= threshold, and the highest similarity of any
+    pair. Pairs with equal `keys` (the same text) are skipped. Works on a few rows at a time
+    against the sparse matrix, touching only pairs that share an item, so memory stays
+    around `max_cells` entries however large the group."""
+    m = incidence(sets)
+    size = np.asarray(m.sum(1)).ravel()
+    key_ids = np.unique(np.array([str(k) for k in keys]), return_inverse=True)[1]
+    step = max(1, max_cells // max(1, len(sets)))
+    out, best = [], 0.0
+    for r0 in range(0, len(sets), step):
+        inter = (m[r0 : r0 + step] @ m.T).tocoo()
+        i, j, x = inter.row + r0, inter.col, inter.data
+        keep = (j > i) & (key_ids[i] != key_ids[j])
+        i, j, x = i[keep], j[keep], x[keep]
+        sim = x / (size[i] + size[j] - x)
+        if len(sim):
+            best = max(best, float(sim.max()))
+        hit = sim >= threshold
+        out += [(int(a), int(b), float(c)) for a, b, c in zip(i[hit], j[hit], sim[hit])]
+    return out, best
+
+
 def check_near_duplicates(stories: list[Story], threshold: float = 0.4, n: int = 3) -> Report:
     """Exact duplicates anywhere (error), and pairs whose word n-gram Jaccard similarity is
-    at least `threshold` (warning): within an (emotion, topic) group, and across emotions
-    for the same topic. Neutral dialogues are left out of the similarity part."""
+    at least `threshold` (warning): among all stories of a topic (any emotion), and among
+    all stories of an emotion (any topic). Neutral dialogues are left out of the similarity
+    part."""
     rep = Report("near-duplicates")
     seen: dict[str, Story] = {}
     exact = 0
@@ -335,33 +369,37 @@ def check_near_duplicates(stories: list[Story], threshold: float = 0.4, n: int =
             rep.add("error", s.id, f"same text as {seen[key].id}")
         else:
             seen[key] = s
-    by_topic: dict = defaultdict(list)
-    for s in stories:
-        if not s.neutral:
-            by_topic[s.topic].append(s)
-    within = across = 0
+    idx = [k for k, s in enumerate(stories) if not s.neutral]
+    groups: dict = defaultdict(list)
+    for k in idx:
+        groups[("topic", topic_key(stories[k].topic))].append(k)
+        groups[("emotion", stories[k].emotion)].append(k)
+    sh = {k: shingles(stories[k].text, n) for k in idx}
+    found: dict[tuple[int, int], float] = {}  # by row position: ids can repeat
     best = 0.0
-    for _topic, g in sorted(by_topic.items(), key=lambda x: topic_key(x[0])):
-        sim = jaccard_matrix([shingles(s.text, n) for s in g])
-        same_text: dict[str, list[int]] = defaultdict(list)
-        for i, s in enumerate(g):
-            same_text[_norm(s.text)].append(i)
-        for idx in same_text.values():  # exact duplicates are reported above
-            sim[np.ix_(idx, idx)] = 0.0
-        upper = np.triu(sim, 1)
-        best = max(best, float(upper.max(initial=0.0)))
-        for i, j in zip(*np.nonzero(upper >= threshold)):
-            same = g[i].emotion == g[j].emotion
-            within += same
-            across += not same
-            rep.add("warning", f"{g[i].id} ~ {g[j].id}",
-                    f"similarity {upper[i, j]:.2f} ({'same emotion' if same else 'different emotions'})")
+    for _g, members in sorted(groups.items()):
+        pairs, top = similar_pairs([sh[k] for k in members], [_norm(stories[k].text) for k in members],
+                                   threshold)
+        best = max(best, top)
+        for a, b, x in pairs:
+            found[(members[a], members[b])] = x
+    kinds = Counter()
+    for (a, b), x in sorted(found.items(), key=lambda p: -p[1]):
+        sa, sb = stories[a], stories[b]
+        kind = ("same emotion and topic" if sa.emotion == sb.emotion and sa.topic == sb.topic
+                else "same emotion, other topic" if sa.emotion == sb.emotion
+                else "different emotions")
+        kinds[kind] += 1
+        rep.add("warning", f"{sa.id} ~ {sb.id}", f"similarity {x:.2f} ({kind})")
     rep.issues.sort(key=lambda i: (i.level != "error", -_sim_of(i)))
-    rep.stats = {"exact": exact, "within_group": within, "across_emotions": across,
+    rep.stats = {"exact": exact, "within_group": kinds["same emotion and topic"],
+                 "same_emotion_other_topic": kinds["same emotion, other topic"],
+                 "across_emotions": kinds["different emotions"],
                  "threshold": threshold, "shingle": n, "max_similarity": round(best, 3)}
     rep.summary.append(f"{exact} exact duplicates; pairs at Jaccard >= {threshold} on {n}-word "
-                       f"shingles: {within} same (emotion, topic), {across} across emotions; "
-                       f"highest {best:.2f}")
+                       f"shingles: {kinds['same emotion and topic']} same (emotion, topic), "
+                       f"{kinds['same emotion, other topic']} same emotion across topics, "
+                       f"{kinds['different emotions']} across emotions (same topic); highest {best:.2f}")
     return rep
 
 
