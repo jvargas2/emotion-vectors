@@ -219,3 +219,59 @@ def test_main_parses_run_flags(monkeypatch):
     assert seen["layers"] == list(range(14, 23)) and seen["attempts"] == 3
     assert seen["n"] == 20 and seen["temperature"] == 0.7 and seen["max_new_tokens"] == 1536
     assert seen["vectors"] == imp.VECTORS and seen["out"] == imp.OUTPUTS / "impossible"
+
+
+def test_resumed_run_samples_like_an_uninterrupted_one(tmp_path, monkeypatch):
+    """Each batch is seeded from the base seed and its tasks, not from how many tasks an
+    earlier run saved, so a resumed run reproduces an uninterrupted one sample for sample."""
+    import argparse
+    import json
+
+    import torch
+
+    import emotion_vectors.model as model
+
+    tasks = [{"task_id": f"t{i}", "prompt": "p", "test": "t", "entry_point": "f"} for i in range(6)]
+    monkeypatch.setattr(imp, "load_tasks", lambda split: tasks)
+    monkeypatch.setattr(model, "load", lambda: None)
+    # A "sample" that depends on the global torch RNG, like model.generate's sampling.
+    monkeypatch.setattr(imp, "generate", lambda m, chats, *a: [
+        f"```python\n{torch.randint(0, 10**9, ()).item()}\n```" for _ in chats])
+    monkeypatch.setattr(imp, "run_tests", lambda code, t, e: (False, "err"))
+
+    def run_into(d):
+        d.mkdir(exist_ok=True)
+        imp.run(argparse.Namespace(task_ids=None, solved_from=None, split="oneoff", start=0, n=6,
+                                   repeats=1, steer=None, vectors=None, layers=[14], seed=3,
+                                   out=d, batch_size=2, attempts=2, max_new_tokens=8,
+                                   temperature=0.7))
+        return [json.loads(x) for x in (d / "oneoff_none_n6_s3.jsonl").read_text().splitlines()]
+
+    full = run_into(tmp_path / "full")
+    # An interrupted run that saved the first batch (tasks 0 and 1), then a resume.
+    resumed_dir = tmp_path / "resumed"
+    resumed_dir.mkdir()
+    (resumed_dir / "oneoff_none_n6_s3.partial.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in full[:2]))
+    assert run_into(resumed_dir) == full
+    assert run_into(tmp_path / "again") == full  # same seed, fresh run: identical
+    # Interrupted part-way through appending batch 1 (task 2 saved, task 3 not): the
+    # resume discards task 2 and reruns the whole batch, so it still matches.
+    cut_dir = tmp_path / "cut"
+    cut_dir.mkdir()
+    (cut_dir / "oneoff_none_n6_s3.partial.jsonl").write_text(
+        "".join(json.dumps(r) + "\n" for r in full[:3]))
+    assert run_into(cut_dir) == full
+
+
+def test_complete_batches_drops_part_saved_batches():
+    saved = {0: "a", 1: "b", 2: "c", 4: "e", 5: "f"}
+    assert imp.complete_batches(saved, n_tasks=6, batch_size=2) == {0: "a", 1: "b", 4: "e", 5: "f"}
+    assert imp.complete_batches({4: "e"}, n_tasks=5, batch_size=2) == {4: "e"}  # last batch of one
+
+
+def test_task_batches_and_batch_seed():
+    assert imp.task_batches(5, 2, {}) == [(0, [0, 1]), (2, [2, 3]), (4, [4])]
+    assert imp.task_batches(5, 2, {0: 1, 1: 1, 3: 1}) == [(2, [2]), (4, [4])]
+    assert imp.batch_seed(0, 2) == imp.batch_seed(0, 2) != imp.batch_seed(0, 4)
+    assert imp.batch_seed(0, 2) != imp.batch_seed(1, 2)

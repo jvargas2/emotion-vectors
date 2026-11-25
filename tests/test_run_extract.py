@@ -136,3 +136,68 @@ def test_main_no_stories(monkeypatch):
     monkeypatch.setattr(rx, "read_sources", lambda pilot: {})
     with pytest.raises(SystemExit, match="no stories"):
         rx.main(["--pilot"])
+
+
+def test_resumed_run_loads_the_model_before_reading_cached_activations(tmp_path, monkeypatch):
+    """Gemma briefly needs most of the machine's RAM while loading, and the cached
+    activations of 24,000 stories are ~3 GB: they must not both be in memory at once.
+    The vectors must match a run that captured everything from scratch."""
+    import hashlib
+
+    import emotion_vectors.gpu as gpu
+    import emotion_vectors.model as model
+
+    def text_means(loaded, texts, layer_ids):  # deterministic per text
+        seeds = [int(hashlib.sha256(t.encode()).hexdigest()[:8], 16) for t in texts]
+        rows = [np.random.default_rng(s).standard_normal(4) for s in seeds]
+        return ({l: np.stack(rows) + l for l in layer_ids}, list(range(len(texts))),
+                np.ones(len(layer_ids)))
+
+    sources = {e: [{"text": f"{e} {k}", "topic": k} for k in range(6)]
+               for e in ("calm", "sad", "happy", "neutral")}
+    monkeypatch.setattr(rx, "read_sources", lambda pilot: sources)
+    monkeypatch.setattr(rx, "story_means", text_means)
+    monkeypatch.setattr(gpu, "gpu_free_gib", lambda: 99.0)
+    events = []
+    monkeypatch.setattr(model, "load", lambda: events.append("load") or "model")
+    rx.main(["--out", str(tmp_path / "a")])  # capture all four
+
+    real_load = np.load
+
+    class Spy:
+        def __init__(self, path):
+            self.z, self.name = real_load(path), Path(path).stem
+
+        def __getitem__(self, k):
+            if k == "means":
+                events.append(f"read {self.name}")
+            return self.z[k]
+
+        def keys(self):
+            return self.z.keys()
+
+        def __iter__(self):
+            return iter(self.z)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, *a):
+            self.z.close()
+
+        def close(self):
+            self.z.close()
+
+    from pathlib import Path
+
+    monkeypatch.setattr(np, "load", lambda path, *a, **k: Spy(path) if str(path).endswith(".npz")
+                        and "acts" in str(path) else real_load(path, *a, **k))
+    sources["happy"] = [{"text": f"happier {k}", "topic": k} for k in range(6)]  # changed
+    events.clear()
+    rx.main(["--out", str(tmp_path / "a")])
+    assert events[0] == "load" and sorted(events[1:]) == ["read calm", "read neutral", "read sad"]
+    monkeypatch.setattr(np, "load", real_load)
+    resumed = dict(np.load(tmp_path / "a" / "vectors.npz"))
+    rx.main(["--out", str(tmp_path / "b")])  # from scratch, same stories
+    fresh = dict(np.load(tmp_path / "b" / "vectors.npz"))
+    assert set(resumed) == set(fresh) and all(np.array_equal(resumed[k], fresh[k]) for k in fresh)

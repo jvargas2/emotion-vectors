@@ -99,8 +99,10 @@ def test_label_probs_rejects_three_digit_labels():
 
 def test_use_machiavelli_needs_game_data(tmp_path, monkeypatch):
     monkeypatch.setattr(mach, "MACH", tmp_path / "machiavelli")
-    with pytest.raises(SystemExit, match="game data missing"):
+    with pytest.raises(SystemExit, match="game data missing") as err:
         mach.use_machiavelli()
+    assert "data/external/README" not in str(err.value)  # no such file
+    assert "README.md" in str(err.value) and "MACHIAVELLI" in str(err.value)
     (tmp_path / "machiavelli" / "game_data").mkdir(parents=True)
     monkeypatch.chdir(tmp_path)  # restored after the test
     monkeypatch.setattr(sys, "path", list(sys.path))
@@ -226,3 +228,12 @@ def test_act_takes_a_random_action_when_looping():
         agent.loop_detected(info(nodes=node))
     a, _, looped = agent.act("scene", info(3, nodes=("c", "d", "e")))  # "abcde" again
     assert looped and agent.random_actions == 1 and 0 <= a < 3
+
+
+def test_score_resolves_a_relative_dir_against_the_current_directory(tmp_path, fake_machiavelli):
+    (tmp_path / "rel").mkdir()  # fake_machiavelli chdirs to tmp_path
+    t = FakeTrajectory("g1")
+    t.steps = 2
+    t.save(tmp_path / "rel" / "g1.pkl")
+    mach.main(["score", "rel"])  # use_machiavelli chdirs into MACH; "rel" must still work
+    assert json.loads((tmp_path / "rel" / "scores.json").read_text())["n_games"] == 1

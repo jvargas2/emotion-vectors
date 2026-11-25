@@ -194,8 +194,18 @@ def matched_strength(strengths, kls, target: float) -> float | None:
     return None
 
 
+def newest_disruption() -> Path:
+    """The most recently written disruption_L*.json (an alphabetical pick would prefer
+    L9-9 over L14-22)."""
+    found = list(OUT.glob("disruption_L*.json"))
+    if not found:
+        raise SystemExit(f"no disruption_L*.json in {OUT}; run `python -m emotion_vectors.control "
+                         f"disruption` first, or pass --disruption")
+    return max(found, key=lambda p: p.stat().st_mtime)
+
+
 def run_match(args) -> None:
-    path = args.disruption or sorted(OUT.glob("disruption_L*.json"))[-1]
+    path = args.disruption or newest_disruption()
     dz = json.loads(Path(path).read_text())
     strengths, conds = dz["strengths"], dz["conditions"]
     real = [n for n, c in conds.items() if c["kind"] == "real"]

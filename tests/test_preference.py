@@ -192,3 +192,22 @@ def test_run_steering_matched_strengths(tmp_path, monkeypatch, capsys):
     assert out["matched"] == str(matched)
     assert [(r["condition"], r["strength"], r["nominal"]) for r in out["runs"]] == [
         ("calm", 0.05, 0.05), ("random0", 0.031, 0.05)]
+
+
+def test_run_steering_matched_strength_missing(tmp_path, monkeypatch):
+    import json
+
+    import pytest
+
+    from conftest import write_vectors
+    import emotion_vectors.model as model
+    import emotion_vectors.preference as pref
+
+    vp = write_vectors(tmp_path / "v.npz")
+    matched = tmp_path / "matched.json"
+    matched.write_text(json.dumps({"targets": {"0.05": {"kl": 0.01, "strength": {"calm": 0.05}},
+                                               "0.1": {"kl": 0.02, "strength": {"calm": 0.1}}}}))
+    monkeypatch.setattr(model, "load", lambda: pytest.fail("must check before loading the model"))
+    with pytest.raises(SystemExit, match=r"0\.2.*not in .*matched\.json.*0\.05, 0\.1"):
+        pref.main(["--emotions", "calm", "--vectors", str(vp), "--strengths", "0.05", "0.2",
+                   "--matched", str(matched), "--out", str(tmp_path)])

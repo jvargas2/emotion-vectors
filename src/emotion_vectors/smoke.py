@@ -15,11 +15,20 @@ import torch
 from .cli import line_buffered_stdout
 from .extract import random_directions, story_means
 from .gpu import NEED_GIB, gpu_free_gib
-from .model import load, steer, steering_vector
+from .model import live_layers, load, steer, steering_vector
 from .paths import DATA
 from .stories import split_items
 
 PILOT = DATA / "pilot"
+
+
+def steer_layer(config) -> int:
+    """The layer the smoke test captures and steers at: the paper's "about two-thirds
+    depth", clamped to the last live layer. On Gemma-4-E4B two-thirds is layer 28, but
+    layers 23+ reuse earlier layers' keys and values, so steering there never reaches the
+    tokens after it (model.live_layers) and the steered text wouldn't change. Layer 22 is
+    the deepest layer whose steering does."""
+    return min(round(config.num_hidden_layers * 2 / 3), max(live_layers(config)))
 
 
 def main() -> None:
@@ -36,7 +45,7 @@ def main() -> None:
 
     des = split_items((PILOT / "desperate_000.txt").read_text(), "NEW STORY")
     cal = split_items((PILOT / "calm_000.txt").read_text(), "NEW STORY")
-    layer = round(m.n_layers * 2 / 3)
+    layer = steer_layer(m.model.config)
     t0 = time.time()
     dm, dk, dn = story_means(m, des, [layer])
     cm, ck, cn = story_means(m, cal, [layer])
