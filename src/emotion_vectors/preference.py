@@ -179,6 +179,15 @@ def run_steering(args) -> None:
     use = [l for l in (int(x) for x in v["layers"]) if args.layer_lo <= l <= args.layer_hi]
     conditions = [(e, emotion_steering(v, e, use)) for e in args.emotions]
     conditions += [(f"random{s}", random_steering(v, s, use)) for s in range(args.n_random)]
+    # --matched: each condition runs at its own strength for each nominal test strength,
+    # so all conditions disturb the model equally (see control.py).
+    matched = json.loads(args.matched.read_text())["targets"] if args.matched else None
+    if matched is not None:
+        missing = [s for s in args.strengths if str(s) not in matched]
+        if missing:
+            have = ", ".join(sorted(matched, key=float))
+            raise SystemExit(f"strengths {missing} not in {args.matched} (it has {have}); "
+                             f"use those, or rerun control match --test-strengths")
 
     m = load()
     pairs = all_pairs(len(ACTIVITIES))
@@ -189,9 +198,6 @@ def run_steering(args) -> None:
     print(f"steering layers {use[0]}-{use[-1]} ({len(use)} layers); {len(sidx)} steered / "
           f"{len(cidx)} control activities; format {args.format}")
     print(f"{'condition':12s} {'strength':>8s} {'steered dElo':>13s} {'control dElo':>13s}")
-    # --matched: each condition runs at its own strength for each nominal test strength,
-    # so all conditions disturb the model equally (see control.py).
-    matched = json.loads(args.matched.read_text())["targets"] if args.matched else None
     rows = []
     for name, vecs in conditions:
         for nominal in args.strengths:
