@@ -14,3 +14,4 @@ Not regenerated (2026-11-25): about 30 stories (of ~14,600 so far) contain line 
 | 2026-11-25 | `stories/happy/075` | Reply had 13 stories instead of 12, and story 4 used "Happy" ("Happy belated 25th…"). Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/angry/072` | Story 11 used "angrier" (self-correcting: "angrier in tone—no, he corr…"). Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/happy/084` | Story 12 used "happy birthday" (topic is a noise complaint, so not a forced phrase). Regenerated once with the same call; the new reply passes. |
+| 2026-11-25 | `stories/happy/088` | Story 9 used "Happy birthday" (topic is a secretly wealthy neighbor, so not a forced phrase). Regenerated once with the same call; the new reply passes. |
