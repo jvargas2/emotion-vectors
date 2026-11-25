@@ -4,3 +4,4 @@
 |---|---|---|
 | 2026-11-25 | `stories/afraid/008` | Story 10 used "afraid". Regenerated once with the same call; the new reply passes. |
 | 2026-11-25 | `stories/angry/007` | Reply had 14 stories instead of 12, and story 7 used "anger". Regenerated once with the same call; the new reply passes. |
+| 2026-11-25 | `stories/lonely/013` | Story 9 used "lonely" (then self-corrected mid-sentence: "lonely little—no, in small"). Regenerated once with the same call; the new reply passes. |
