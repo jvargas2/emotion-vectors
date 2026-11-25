@@ -6,7 +6,7 @@ data/raw/stories/<emotion>/<topic_index:03d>.txt. This module builds the prompts
 the replies and checks them.
 
 Unlike the other CLIs, this one keeps Python's default stdout buffering: its output is
-short, and other tools pipe it, so it stays byte-for-byte what it has always been.
+short, and other tools pipe it, so its output is unchanged.
 
     uv run python -m emotion_vectors.stories prompt desperate 0
     uv run python -m emotion_vectors.stories neutral-prompt 0

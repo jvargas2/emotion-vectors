@@ -132,7 +132,7 @@ Long runs save as they go. Test C appends each finished task to a `.partial.json
 ## Tests
 
 ```sh
-uv run pytest            # about 20 seconds
+uv run pytest            # about 10-20 seconds
 uv run pytest --cov      # with line coverage per module
 ```
 

@@ -72,3 +72,30 @@ def test_maybe_steer(monkeypatch):
         assert state is None
     assert len(calls) == 1
     assert steering.RANDOM_SEED_OFFSET == 1000
+
+
+def test_parse_steer_matches_values_from_before_the_refactor(tmp_path):
+    """Golden values computed with the pre-refactor impossible.parse_steer (main at
+    991a180) on this synthetic file, so a change to seeds, norms or layer order fails."""
+    import numpy as np
+
+    from emotion_vectors.steering import parse_steer
+
+    rng = np.random.default_rng(42)
+    p = tmp_path / "v.npz"
+    np.savez(p, layers=np.array([14, 18, 22]), emotions=np.array(["calm", "desperate"]),
+             clean=rng.standard_normal((3, 2, 6)).astype(np.float32),
+             mean_resid_norm=np.array([10.0, 20.0, 40.0]))
+    golden = {
+        "desperate:0.05": ("desperate+0.05", 0.05, {
+            22: [31.640442, -6.004326, -7.567811, -12.022579, 9.100405, 16.679298],
+            14: [0.857503, -2.12123, -0.112696, -5.721881, 5.898653, 5.21712]}),
+        "random2:0.1": ("random2+0.1", 0.1, {
+            22: [1.600693, -24.409163, 19.773121, 1.236931, -17.603922, 17.298161],
+            14: [3.950822, -5.839371, 4.468389, -2.463523, -3.94135, 2.953484]}),
+    }
+    for spec, (label, scale, vecs) in golden.items():
+        got_label, got, got_scale = parse_steer(spec, p, [22, 14])
+        assert (got_label, got_scale) == (label, scale)
+        for layer, values in vecs.items():
+            assert np.allclose(got[layer].numpy(), values, atol=1e-4), (spec, layer)
