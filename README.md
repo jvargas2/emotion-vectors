@@ -46,6 +46,7 @@ Every command runs from the repository root. Each one that loads the model first
 # 0. Stories: check progress, then build data/stories/*.jsonl from the raw replies
 uv run python -m emotion_vectors.stories status
 uv run python -m emotion_vectors.stories build
+uv run python -m emotion_vectors.quality          # check the built set (see below)
 
 # Optional: check that loading, capture and steering work (uses data/pilot/)
 uv run python -m emotion_vectors.smoke
@@ -87,6 +88,30 @@ Each module's docstring explains its options; `--help` lists them. `scripts/` ho
 
 A steering option `--steer <emotion>:<strength>` adds that emotion's vector at each steered layer, scaled so the strength is a fraction of the layer's typical residual norm. `--steer random<seed>:<strength>` adds a random direction of the same size instead.
 
+## Checking a story dataset
+
+Before extracting vectors, check the stories. This works on any dataset in the same format, not only ours: a directory of JSONL files, one per emotion, with rows `{"emotion", "topic", "text"}` (`k` optional, other keys ignored); a file named `neutral.jsonl` is the neutral set.
+
+```sh
+uv run python -m emotion_vectors.quality                                # data/stories
+uv run python -m emotion_vectors.quality path/to/stories --json report.json
+uv run python -m emotion_vectors.quality path/to/stories --tokenizer google/gemma-4-E4B-it --strict
+```
+
+It prints a short summary per check and the first few problems of each kind. Problems come at three levels: **errors** break one of the paper's rules or lose data, **warnings** are worth a look, **notes** may well be fine. The exit code is 0 unless `--strict` is given and there are errors.
+
+| Check | What it reports |
+|-------|-----------------|
+| load | Rows that aren't JSON, have no text or no emotion (errors), or sit in another emotion's file (warning). |
+| counts | Stories per emotion and per (emotion, topic). Warns about topics an emotion lacks (compared with the topics any emotion has) and groups whose size differs from the usual one. |
+| length | Words and paragraphs per story. Warns about stories of more than one paragraph (the paper asks for roughly one; a paragraph is a non-blank line), under `--min-words` (60), or far outside their emotion's usual length. With `--tokenizer` (off by default; it loads only the tokenizer, no model), counts tokens as extraction does: stories of 50 tokens or fewer are errors because extraction skips them, and it reports how many tokens per story remain after the first 50 and how many are cut at 512. |
+| emotion words | Stories that name their own emotion, as whole words in any case (errors: the paper conveys the emotion indirectly). Uses `EMOTION_FORMS` for our 20 emotions; for other emotions, the word plus simple inflections. `--forms forms.json` (`{"emotion": ["form", ...]}`) replaces the forms for the emotions it lists. |
+| near-duplicates | Exact duplicates anywhere (errors), and pairs with Jaccard similarity of word 3-grams (`--shingle`) at or above `--dup-threshold` (0.4), within an (emotion, topic) group or across emotions for the same topic (warnings). Neutral dialogues are left out of the similarity part. |
+| diversity | The most common first words, three-word openings and capitalised mid-sentence words (mostly character names), as a share of stories. Warns when one name is in 3% or more of stories, or one opening starts 5% or more: the generator keeps reusing it. |
+| leakage | Stories using another emotion's word, e.g. a calm story saying "anxious", or a neutral dialogue saying "happy". Notes only: another character's feeling or a negation is legitimate, but a lot of one pair can blur the two vectors. |
+
+`--json path` writes every check's stats and full issue list. `--show N` prints more issues per kind, `--top N` lengthens the diversity lists.
+
 ## Outputs
 
 Everything goes under `outputs/` (not in git).
@@ -115,6 +140,7 @@ Long runs save as they go. Test C appends each finished task to a `.partial.json
 | `paper.py` | The paper's prompts, lists and activity table, verbatim |
 | `emotions.py` | The 20 emotions, topics, stories per pair, emotion word forms |
 | `stories.py` | Story prompts out, raw replies in, checks, JSONL build (CLI) |
+| `quality.py` | Dataset checks: counts, length, emotion words, near-duplicates, diversity, leakage (CLI) |
 | `model.py` | Load Gemma; `capture`, `steer`, `steer_layers` hooks; `live_layers`; `steering_vector` |
 | `extract.py` | Story means from the model; emotion vectors, neutral projection, random directions |
 | `run_extract.py` | Stories to cached activations to `vectors.npz` (CLI) |

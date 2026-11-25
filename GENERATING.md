@@ -25,6 +25,7 @@ The current set (v2) was made with Claude Opus 5.5 through Claude Code: one fres
 
 - `uv run python -m emotion_vectors.stories status`: replies saved per emotion.
 - `uv run python -m emotion_vectors.stories build`: writes `data/stories/<emotion>.jsonl` and `neutral.jsonl`, and lists problems.
+- `uv run python -m emotion_vectors.quality`: after `build`, checks the built set more widely: missing topics, multi-paragraph or very short stories, near-duplicates, overused names and openings, and other emotions' words (see "Checking a story dataset" in README.md). It only reads `data/stories/`.
 
 ## Suggested order
 
