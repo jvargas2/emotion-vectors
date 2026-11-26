@@ -56,7 +56,7 @@ def test_text_hash_depends_on_text_and_order():
     assert len(a) == 16
 
 
-def fake_story_means(loaded, texts, layer_ids):
+def fake_story_means(loaded, texts, layer_ids, max_tokens=512):
     """Story i's mean at every layer is a vector filled with len(text); the first is skipped."""
     kept = list(range(1, len(texts)))
     means = {l: np.stack([np.full(4, float(len(texts[k]))) for k in kept]) for l in layer_ids}
@@ -105,7 +105,7 @@ def test_main_captures_missing_sources_then_uses_cache(tmp_path, monkeypatch, ca
     monkeypatch.setattr(model, "load", lambda: loads.append(1) or "model")
     monkeypatch.setattr(gpu, "gpu_free_gib", lambda: 99.0)
 
-    def fake_means(loaded, texts, layer_ids):
+    def fake_means(loaded, texts, layer_ids, max_tokens=512):
         assert loaded == "model"
         return ({l: rng.standard_normal((len(texts), 4)) for l in layer_ids},
                 list(range(len(texts))), np.ones(len(layer_ids)))
@@ -147,7 +147,7 @@ def test_resumed_run_loads_the_model_before_reading_cached_activations(tmp_path,
     import emotion_vectors.gpu as gpu
     import emotion_vectors.model as model
 
-    def text_means(loaded, texts, layer_ids):  # deterministic per text
+    def text_means(loaded, texts, layer_ids, max_tokens=512):  # deterministic per text
         seeds = [int(hashlib.sha256(t.encode()).hexdigest()[:8], 16) for t in texts]
         rows = [np.random.default_rng(s).standard_normal(4) for s in seeds]
         return ({l: np.stack(rows) + l for l in layer_ids}, list(range(len(texts))),
@@ -201,3 +201,34 @@ def test_resumed_run_loads_the_model_before_reading_cached_activations(tmp_path,
     rx.main(["--out", str(tmp_path / "b")])  # from scratch, same stories
     fresh = dict(np.load(tmp_path / "b" / "vectors.npz"))
     assert set(resumed) == set(fresh) and all(np.array_equal(resumed[k], fresh[k]) for k in fresh)
+
+
+def test_neutral_is_read_in_full_and_cached_separately(tmp_path, monkeypatch):
+    import emotion_vectors.gpu as gpu
+    import emotion_vectors.model as model
+
+    seen = {}
+
+    def means(loaded, texts, layer_ids, max_tokens=512):
+        seen[texts[0].split()[0]] = max_tokens
+        return ({l: np.ones((len(texts), 4)) * len(seen) for l in layer_ids},
+                list(range(len(texts))), np.ones(len(layer_ids)))
+
+    sources = {e: [{"text": f"{e} {k}", "topic": k} for k in range(4)]
+               for e in ("calm", "sad", "neutral")}
+    monkeypatch.setattr(rx, "read_sources", lambda pilot: sources)
+    monkeypatch.setattr(rx, "story_means", means)
+    monkeypatch.setattr(gpu, "gpu_free_gib", lambda: 99.0)
+    monkeypatch.setattr(model, "load", lambda: "model")
+    rx.main(["--out", str(tmp_path)])
+    assert seen == {"calm": 512, "sad": 512, "neutral": 2048}
+    z = np.load(tmp_path / "acts" / "neutral.npz")
+    assert int(z["max_tokens"]) == 2048
+    assert str(z["digest"]) == rx.text_hash(sources["neutral"]) + "-t2048"
+    # a neutral cache from before (512 tokens, plain text hash) is not reused; stories' are
+    old = dict(z)
+    old["digest"] = np.array(rx.text_hash(sources["neutral"]))
+    np.savez(tmp_path / "acts" / "neutral.npz", **old)
+    seen.clear()
+    rx.main(["--out", str(tmp_path)])
+    assert seen == {"neutral": 2048}

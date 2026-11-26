@@ -4,7 +4,8 @@
     uv run python -m emotion_vectors.run_extract --pilot    # data/pilot/*.txt (smoke only)
 
 Step 1, activations: for each source (one emotion's stories, or the neutral dialogues),
-mean residual per story at each layer in LAYERS, positions >= 50 (the paper's recipe).
+mean residual per story at each layer in LAYERS, positions >= 50 (the paper's recipe), up
+to 512 tokens for stories and 2,048 for the neutral dialogues (read in full).
 Cached in <out>/acts/<name>.npz with a hash of the texts, so reruns only process sources
 that changed: run it again as more stories arrive.
 
@@ -37,6 +38,22 @@ MAIN_LAYER = 28  # round(42 * 2/3), the paper's "about two-thirds depth"
 # steers preferences "across middle layers", one vector per layer.
 MIDDLE_LAYERS = list(range(14, 29))
 LAYERS = sorted(set(range(0, 42, 3)) | set(MIDDLE_LAYERS) | {MAIN_LAYER, 41})
+# Tokens read per text. Stories are short (median ~140 tokens), so 512 never cuts them.
+# The neutral dialogues run to ~1,900 tokens (median ~740); at 512, 170 of 200 lost their
+# endings (38% of the neutral text), so they're read in full. The paper states no limit.
+MAX_TOKENS = 512
+NEUTRAL_MAX_TOKENS = 2048
+
+
+def max_tokens_for(name: str) -> int:
+    return NEUTRAL_MAX_TOKENS if name == "neutral" else MAX_TOKENS
+
+
+def source_digest(name: str, rows: list[dict]) -> str:
+    """Cache key for a source: its texts, plus the token limit when it isn't the default
+    (so a neutral cache captured at 512 tokens isn't reused at 2048)."""
+    mt = max_tokens_for(name)
+    return text_hash(rows) + ("" if mt == MAX_TOKENS else f"-t{mt}")
 
 
 def read_sources(pilot: bool) -> dict[str, list[dict]]:
@@ -80,8 +97,10 @@ def cached_acts(path: Path, digest: str) -> dict | None:
         return dict(z)
 
 
-def compute_acts(loaded, rows: list[dict], path: Path, digest: str) -> dict:
-    means, kept, norms = story_means(loaded, [r["text"] for r in rows], LAYERS)
+def compute_acts(loaded, rows: list[dict], path: Path, digest: str,
+                 max_tokens: int = MAX_TOKENS) -> dict:
+    means, kept, norms = story_means(loaded, [r["text"] for r in rows], LAYERS,
+                                     max_tokens=max_tokens)
     data = {
         "layers": np.array(LAYERS),
         "means": np.stack([means[i] for i in LAYERS]).astype(np.float16),  # [L, n, d]
@@ -89,6 +108,7 @@ def compute_acts(loaded, rows: list[dict], path: Path, digest: str) -> dict:
         "topics": np.array([rows[k].get("topic", -1) for k in kept]),
         "norms": norms,  # [L] mean residual norm over positions >= 50
         "digest": np.array(digest),
+        "max_tokens": np.array(max_tokens),
     }
     path.parent.mkdir(parents=True, exist_ok=True)
     np.savez(path, **data)
@@ -148,7 +168,7 @@ def main(argv: list[str] | None = None) -> None:
     acts: dict[str, dict] = {}
     cached, todo = [], []
     for name, rows in sources.items():
-        digest = text_hash(rows)
+        digest = source_digest(name, rows)
         if cache_valid(out / "acts" / f"{name}.npz", digest):
             cached.append(name)
         else:
@@ -166,7 +186,8 @@ def main(argv: list[str] | None = None) -> None:
         m = load()
         for name, rows, digest in todo:
             t0 = time.time()
-            acts[name] = compute_acts(m, rows, out / "acts" / f"{name}.npz", digest)
+            acts[name] = compute_acts(m, rows, out / "acts" / f"{name}.npz", digest,
+                                      max_tokens_for(name))
             n = len(acts[name]["kept"])
             print(f"  {name}: {n}/{len(rows)} texts in {time.time() - t0:.0f}s")
         del m  # free the model (its CPU-side embeddings are several GB) before reading caches
