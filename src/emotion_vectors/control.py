@@ -151,12 +151,27 @@ def run_disruption(args) -> None:
     strengths = args.strengths
 
     texts = [r["text"] for r in read_jsonl(NEUTRAL)][: args.n_texts]
+    OUT.mkdir(parents=True, exist_ok=True)
+    path = args.out or OUT / f"disruption_L{use[0]}-{use[-1]}.json"
+    # Checkpoint after every text, so a stopped run resumes where it left off. The
+    # signature ties the checkpoint to these vectors, conditions and settings.
+    partial = path.with_name(path.stem + ".partial.npz")
+    sig = run_signature(np.concatenate([v["clean"].ravel(), v["mean_resid_norm"].ravel()]),
+                        list(conds), strengths, texts, args.max_tokens, use)
+    kl, start = load_disruption_partial(partial, sig, list(conds))
+    if kl is None and partial.exists():
+        print(f"ignoring {partial}: made with other vectors or settings")
+    if kl is None:
+        kl, start = {n: np.zeros((len(strengths), len(texts))) for n in conds}, 0
+    else:
+        print(f"resuming: {start}/{len(texts)} texts already measured in {partial}")
     m = load()
     tok = m.tokenizer
-    kl = {n: np.zeros((len(strengths), len(texts))) for n in conds}
     t0 = time.time()
     with torch.no_grad():
         for ti, text in enumerate(texts):
+            if ti < start:
+                continue
             ids = tok(text, return_tensors="pt", truncation=True, max_length=args.max_tokens).input_ids.to(m.device)
             base = torch.log_softmax(m.model(input_ids=ids, use_cache=False).logits[0].float(), -1)
             for n, vecs in conds.items():
@@ -167,14 +182,43 @@ def run_disruption(args) -> None:
                     del out
             del base
             done = ti + 1
+            save_disruption_partial(partial, sig, kl, done)
             print(f"  {done}/{len(texts)} texts ({time.time() - t0:.0f}s)", flush=True)
-    OUT.mkdir(parents=True, exist_ok=True)
-    path = args.out or OUT / f"disruption_L{use[0]}-{use[-1]}.json"
     path.write_text(json.dumps({
         "layers": use, "strengths": strengths, "n_texts": len(texts), "max_tokens": args.max_tokens,
         "conditions": {n: {"kind": kind[n], "kl_mean": kl[n].mean(1).tolist(),
                            "kl_per_text": kl[n].round(6).tolist()} for n in conds}}, indent=1))
+    partial.unlink(missing_ok=True)
     print(f"-> {path}")
+
+
+def run_signature(clean, names, strengths, texts, max_tokens, layers) -> str:
+    """A short hash of everything a disruption measurement depends on."""
+    import hashlib
+
+    h = hashlib.sha256(np.ascontiguousarray(clean).tobytes())
+    h.update(json.dumps([names, list(strengths), texts, max_tokens, list(layers)]).encode())
+    return h.hexdigest()[:16]
+
+
+def save_disruption_partial(path: Path, sig: str, kl: dict, done: int) -> None:
+    tmp = path.with_name(path.name + ".tmp.npz")  # np.savez keeps a .npz suffix as given
+    np.savez(tmp, sig=np.array(sig), done=np.array(done), names=np.array(list(kl)),
+             kl=np.stack([kl[n] for n in kl]))
+    tmp.replace(path)
+
+
+def load_disruption_partial(path: Path, sig: str, names: list[str]):
+    """(kl dict, texts done) from a checkpoint of this same run, else (None, 0)."""
+    if not path.exists():
+        return None, 0
+    try:
+        with np.load(path) as z:
+            if str(z["sig"]) != sig or z["names"].tolist() != names:
+                return None, 0
+            return {n: z["kl"][i].copy() for i, n in enumerate(names)}, int(z["done"])
+    except Exception:  # a damaged checkpoint (the write itself is atomic): start over
+        return None, 0
 
 
 # --- 3. matching ----------------------------------------------------------------------

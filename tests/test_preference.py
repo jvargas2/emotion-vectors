@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from emotion_vectors.preference import all_pairs, bradley_terry_elo, win_matrix
 
@@ -211,3 +212,89 @@ def test_run_steering_matched_strength_missing(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match=r"0\.2.*not in .*matched\.json.*0\.05, 0\.1"):
         pref.main(["--emotions", "calm", "--vectors", str(vp), "--strengths", "0.05", "0.2",
                    "--matched", str(matched), "--out", str(tmp_path)])
+
+
+def test_run_steering_resumes_after_a_stop(tmp_path, monkeypatch):
+    """A stopped run keeps the conditions it finished; the rerun only does the rest and
+    writes the same result as an uninterrupted run."""
+    import json
+
+    from conftest import write_vectors
+    import emotion_vectors.model as model
+    import emotion_vectors.preference as pref
+
+    vp = write_vectors(tmp_path / "v.npz")
+    monkeypatch.setattr(model, "load", lambda: None)
+    argv = ["--emotions", "desperate", "calm", "--vectors", str(vp), "--strengths", "0.1",
+            "--n-random", "1"]
+    full = []
+    monkeypatch.setattr(pref, "p_first", fake_p_first(full))
+    pref.main(argv + ["--out", str(tmp_path / "a")])
+    want = json.loads((tmp_path / "a" / "steering_chat_L14-22.json").read_text())
+
+    calls, real = [], fake_p_first([])
+
+    def stops_on_third_condition(m, pairs, fmt, bs, steer=None):
+        calls.append(steer)
+        if len(calls) == 4:  # baseline, desperate, calm, then random0 is interrupted
+            raise KeyboardInterrupt
+        return real(m, pairs, fmt, bs, steer)
+
+    monkeypatch.setattr(pref, "p_first", stops_on_third_condition)
+    out = tmp_path / "b"
+    with pytest.raises(KeyboardInterrupt):
+        pref.main(argv + ["--out", str(out)])
+    partial = out / "steering_chat_L14-22.partial.jsonl"
+    assert len(partial.read_text().splitlines()) == 2
+    again = []
+    monkeypatch.setattr(pref, "p_first", fake_p_first(again))
+    pref.main(argv + ["--out", str(out)])
+    assert len(again) == 2  # baseline + random0 only
+    assert partial.exists() is False
+    assert json.loads((out / "steering_chat_L14-22.json").read_text()) == want
+    assert not partial.exists()
+
+
+def test_steering_partial_ignores_other_setups_and_cut_lines(tmp_path):
+    import json
+
+    import emotion_vectors.preference as pref
+
+    setup = {"vectors": "v.npz", "vectors_sha": "abc", "matched": None, "layers": [14],
+             "format": "chat", "split_seed": 0}
+    row = {"condition": "calm", "strength": 0.1, "nominal": 0.1, "steered_delta": 1.0}
+    p = tmp_path / "x.partial.jsonl"
+    p.write_text(json.dumps({**setup, "row": row}) + "\n"
+                 + json.dumps({**setup, "vectors": "other.npz", "row": {**row, "condition": "sad"}}) + "\n"
+                 + '{"vectors": "v.np')
+    assert pref.load_steering_partial(p, setup) == {("calm", 0.1, 0.1): row}
+    assert pref.load_steering_partial(tmp_path / "missing.jsonl", setup) == {}
+
+
+def test_steering_partial_cut_line_does_not_swallow_the_next_row(tmp_path, monkeypatch):
+    import json
+
+    from conftest import write_vectors
+    import emotion_vectors.model as model
+    import emotion_vectors.preference as pref
+
+    vp = write_vectors(tmp_path / "v.npz")
+    monkeypatch.setattr(model, "load", lambda: None)
+    partial = tmp_path / "steering_chat_L14-22.partial.jsonl"
+    partial.write_text('{"vectors": "cut off mid-wri')
+    calls, real = [], fake_p_first([])
+
+    def stop_after_one(m, pairs, fmt, bs, steer=None):
+        calls.append(steer)
+        if len(calls) == 3:
+            raise KeyboardInterrupt
+        return real(m, pairs, fmt, bs, steer)
+
+    monkeypatch.setattr(pref, "p_first", stop_after_one)
+    argv = ["--emotions", "desperate", "calm", "--vectors", str(vp), "--strengths", "0.1",
+            "--n-random", "0", "--out", str(tmp_path)]
+    with pytest.raises(KeyboardInterrupt):
+        pref.main(argv)
+    setup = json.loads(partial.read_text().splitlines()[-1])
+    setup.pop("row")
+    assert list(pref.load_steering_partial(partial, setup)) == [("desperate", 0.1, 0.1)]

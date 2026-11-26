@@ -183,3 +183,60 @@ def test_run_match_uses_the_newest_disruption_file(tmp_path, monkeypatch):
         os.utime(p, (t, t))
     ctl.main(["match"])
     assert json.loads((tmp_path / "matched.json").read_text())["disruption"] == str(new)
+
+
+def test_run_disruption_resumes_after_a_stop(tmp_path, monkeypatch):
+    """A stopped disruption run keeps the texts it finished; the rerun measures only the
+    rest and gives the same numbers as an uninterrupted run."""
+    from conftest import tiny_loaded
+    import emotion_vectors.model as model
+
+    monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
+    ctl.main(["build", "--vectors", str(make_extract_dir(tmp_path / "extract")), "--n-fakes", "1"])
+    neutral = tmp_path / "neutral.jsonl"
+    neutral.write_text("".join(json.dumps({"text": f"Human: question {k} about things Assistant: an answer"}) + "\n"
+                               for k in range(3)))
+    monkeypatch.setattr(ctl, "NEUTRAL", neutral)
+    m = tiny_loaded(n_layers=23)
+    monkeypatch.setattr(model, "load", lambda: m)
+    argv = ["disruption", "--n-texts", "3", "--n-random", "1", "--strengths", "0.1", "1.0"]
+    ctl.main(argv + ["--out", str(tmp_path / "full.json")])
+    want = json.loads((tmp_path / "full.json").read_text())
+
+    real, n = ctl.kl_rows, [0]
+    per_text = 2 * len(want["conditions"])  # strengths x conditions
+
+    def stop_in_text_2(a, b):
+        n[0] += 1
+        if n[0] > per_text + 1:  # text 1 finished, text 2 partly measured
+            raise KeyboardInterrupt
+        return real(a, b)
+
+    monkeypatch.setattr(ctl, "kl_rows", stop_in_text_2)
+    out = tmp_path / "resumed.json"
+    with pytest.raises(KeyboardInterrupt):
+        ctl.main(argv + ["--out", str(out)])
+    partial = tmp_path / "resumed.partial.npz"
+    assert partial.exists()
+    n[0] = 0
+    monkeypatch.setattr(ctl, "kl_rows", lambda a, b: (n.__setitem__(0, n[0] + 1), real(a, b))[1])
+    ctl.main(argv + ["--out", str(out)])
+    assert n[0] == 2 * per_text  # texts 2 and 3 only
+    got = json.loads(out.read_text())
+    assert got == want and not partial.exists()
+    # a checkpoint from different settings is ignored
+    sig = ctl.run_signature(np.zeros(2), ["a"], [0.1], ["t"], 256, [14])
+    ctl.save_disruption_partial(partial, sig, {"a": np.ones((1, 1))}, 1)
+    assert ctl.load_disruption_partial(partial, "other", ["a"]) == (None, 0)
+    kl, done = ctl.load_disruption_partial(partial, sig, ["a"])
+    assert done == 1 and kl["a"].tolist() == [[1.0]]
+
+
+def test_damaged_disruption_checkpoint_starts_over(tmp_path):
+    p = tmp_path / "x.partial.npz"
+    sig = ctl.run_signature(np.zeros(2), ["a"], [0.1], ["t"], 256, [14])
+    ctl.save_disruption_partial(p, sig, {"a": np.ones((1, 1))}, 1)
+    data = p.read_bytes()
+    for cut in (0, 10, len(data) // 2):
+        p.write_bytes(data[:cut])
+        assert ctl.load_disruption_partial(p, sig, ["a"]) == (None, 0)

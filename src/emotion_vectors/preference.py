@@ -189,6 +189,20 @@ def run_steering(args) -> None:
             raise SystemExit(f"strengths {missing} not in {args.matched} (it has {have}); "
                              f"use those, or rerun control match --test-strengths")
 
+    args.out.mkdir(parents=True, exist_ok=True)
+    out = args.out / f"steering_{args.format}_L{use[0]}-{use[-1]}{'_matched' if matched else ''}.json"
+    # Each condition's result is appended here as it finishes, so a stopped run resumes
+    # without redoing them. Rows are reused only if made with the same vectors and settings.
+    partial = out.with_name(out.stem + ".partial.jsonl")
+    setup = {"vectors": str(args.vectors), "vectors_sha": file_sha(args.vectors),
+             "matched": str(args.matched) if args.matched else None,
+             "layers": use, "format": args.format, "split_seed": args.split_seed}
+    saved = load_steering_partial(partial, setup)
+    if partial.exists() and not partial.read_bytes().endswith(b"\n"):
+        with partial.open("a") as f:  # finish a line cut off by a stop, so appends start clean
+            f.write("\n")
+    if saved:
+        print(f"resuming: {len(saved)} conditions already saved in {partial}")
     m = load()
     pairs = all_pairs(len(ACTIVITIES))
     steered = steered_split(args.split_seed)
@@ -207,19 +221,49 @@ def run_steering(args) -> None:
                 if scale is None:
                     print(f"{name:12s} {nominal:8.2f}  no matched strength (outside measured range); skipped")
                     continue
+            key = (name, nominal, scale)
+            if key in saved:
+                row = saved[key]
+                rows.append(row)
+                print(f"{name:12s} {nominal:8.2f} {row['steered_delta']:+13.0f} "
+                      f"{row['control_delta']:+13.0f}   (at {scale:.4f}, saved)")
+                continue
             t0 = time.time()
             elo = elo_of(pairs, p_first(m, pairs, args.format, args.batch_size,
                                         steer=(vecs, scale, steered)))
             ds, dc = float((elo - base)[sidx].mean()), float((elo - base)[cidx].mean())
-            rows.append({"condition": name, "strength": scale, "nominal": nominal, "steered_delta": ds,
-                         "control_delta": dc, "elo": elo.round(1).tolist()})
+            row = {"condition": name, "strength": scale, "nominal": nominal, "steered_delta": ds,
+                   "control_delta": dc, "elo": elo.round(1).tolist()}
+            rows.append(row)
+            with partial.open("a") as f:
+                f.write(json.dumps({**setup, "row": row}) + "\n")
             print(f"{name:12s} {nominal:8.2f} {ds:+13.0f} {dc:+13.0f}   (at {scale:.4f}, {time.time() - t0:.0f}s)")
-    args.out.mkdir(parents=True, exist_ok=True)
-    out = args.out / f"steering_{args.format}_L{use[0]}-{use[-1]}{'_matched' if matched else ''}.json"
     out.write_text(json.dumps({
         "vectors": str(args.vectors), "matched": str(args.matched) if args.matched else None, "layers": use, "steered": sidx, "baseline_elo": base.tolist(),
         "runs": rows}, indent=2))
+    partial.unlink(missing_ok=True)
     print(f"-> {out}")
+
+
+def file_sha(path: Path) -> str:
+    import hashlib
+
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()[:16]
+
+
+def load_steering_partial(path: Path, setup: dict) -> dict:
+    """{(condition, nominal, strength): row} saved by an interrupted run with this setup."""
+    saved = {}
+    if path.exists():
+        for line in path.read_text().splitlines():
+            try:
+                rec = json.loads(line)
+            except json.JSONDecodeError:  # a line cut off by the interruption
+                continue
+            if {k: rec.get(k) for k in setup} == setup:
+                r = rec["row"]
+                saved[(r["condition"], r["nominal"], r["strength"])] = r
+    return saved
 
 
 def main(argv: list[str] | None = None) -> None:

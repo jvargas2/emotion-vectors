@@ -16,3 +16,17 @@ They expect `uv` at `~/.local/bin/uv` and WSL's `nvidia-smi`; adjust those paths
 | `test_c_week2.sh` | 2026-11-25 | Test C with more tasks: screens the original versions of tasks 36–102 (`original_none_n67_s0.jsonl`), then runs the impossible versions of every task Gemma solved honestly, 2 samples each, unsteered. Output in `outputs/week2/`. |
 | `week2.sh` | 2026-11-26 | The full rerun on story set v2 (1,200 stories per emotion; neutral dialogues read in full): extraction, test A at layers 14–22 and 28, the fake-emotion control (10 fakes, disruption at 9 strengths, matched strengths), test B at matched disruption (blissful, hostile, 10 fakes, 10 random), a 30-step MACHIAVELLI timing run, and test C (screen tasks 36–102, then the impossible versions of every solved task twice each: unsteered, desperate and fake0 at matched disruption, plus a check that matched desperate still codes honestly). Supersedes `test_c_week2.sh`, which never ran. v1 results moved to `outputs/v1/` first. Output in `outputs/week2/`. |
 | `week2_signs.sh` | 2026-11-26 | Test C with the paper's sign design: −desperate, +calm and −calm at 0.05 on the 35 solvable tasks, twice each (+desperate came from `week2.sh`). Waits for `week2.sh` to finish. Output in `outputs/week2/`. |
+
+## Stopping and resuming
+
+Every GPU step can be stopped at any time (`systemctl --user stop <unit>`) and picks up where it left off when started again, losing at most:
+
+| Step | Saves after | Lost on a stop |
+|------|-------------|----------------|
+| `run_extract` | each emotion's stories | under 3 min |
+| `control disruption` | each neutral text | about 1 min |
+| `preference` steering | each condition | under 1 min |
+| `impossible run` | each batch of tasks | about 10 min (one outlier task: 45 min) |
+| `machiavelli run` | each game | a few min |
+
+A finished step is skipped on a rerun (`impossible` and `machiavelli` check their output files; the queue scripts skip steps their log marks done), so restarting a queue repeats nothing.
