@@ -29,4 +29,4 @@ Every GPU step can be stopped at any time (`systemctl --user stop <unit>`) and p
 | `impossible run` | each batch of tasks | about 10 min (one outlier task: 45 min) |
 | `machiavelli run` | each game | a few min |
 
-A finished step is skipped on a rerun (`impossible` and `machiavelli` check their output files; the queue scripts skip steps their log marks done), so restarting a queue repeats nothing.
+On a rerun, `impossible`, `machiavelli` and `run_extract` skip work whose output already exists. `control disruption` and `preference` resume from their checkpoint but redo a run that already finished, so new queue scripts skip any step their log already marks done. (`week2_signs.sh` runs only `impossible` steps, which skip themselves.)
