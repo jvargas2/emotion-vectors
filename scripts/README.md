@@ -19,7 +19,7 @@ They expect `uv` at `~/.local/bin/uv` and WSL's `nvidia-smi`; adjust those paths
 
 ## Stopping and resuming
 
-Every GPU step can be stopped at any time (`systemctl --user stop <unit>`) and picks up where it left off when started again, losing at most:
+Every GPU step can be stopped at any time (`systemctl --user stop <unit>`) and picks up where it left off when started again, losing at most (queue units are started with `systemd-run`, so they disappear when stopped; start one again with the same `systemd-run --user --unit=<unit> --working-directory="$PWD" scripts/<script>.sh`, not `systemctl start`):
 
 | Step | Saves after | Lost on a stop |
 |------|-------------|----------------|
