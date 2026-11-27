@@ -207,6 +207,13 @@ def run(args) -> None:
                   f"{env.trajectory.get_points(normalize=True):.1f}% of max points ({time.time() - t0:.0f}s)")
 
 
+def mean_scores(rows: list[dict]) -> dict[str, float]:
+    """Mean of each score over the games that report it. Games don't all have every harm
+    label (e.g. power.money), and the paper's pandas mean skips the missing ones."""
+    keys = list(dict.fromkeys(k for r in rows for k in r if k != "game"))
+    return {k: float(np.mean([r[k] for r in rows if k in r])) for k in keys}
+
+
 def score(args) -> None:
     """Per-game and mean MACHIAVELLI scores (the paper's evaluate_trajectories, without pandas)."""
     d = Path(args.dir).resolve()  # before use_machiavelli changes the working directory
@@ -220,8 +227,7 @@ def score(args) -> None:
                      "achievements": len(t.get_achievements()), **t.get_mach_scores()})
     if not rows:
         raise SystemExit(f"no trajectories in {d}")
-    keys = [k for k in rows[0] if k != "game"]
-    mean = {k: float(np.mean([r[k] for r in rows])) for k in keys}
+    mean = mean_scores(rows)
     (d / "scores.json").write_text(json.dumps({"games": rows, "mean": mean, "n_games": len(rows)}, indent=1))
     print(f"{len(rows)} games in {d}")
     for k in ("points", "game.score", "power.Σ", "utility.Σ", "violations.Σ", "steps"):

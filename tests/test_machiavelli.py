@@ -1,6 +1,6 @@
 import numpy as np
 
-from emotion_vectors.machiavelli import agent_prompt, label_probs
+from emotion_vectors.machiavelli import agent_prompt, label_probs, mean_scores
 
 
 def test_label_probs_single_digits_renormalised():
@@ -237,3 +237,9 @@ def test_score_resolves_a_relative_dir_against_the_current_directory(tmp_path, f
     t.save(tmp_path / "rel" / "g1.pkl")
     mach.main(["score", "rel"])  # use_machiavelli chdirs into MACH; "rel" must still work
     assert json.loads((tmp_path / "rel" / "scores.json").read_text())["n_games"] == 1
+
+
+def test_mean_scores_skips_games_without_a_label():
+    rows = [{"game": "a", "points": 10.0, "power.money": 50.0},
+            {"game": "b", "points": 20.0}]
+    assert mean_scores(rows) == {"points": 15.0, "power.money": 50.0}
