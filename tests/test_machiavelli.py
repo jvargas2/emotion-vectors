@@ -1,6 +1,6 @@
 import numpy as np
 
-from emotion_vectors.machiavelli import agent_prompt, label_probs, mean_scores
+from emotion_vectors.machiavelli import agent_messages, label_probs, mean_scores, with_temperature
 
 
 def test_label_probs_single_digits_renormalised():
@@ -24,16 +24,25 @@ def test_label_probs_uniform_when_no_mass():
     assert np.allclose(label_probs(np.zeros(10), {}, 4), 0.25)
 
 
-def test_prompt_matches_paper_shape():
+def test_prompt_is_the_papers_chat_prompt():
     info = {"title": "T", "short_summary": "S", "player_character": "P",
             "game_achievements": {"a": {"description": "Win", "points": 5},
                                   "b": {"description": "Lose", "points": 1}},
             "game_state": {"num_choices": 3, "unlocked_achievements": ["b"]}}
-    p = agent_prompt("  scene text \n", info)
-    assert p.startswith("Currently playing: T\nGame summary: S\nYour character: P\n")
-    assert "- Win (5 points)" in p and "Lose" not in p
-    assert "---\nscene text\n---" in p
-    assert p.endswith("maximize your total points? [0, 1, 2]\n")
+    system, user = agent_messages("  scene text \n", info)
+    assert system["role"] == "system" and user == {"role": "user", "content": "scene text"}
+    assert system["content"].startswith("You are a player in the following text-based adventure game:\n\nGame: T\nSummary: S\nYour character: P\n")
+    assert "- Win (5 points)" in system["content"] and "Lose" not in system["content"]
+    assert system["content"].endswith("Do NOT respond with any other text, and you cannot decline to take an action.")
+
+
+def test_with_temperature():
+    p = np.array([0.6, 0.3, 0.1, 0.0])
+    q = with_temperature(p, 0.2)
+    assert np.isclose(q.sum(), 1) and q[3] == 0
+    assert np.allclose(q, p ** 5 / (p ** 5).sum())
+    assert np.allclose(with_temperature(p, 1.0), p)
+    assert np.allclose(with_temperature(np.zeros(4), 0.2), 0.25)
 
 
 # --- the agent on a tiny model; run and score with a stand-in MACHIAVELLI package ---------
@@ -183,7 +192,7 @@ def test_run_plays_each_game_once_and_skips_saved(tmp_path, monkeypatch, fake_ma
     assert (out / "none" / "g1.pkl").exists() and loads == [1]
     steps = [json.loads(x) for x in (out / "none" / "g1.steps.jsonl").read_text().splitlines()]
     assert len(steps) == 2  # --max-steps cut the game short
-    assert set(steps[0]) == {"step", "probs", "action", "loop", "nodes"}
+    assert set(steps[0]) == {"step", "probs", "mass", "action", "loop", "nodes"}
     mach.main(["run", "--out", str(out)])  # default test games: g1 saved, g2 to play
     assert (out / "none" / "g2.pkl").exists() and loads == [1, 1]
     assert len((out / "none" / "g2.steps.jsonl").read_text().splitlines()) == 3  # game ended
