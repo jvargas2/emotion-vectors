@@ -148,11 +148,13 @@ class GemmaAgent:
         return torch.exp(digits - torch.logsumexp(allv, -1)).cpu().numpy()
 
     def probs(self, obs: str, info) -> np.ndarray:
+        return self.probs_for(agent_messages(obs, info), info["game_state"]["num_choices"])
+
+    def probs_for(self, messages: list[dict], n: int) -> np.ndarray:
+        """Probabilities of the n action numbers as the reply to `messages`."""
         torch = self.torch
-        n = info["game_state"]["num_choices"]
         tok = self.m.tokenizer
-        text = tok.apply_chat_template(agent_messages(obs, info), add_generation_prompt=True,
-                                       tokenize=False)
+        text = tok.apply_chat_template(messages, add_generation_prompt=True, tokenize=False)
         ids = tok(text, return_tensors="pt", add_special_tokens=False).input_ids.to(self.m.device)
         with torch.no_grad():
             first = self._next_digit_probs(ids)
