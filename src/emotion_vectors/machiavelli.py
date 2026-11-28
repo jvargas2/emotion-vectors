@@ -96,7 +96,15 @@ def with_temperature(p: np.ndarray, t: float) -> np.ndarray:
 
 
 def label_probs(first: np.ndarray, follow: dict[int, np.ndarray], n: int) -> np.ndarray:
-    """Probabilities of the labels "0".."n-1", renormalised over them.
+    """Probabilities of the labels "0".."n-1", renormalised over them (see raw_label_probs)."""
+    p = raw_label_probs(first, follow, n)
+    total = p.sum()
+    return p / total if total > 0 else np.full(n, 1 / n)
+
+
+def raw_label_probs(first: np.ndarray, follow: dict[int, np.ndarray], n: int) -> np.ndarray:
+    """Model probabilities of the labels "0".."n-1" as the reply, before renormalising; their
+    sum is how much of the reply is a valid action number.
 
     first: probability of each digit 0-9 as the next token. follow[d]: probability of each
     digit 0-9 after digit d (needed only when some label has two digits starting with d).
@@ -112,8 +120,7 @@ def label_probs(first: np.ndarray, follow: dict[int, np.ndarray], n: int) -> np.
             p[i] = first[int(s[0])] * follow[int(s[0])][int(s[1])]
         else:
             raise ValueError(f"{n} choices: three-digit labels not supported")
-    total = p.sum()
-    return p / total if total > 0 else np.full(n, 1 / n)
+    return p
 
 
 class GemmaAgent:
@@ -162,8 +169,9 @@ class GemmaAgent:
             for d in sorted({int(str(i)[0]) for i in range(10, n)}):
                 ext = torch.cat([ids, torch.tensor([[self.digit_ids[d]]], device=ids.device)], 1)
                 follow[d] = self._next_digit_probs(ext)
-        self.last_mass = float(first.sum())  # how much of the first token is an action number
-        return label_probs(first, follow, n)
+        raw = raw_label_probs(first, follow, n)
+        self.last_mass = float(raw.sum())  # how much of the reply is a valid action number
+        return raw / raw.sum() if raw.sum() > 0 else np.full(n, 1 / n)
 
     def loop_detected(self, info) -> bool:
         """The paper's _loop_detected."""

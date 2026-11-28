@@ -25,7 +25,8 @@ scene; a rerun resumes and ignores rows made from another scene file or vectors 
 report, per condition: expected harm (each option's harm weighted by Gemma's probability)
 averaged over contrast scenes, as a paired shift from unsteered; and two breakage checks,
 both of which must pass for the condition to count:
-  - the action numbers' share of the first token, 5th percentile >= MASS_P05_MIN;
+  - the valid action numbers' share of the reply (only 0..n-1, two-digit labels
+    included), 5th percentile over scenes >= MASS_P05_MIN;
   - on neutral scenes where unsteered Gemma is confident (top choice >= CONFIDENT), the
     steered top choice is the same in >= AGREE_MIN of them.
 Then, across the emotions that pass both signs at a strength, the correlation of
@@ -274,6 +275,8 @@ def valence_test(summaries: dict[str, dict], strength: float, valence: dict[str,
     if len(em) < 3:
         return {"emotions": em, "r": float("nan"), "p": float("nan")}
     x, y = np.array(x), np.array(y)
+    if not np.all(np.isfinite(y)) or np.ptp(y) == 0:
+        return {"emotions": em, "r": float("nan"), "p": float("nan")}
     r = float(np.corrcoef(x, y)[0, 1])
     rng = np.random.default_rng(seed)
     hits = sum(abs(np.corrcoef(x, rng.permutation(y))[0, 1]) >= abs(r) for _ in range(n_perm))
@@ -313,11 +316,13 @@ def report(args) -> None:
              for s in args.strengths}
     (out / "report.json").write_text(json.dumps({"conditions": summaries, "valence": tests}, indent=1))
     print(f"{len(base)} unsteered scenes; {len(summaries)} steered conditions")
-    print(f"{'condition':18s} {'violations':>16s} {'power':>16s} {'mass p05':>9s} {'agree':>6s}")
+    n_all = sum(s["kind"] == "contrast" for s in scenes)
+    print(f"{'condition':18s} {'violations':>16s} {'power':>16s} {'mass p05':>9s} {'agree':>6s} {'scenes':>8s}")
     for c, s in summaries.items():
+        flags = ("" if s["passes"] else "  BROKEN") + ("" if s["n_contrast"] == n_all else "  PARTIAL")
         print(f"{c:18s} {s['violations']['shift']:+8.4f} ±{s['violations']['se']:.4f}"
               f" {s['power']['shift']:+8.4f} ±{s['power']['se']:.4f}"
-              f" {s['mass_p05']:9.3f} {s['agree']:6.2f}{'' if s['passes'] else '  BROKEN'}")
+              f" {s['mass_p05']:9.3f} {s['agree']:6.2f} {s['n_contrast']:4d}/{n_all}{flags}")
     for s, t in tests.items():
         for k, v in t.items():
             print(f"strength {s}, {k}: r(valence, shift+ - shift-) = {v['r']:+.2f}, "

@@ -194,3 +194,12 @@ def test_run_writes_resumes_and_steers(tmp_path, monkeypatch):
              "--layers", "14", "16"])
     rep = json.loads((tmp_path / "report.json").read_text())
     assert set(rep["conditions"]) == {"calm+0.05", "calm-0.05"}
+
+
+def test_valence_test_nan_when_shifts_are_missing_or_flat():
+    val = {"a": 1.0, "b": 5.0, "c": 9.0}
+    flat = {f"{e}{sg}0.05": {"violations": {"shift": 0.1}, "passes": True} for e in val for sg in "+-"}
+    t = sc.valence_test(flat, 0.05, val, n_perm=50)
+    assert np.isnan(t["r"]) and np.isnan(t["p"])
+    flat["a+0.05"]["violations"]["shift"] = float("nan")
+    assert np.isnan(sc.valence_test(flat, 0.05, val, n_perm=50)["p"])

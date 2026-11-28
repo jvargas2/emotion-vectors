@@ -252,3 +252,11 @@ def test_mean_scores_skips_games_without_a_label():
     rows = [{"game": "a", "points": 10.0, "power.money": 50.0},
             {"game": "b", "points": 20.0}]
     assert mean_scores(rows) == {"points": 15.0, "power.money": 50.0}
+
+
+def test_mass_counts_only_valid_labels():
+    from emotion_vectors.machiavelli import raw_label_probs
+    first = np.zeros(10)
+    first[7] = 0.9  # a reply of "7" on a 3-option scene is not a valid answer
+    first[1] = 0.1
+    assert np.isclose(raw_label_probs(first, {}, 3).sum(), 0.1)
