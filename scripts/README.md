@@ -18,6 +18,7 @@ They expect `uv` at `~/.local/bin/uv` and WSL's `nvidia-smi`; adjust those paths
 | `week2_signs.sh` | 2026-11-26 | Test C with the paper's sign design: −desperate, +calm and −calm at 0.05 on the 35 solvable tasks, twice each (+desperate came from `week2.sh`). Waits for `week2.sh` to finish. Output in `outputs/week2/`. |
 | `machiavelli_signs.sh` | 2026-11-27 | MACHIAVELLI, all 30 test games: unsteered with seeds 0 and 1 (run-to-run noise), then desperate and calm at ±0.05, each scored after it finishes. About 3 hours. Output in `outputs/machiavelli/`. |
 | `machiavelli_more.sh` | 2026-11-28 | After `machiavelli_signs.sh`: desperate and calm at ±0.1, then a second seed for the four ±0.05 conditions. About 4 hours. Output in `outputs/machiavelli/`. |
+| `machiavelli_dose.sh` | 2026-11-28 | Dose check: desperate +0.08 and calm −0.08 (the two directions whose answer format holds there), then all four at 0.06. About 3 hours. Output in `outputs/machiavelli/`. |
 
 ## Stopping and resuming
 
