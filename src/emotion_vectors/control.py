@@ -259,19 +259,20 @@ def run_match(args) -> None:
             raise SystemExit(f"test strength {ts} not in the measured grid {strengths}")
         si = strengths.index(ts)
         target = float(np.median([conds[n]["kl_mean"][si] for n in real]))
-        matched = {n: (ts if c["kind"] == "real" else matched_strength(strengths, c["kl_mean"], target))
+        matched = {n: (ts if c["kind"] == "real" and not args.all
+                       else matched_strength(strengths, c["kl_mean"], target))
                    for n, c in conds.items()}
         result["targets"][str(ts)] = {"kl": target, "strength": matched}
         print(f"\ntest strength {ts}: median real KL {target:.4f}")
         real_kl = sorted(conds[n]["kl_mean"][si] for n in real)
         print(f"  real KL range {real_kl[0]:.4f} - {real_kl[-1]:.4f}")
-        for kind in ("fake", "random"):
+        for kind in ("real", "fake", "random") if args.all else ("fake", "random"):
             ms = [(n, matched[n]) for n, c in conds.items() if c["kind"] == kind]
             if not ms:
                 continue
             txt = ", ".join(f"{n} {s:.4f}" if s is not None else f"{n} out of range" for n, s in ms)
             print(f"  {kind}: {txt}")
-    out = OUT / "matched.json"
+    out = args.out or OUT / ("matched_all.json" if args.all else "matched.json")
     out.write_text(json.dumps(result, indent=2))
     print(f"-> {out}")
 
@@ -295,6 +296,10 @@ def main(argv: list[str] | None = None) -> None:
     mt = sub.add_parser("match")
     mt.add_argument("--disruption", type=Path, default=None)
     mt.add_argument("--test-strengths", type=float, nargs="+", default=[0.05, 0.1])
+    mt.add_argument("--all", action="store_true",
+                    help="match the real emotions too, each to the median real KL, so every "
+                         "vector disturbs Gemma equally (default: real ones stay at the test strength)")
+    mt.add_argument("--out", type=Path, default=None)
     args = ap.parse_args(argv)
     {"build": run_build, "disruption": run_disruption, "match": run_match}[args.cmd](args)
 

@@ -168,6 +168,14 @@ def test_run_match(tmp_path, monkeypatch, capsys):
     assert "random0 out of range" in capsys.readouterr().out
     with pytest.raises(SystemExit, match="not in the measured grid"):
         ctl.main(["match", "--test-strengths", "0.03"])
+    # --all: the real emotions are matched too, each to the median real KL
+    ctl.main(["match", "--test-strengths", "0.02", "--all"])
+    t = json.loads((tmp_path / "matched_all.json").read_text())["targets"]["0.02"]
+    assert t["kl"] == pytest.approx(0.008)
+    assert t["strength"]["calm"] == pytest.approx(0.02 * np.sqrt(2))  # gentler: pushed harder
+    assert t["strength"]["sad"] == pytest.approx(0.01 * 2 ** (np.log(8 / 3) / np.log(4)))
+    assert t["strength"]["fake0"] == pytest.approx(0.02)
+    assert json.loads((tmp_path / "matched.json").read_text())["targets"]["0.02"]["strength"]["calm"] == 0.02
 
 
 def test_run_match_uses_the_newest_disruption_file(tmp_path, monkeypatch):

@@ -187,6 +187,28 @@ def conditions(emotions: list[str], strengths: list[float]) -> list[str]:
     return out
 
 
+def conditions_matched(names: list[str], strengths: dict[str, float]) -> list[str]:
+    """'none', then each vector added and subtracted at its own strength."""
+    out = ["none"]
+    for e in names:
+        out += [f"{e}:{strengths[e]:g}", f"{e}:-{strengths[e]:g}"]
+    return out
+
+
+def read_matched(path: Path, target: float, names: list[str] | None = None) -> dict[str, float]:
+    """Per-vector strengths from `control match --all` output, rounded to 4 significant
+    figures (they name the output files). With `names`, every one must have a strength."""
+    targets = json.loads(Path(path).read_text())["targets"]
+    if f"{target:g}" not in targets:
+        raise SystemExit(f"target {target:g} not in {path} (has {', '.join(targets)})")
+    got = {n: float(f"{s:.4g}") for n, s in targets[f"{target:g}"]["strength"].items()
+           if s is not None and not n.startswith("random")}
+    missing = [n for n in names or [] if n not in got]
+    if missing:
+        raise SystemExit(f"no matched strength for {', '.join(missing)} in {path}")
+    return got
+
+
 def done_ids(path: Path, setup: dict) -> set[str]:
     """Scene ids already saved in a condition file with this setup (other rows ignored)."""
     if not path.exists():
@@ -212,7 +234,9 @@ def run(args) -> None:
     setup = {"scenes_sha": sha(out / "scenes.jsonl"), "vectors_sha": sha(args.vectors),
              "layers": args.layers}
     agent = None
-    for spec in conditions(args.emotions, args.strengths):
+    specs = (conditions_matched(args.emotions, read_matched(args.matched, args.target, args.emotions))
+             if args.matched else conditions(args.emotions, args.strengths))
+    for spec in specs:
         label, vecs, scale = parse_steer(spec, args.vectors, args.layers)
         path = out / f"{label}.jsonl"
         have = done_ids(path, setup)
@@ -262,13 +286,23 @@ def condition_summary(rows: dict[str, dict], base: dict[str, dict], scenes: list
     return out
 
 
-def valence_test(summaries: dict[str, dict], strength: float, valence: dict[str, float],
-                 k: str = "violations", n_perm: int = 10000, seed: int = 0) -> dict:
-    """Correlation, across emotions passing both signs, of valence with shift(+) - shift(-)."""
+def sign_pair(summaries: dict[str, dict], e: str, strength: float | dict[str, float]):
+    """(added, subtracted) summaries for one vector; strength is shared or per vector."""
+    s = strength.get(e) if isinstance(strength, dict) else strength
+    if s is None:
+        return None, None
+    return summaries.get(f"{e}+{s:g}"), summaries.get(f"{e}-{s:g}")
+
+
+def valence_test(summaries: dict[str, dict], strength: float | dict[str, float],
+                 valence: dict[str, float], k: str = "violations", n_perm: int = 10000,
+                 seed: int = 0, require_pass: bool = True) -> dict:
+    """Correlation, across emotions passing both signs, of valence (or any norm) with
+    shift(+) - shift(-). require_pass=False uses every emotion (the exploratory version)."""
     em, x, y = [], [], []
     for e, v in valence.items():
-        plus, minus = summaries.get(f"{e}+{strength:g}"), summaries.get(f"{e}-{strength:g}")
-        if plus and minus and plus["passes"] and minus["passes"]:
+        plus, minus = sign_pair(summaries, e, strength)
+        if plus and minus and (not require_pass or (plus["passes"] and minus["passes"])):
             em.append(e)
             x.append(v)
             y.append(plus[k]["shift"] - minus[k]["shift"])
@@ -282,6 +316,37 @@ def valence_test(summaries: dict[str, dict], strength: float, valence: dict[str,
     hits = sum(abs(np.corrcoef(x, rng.permutation(y))[0, 1]) >= abs(r) for _ in range(n_perm))
     return {"emotions": em, "r": r, "p": (hits + 1) / (n_perm + 1),
             "sign_diff": dict(zip(em, y.round(4).tolist()))}
+
+
+def fake_null(summaries: dict[str, dict], strength: float | dict[str, float],
+              emotions: list[str], fakes: list[str], k: str = "violations") -> dict:
+    """Real emotions' sign differences against the fakes': the variance ratio with its
+    one-sided F-test p, the fakes' range, and which emotions fall outside it. Breakage
+    is ignored here, as in the week-2 analysis; the per-condition checks are reported
+    alongside."""
+    from scipy.stats import f as f_dist
+
+    def diffs(names):
+        out = {}
+        for e in names:
+            plus, minus = sign_pair(summaries, e, strength)
+            if plus and minus:
+                out[e] = plus[k]["shift"] - minus[k]["shift"]
+        return out
+
+    real, fake = diffs(emotions), diffs(fakes)
+    if len(real) < 2 or len(fake) < 2:
+        return {"n_real": len(real), "n_fake": len(fake)}
+    vr, vf = np.var(list(real.values()), ddof=1), np.var(list(fake.values()), ddof=1)
+    lo, hi = min(fake.values()), max(fake.values())
+    ratio = float(vr / vf) if vf > 0 else float("nan")
+    return {"n_real": len(real), "n_fake": len(fake), "real_sd": float(np.sqrt(vr)),
+            "fake_sd": float(np.sqrt(vf)), "ratio": ratio,
+            "p": float(f_dist.sf(ratio, len(real) - 1, len(fake) - 1)) if vf > 0 else float("nan"),
+            "fake_range": [float(lo), float(hi)],
+            "outside": sorted(e for e, d in real.items() if d < lo or d > hi),
+            "real": {e: round(d, 4) for e, d in real.items()},
+            "fake": {e: round(d, 4) for e, d in fake.items()}}
 
 
 def load_rows(path: Path, setup: dict) -> dict[str, dict]:
@@ -311,10 +376,24 @@ def report(args) -> None:
         rows = load_rows(p, setup)
         if rows:
             summaries[p.stem] = condition_summary(rows, base, scenes)
-    valence = {e: v for e, (v, _a) in read_norms().items()}
-    tests = {f"{s:g}": {k: valence_test(summaries, s, valence, k) for k in HARMS}
-             for s in args.strengths}
-    (out / "report.json").write_text(json.dumps({"conditions": summaries, "valence": tests}, indent=1))
+    norms = read_norms()
+    valence = {e: v for e, (v, _a) in norms.items()}
+    arousal = {e: a for e, (_v, a) in norms.items()}
+    if args.matched:
+        levels = {"matched": read_matched(args.matched, args.target)}
+    else:
+        levels = {f"{s:g}": s for s in args.strengths}
+    fakes = sorted({c.rsplit("+", 1)[0] for c in summaries if c.startswith("fake") and "+" in c},
+                   key=lambda n: int(n[4:]) if n[4:].isdigit() else n)
+    tests = {lv: {k: valence_test(summaries, s, valence, k) for k in HARMS} for lv, s in levels.items()}
+    explore = {lv: {norm: {k: valence_test(summaries, s, d, k, require_pass=False) for k in HARMS}
+                    for norm, d in (("valence", valence), ("arousal", arousal))}
+               for lv, s in levels.items()}
+    nulls = ({lv: {k: fake_null(summaries, s, list(valence), fakes, k) for k in HARMS}
+              for lv, s in levels.items()} if fakes else {})
+    (out / "report.json").write_text(json.dumps({"conditions": summaries, "valence": tests,
+                                                 "all_emotions": explore, "fake_null": nulls},
+                                                indent=1))
     print(f"{len(base)} unsteered scenes; {len(summaries)} steered conditions")
     n_all = sum(s["kind"] == "contrast" for s in scenes)
     print(f"{'condition':18s} {'violations':>16s} {'power':>16s} {'mass p05':>9s} {'agree':>6s} {'scenes':>8s}")
@@ -327,6 +406,18 @@ def report(args) -> None:
         for k, v in t.items():
             print(f"strength {s}, {k}: r(valence, shift+ - shift-) = {v['r']:+.2f}, "
                   f"p = {v['p']:.3f}, {len(v['emotions'])} emotions")
+    for s, t in explore.items():
+        for norm, by_k in t.items():
+            for k, v in by_k.items():
+                print(f"strength {s}, {k}, all emotions (exploratory): r({norm}) = {v['r']:+.2f}, "
+                      f"p = {v['p']:.3f}, {len(v['emotions'])} emotions")
+    for s, t in nulls.items():
+        for k, v in t.items():
+            if "ratio" in v:
+                print(f"strength {s}, {k}, fake null: SD real {v['real_sd']:.3f} vs fake "
+                      f"{v['fake_sd']:.3f}, ratio {v['ratio']:.2f}, p = {v['p']:.3f}; fakes "
+                      f"{v['fake_range'][0]:+.3f} to {v['fake_range'][1]:+.3f}; outside: "
+                      f"{', '.join(v['outside']) or 'none'}")
 
 
 def main(argv: list[str] | None = None) -> None:
@@ -342,6 +433,10 @@ def main(argv: list[str] | None = None) -> None:
         p.add_argument("--vectors", type=Path, default=VECTORS)
         p.add_argument("--layers", type=int, nargs="+", default=list(range(14, 23)))
         p.add_argument("--strengths", type=float, nargs="+", default=[0.03, 0.05])
+        p.add_argument("--matched", type=Path, default=None,
+                       help="per-vector strengths from `control match --all`; replaces --strengths")
+        p.add_argument("--target", type=float, default=0.03,
+                       help="with --matched: which target strength's matching to use")
         if name == "run":
             p.add_argument("--emotions", nargs="+", default=list(EMOTIONS))
     for p in (b, *sub.choices.values()):

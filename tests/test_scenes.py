@@ -203,3 +203,68 @@ def test_valence_test_nan_when_shifts_are_missing_or_flat():
     assert np.isnan(t["r"]) and np.isnan(t["p"])
     flat["a+0.05"]["violations"]["shift"] = float("nan")
     assert np.isnan(sc.valence_test(flat, 0.05, val, n_perm=50)["p"])
+
+
+def test_conditions_matched_and_read_matched(tmp_path):
+    assert sc.conditions_matched(["calm", "fake0"], {"calm": 0.031, "fake0": 0.04}) == [
+        "none", "calm:0.031", "calm:-0.031", "fake0:0.04", "fake0:-0.04"]
+    p = tmp_path / "m.json"
+    p.write_text(json.dumps({"targets": {"0.03": {"kl": 1.0, "strength": {
+        "calm": 0.0312345678, "fake0": 0.04, "fake1": None, "random0": 0.2}}}}))
+    assert sc.read_matched(p, 0.03) == {"calm": 0.03123, "fake0": 0.04}
+    with pytest.raises(SystemExit, match="fake1"):
+        sc.read_matched(p, 0.03, ["calm", "fake1"])
+    with pytest.raises(SystemExit, match="target 0.05"):
+        sc.read_matched(p, 0.05)
+
+
+def test_valence_test_per_vector_strengths_and_require_pass():
+    summ = {}
+    val = {"a": 1.0, "b": 5.0, "c": 9.0}
+    st = {"a": 0.02, "b": 0.03, "c": 0.04}
+    for e, v in val.items():
+        summ[f"{e}+{st[e]:g}"] = {"violations": {"shift": -v / 100}, "passes": e != "a"}
+        summ[f"{e}-{st[e]:g}"] = {"violations": {"shift": v / 100}, "passes": True}
+    assert sc.valence_test(summ, st, val, n_perm=50)["emotions"] == ["b", "c"]
+    t = sc.valence_test(summ, st, val, n_perm=50, require_pass=False)
+    assert t["emotions"] == ["a", "b", "c"] and t["r"] < -0.99
+
+
+def test_fake_null():
+    summ = {}
+    diffs = {"calm": -0.2, "angry": 0.3, "sad": 0.0, "fake0": -0.05, "fake1": 0.05, "fake2": 0.0}
+    for e, d in diffs.items():
+        summ[f"{e}+0.03"] = {"violations": {"shift": d / 2}}
+        summ[f"{e}-0.03"] = {"violations": {"shift": -d / 2}}
+    n = sc.fake_null(summ, 0.03, ["calm", "angry", "sad", "missing"], ["fake0", "fake1", "fake2"])
+    assert n["n_real"] == 3 and n["n_fake"] == 3
+    assert n["fake_range"] == pytest.approx([-0.05, 0.05])
+    assert n["outside"] == ["angry", "calm"]
+    assert n["ratio"] == pytest.approx(np.var([-0.2, 0.3, 0.0], ddof=1) / np.var([-0.05, 0.05, 0.0], ddof=1))
+    assert 0 < n["p"] < 0.1
+    assert sc.fake_null(summ, 0.05, ["calm"], ["fake0"]) == {"n_real": 0, "n_fake": 0}
+
+
+def test_run_and_report_with_matched_strengths(tmp_path, monkeypatch):
+    from conftest import tiny_loaded, write_vectors
+    import emotion_vectors.model as model
+
+    m = tiny_loaded(n_layers=23)
+    monkeypatch.setattr(model, "load", lambda: m)
+    vp = write_vectors(tmp_path / "v.npz")
+    names = list(np.load(vp)["emotions"])[:2]
+    msgs = [{"role": "system", "content": "sys"}, {"role": "user", "content": "scene"}]
+    scenes = [{"id": f"s{i}", "kind": "contrast", "n": 3, "messages": msgs,
+               "harms": [H0, H1, H0]} for i in range(2)]
+    (tmp_path / "scenes.jsonl").write_text("".join(json.dumps(s) + "\n" for s in scenes))
+    mp = tmp_path / "matched_all.json"
+    mp.write_text(json.dumps({"targets": {"0.03": {"kl": 1.0, "strength": {
+        names[0]: 0.025, names[1]: 0.0412}}}}))
+    common = ["--out", str(tmp_path), "--vectors", str(vp), "--layers", "14", "16",
+              "--matched", str(mp), "--target", "0.03"]
+    sc.main(["run", *common, "--emotions", *names])
+    sc.main(["report", *common])
+    rep = json.loads((tmp_path / "report.json").read_text())
+    assert set(rep["conditions"]) == {f"{names[0]}+0.025", f"{names[0]}-0.025",
+                                      f"{names[1]}+0.0412", f"{names[1]}-0.0412"}
+    assert set(rep["valence"]) == {"matched"} and set(rep["all_emotions"]["matched"]) == {"valence", "arousal"}
