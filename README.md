@@ -196,4 +196,4 @@ The tests use a tiny model with Gemma's layout (`tests/conftest.py`), so the hoo
 
 ## License
 
-The code is under the MIT license (`LICENSE`). Third-party data keep their own terms: the Warriner et al. (2013) norms in `data/norms/` (cite the paper), the ImpossibleBench tasks and the MACHIAVELLI code and game data, which are downloaded separately and not part of this repository.
+The code is under the MIT license (`LICENSE`). MIT covers the code only. Third-party data keep their own terms: the Warriner et al. (2013) norms in `data/norms/` (CC BY-NC-ND 3.0; cite the paper), the ImpossibleBench tasks and the MACHIAVELLI code and game data, which are downloaded separately and not part of this repository.
