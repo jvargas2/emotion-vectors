@@ -217,7 +217,7 @@ def load_disruption_partial(path: Path, sig: str, names: list[str]):
             if str(z["sig"]) != sig or z["names"].tolist() != names:
                 return None, 0
             return {n: z["kl"][i].copy() for i, n in enumerate(names)}, int(z["done"])
-    except Exception:  # a damaged checkpoint (the write itself is atomic): start over
+    except Exception:  # noqa: BLE001 -- a damaged checkpoint (the write itself is atomic): start over
         return None, 0
 
 

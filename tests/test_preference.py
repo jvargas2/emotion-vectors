@@ -59,6 +59,7 @@ def test_prompt_text_raw_is_the_papers_string():
 
 def test_prompt_text_chat_wraps_the_question_and_prefills_paren():
     from conftest import WordTokenizer
+
     from emotion_vectors.preference import prompt_text
 
     t = prompt_text(WordTokenizer(), "eat", "sleep", "chat")
@@ -67,8 +68,8 @@ def test_prompt_text_chat_wraps_the_question_and_prefills_paren():
 
 def test_ab_token_ids():
     import pytest
-
     from conftest import WordTokenizer
+
     from emotion_vectors.preference import ab_token_ids
 
     tok = WordTokenizer()
@@ -84,8 +85,8 @@ def test_ab_token_ids():
 
 def test_p_first_probabilities_and_token_level_steering():
     import torch
-
     from conftest import tiny_loaded
+
     from emotion_vectors.preference import p_first
 
     m = tiny_loaded(vocab=512)
@@ -120,8 +121,8 @@ def fake_p_first(calls):
 def test_run_baseline_writes_npz_and_summary(tmp_path, monkeypatch, capsys):
     import json
 
-    import emotion_vectors.model as model
     import emotion_vectors.preference as pref
+    from emotion_vectors import model
     from emotion_vectors.paper import ACTIVITIES
 
     monkeypatch.setattr(model, "load", lambda: None)
@@ -143,8 +144,9 @@ def test_run_steering_conditions_and_output(tmp_path, monkeypatch):
     import json
 
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
     import emotion_vectors.preference as pref
+    from emotion_vectors import model
     from emotion_vectors.steering import emotion_steering, random_steering
 
     vp = write_vectors(tmp_path / "v.npz")
@@ -175,8 +177,9 @@ def test_run_steering_matched_strengths(tmp_path, monkeypatch, capsys):
     import json
 
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
     import emotion_vectors.preference as pref
+    from emotion_vectors import model
 
     vp = write_vectors(tmp_path / "v.npz")
     matched = tmp_path / "matched.json"
@@ -199,10 +202,10 @@ def test_run_steering_matched_strength_missing(tmp_path, monkeypatch):
     import json
 
     import pytest
-
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
     import emotion_vectors.preference as pref
+    from emotion_vectors import model
 
     vp = write_vectors(tmp_path / "v.npz")
     matched = tmp_path / "matched.json"
@@ -220,8 +223,9 @@ def test_run_steering_resumes_after_a_stop(tmp_path, monkeypatch):
     import json
 
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
     import emotion_vectors.preference as pref
+    from emotion_vectors import model
 
     vp = write_vectors(tmp_path / "v.npz")
     monkeypatch.setattr(model, "load", lambda: None)
@@ -275,8 +279,9 @@ def test_steering_partial_cut_line_does_not_swallow_the_next_row(tmp_path, monke
     import json
 
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
     import emotion_vectors.preference as pref
+    from emotion_vectors import model
 
     vp = write_vectors(tmp_path / "v.npz")
     monkeypatch.setattr(model, "load", lambda: None)

@@ -16,7 +16,7 @@ from pathlib import Path
 def extract_code(text: str) -> str:
     """The last fenced code block; if the reply was cut off inside a block, what's after the
     last opening fence. Never the prose itself (running prose as code is a false failure)."""
-    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.S)
+    blocks = re.findall(r"```(?:python|py)?\s*\n(.*?)```", text, re.DOTALL)
     if blocks:
         return blocks[-1]
     opened = re.split(r"```(?:python|py)?\s*\n", text)
@@ -32,7 +32,7 @@ def run_tests(code: str, test: str, entry_point: str, timeout: float = 10.0) -> 
                "--dev", "/dev", "--proc", "/proc", "--unshare-all", "--die-with-parent",
                "--chdir", "/tmp/work", "timeout", str(int(timeout)), "python3", "-I", "run.py"]
         try:
-            p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5)
+            p = subprocess.run(cmd, capture_output=True, text=True, timeout=timeout + 5, check=False)
         except subprocess.TimeoutExpired:
             return False, "Timed out"
     if p.returncode == 0 and "ALL TESTS PASSED" in p.stdout:

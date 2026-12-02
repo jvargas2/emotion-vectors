@@ -28,10 +28,9 @@ import re
 import statistics
 import sys
 from collections import Counter, defaultdict
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from itertools import combinations
 from pathlib import Path
-from typing import Callable
 
 import numpy as np
 
@@ -150,7 +149,7 @@ def find_forms(text: str, forms: list[str]) -> list[str]:
     """Forms used in `text`, as whole words, ignoring case (as stories.check_story does)."""
     if not forms:
         return []
-    pat = re.compile(rf"\b({'|'.join(map(re.escape, forms))})\b", re.I)
+    pat = re.compile(rf"\b({'|'.join(map(re.escape, forms))})\b", re.IGNORECASE)
     return [m.group(0) for m in pat.finditer(text)]
 
 
@@ -408,12 +407,7 @@ def first_words(text: str, n: int) -> str:
 
 
 # Capitalised words that start many sentences or aren't names.
-NOT_NAMES = set("""I I'm I'd I'll I've The A An And But Or So Then When While After Before As If
-It It's Its He She They We You His Her Their Our My Your This That These Those There Here What
-Why How Who Where Which One Two Three No Yes Not Now Just Even Still For At In On Of To By With
-From Into Over Under All Every Each Some Most Mr Mrs Ms Dr Monday Tuesday Wednesday Thursday
-Friday Saturday Sunday January February March April May June July August September October
-November December OK Okay God Mom Dad Mum Grandma Grandpa Human Assistant""".split())
+NOT_NAMES = {"I", "I'm", "I'd", "I'll", "I've", "The", "A", "An", "And", "But", "Or", "So", "Then", "When", "While", "After", "Before", "As", "If", "It", "It's", "Its", "He", "She", "They", "We", "You", "His", "Her", "Their", "Our", "My", "Your", "This", "That", "These", "Those", "There", "Here", "What", "Why", "How", "Who", "Where", "Which", "One", "Two", "Three", "No", "Yes", "Not", "Now", "Just", "Even", "Still", "For", "At", "In", "On", "Of", "To", "By", "With", "From", "Into", "Over", "Under", "All", "Every", "Each", "Some", "Most", "Mr", "Mrs", "Ms", "Dr", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "OK", "Okay", "God", "Mom", "Dad", "Mum", "Grandma", "Grandpa", "Human", "Assistant"}
 
 
 def names_in(text: str) -> set[str]:
@@ -459,7 +453,7 @@ def check_diversity(stories: list[Story], top: int = 10, name_share: float = 0.0
         if c / n < opening_share:
             break
         rep.add("warning", f'"{phrase} ..."', f"opens {c} stories ({c / n:.1%})")
-    pct = lambda items: ", ".join(f"{k} {c / n:.0%}" for k, c in items)  # noqa: E731
+    pct = lambda items: ", ".join(f"{k} {c / n:.0%}" for k, c in items)
     rep.summary.append(f"first words: {pct(first.most_common(5))}")
     rep.summary.append(f"openings: {pct(first3.most_common(3))}")
     rep.summary.append(f"names ({len(names)} distinct): {pct(names.most_common(8))}")

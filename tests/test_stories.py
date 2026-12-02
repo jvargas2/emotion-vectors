@@ -1,4 +1,9 @@
-from emotion_vectors.stories import check_story, split_items, story_prompt, to_human_assistant
+from emotion_vectors.stories import (
+    check_story,
+    split_items,
+    story_prompt,
+    to_human_assistant,
+)
 
 
 def test_split_items():

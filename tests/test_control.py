@@ -1,6 +1,11 @@
 import numpy as np
 
-from emotion_vectors.control import fake_vectors, matched_strength, shuffled_groups, typical_group
+from emotion_vectors.control import (
+    fake_vectors,
+    matched_strength,
+    shuffled_groups,
+    typical_group,
+)
 
 
 def test_shuffled_groups_partition_with_sizes():
@@ -123,7 +128,8 @@ def test_kl_rows():
 
 def test_run_disruption_on_a_tiny_model(tmp_path, monkeypatch):
     from conftest import tiny_loaded
-    import emotion_vectors.model as model
+
+    from emotion_vectors import model
 
     monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
     ctl.main(["build", "--vectors", str(make_extract_dir(tmp_path / "extract")), "--n-fakes", "2"])
@@ -197,7 +203,8 @@ def test_run_disruption_resumes_after_a_stop(tmp_path, monkeypatch):
     """A stopped disruption run keeps the texts it finished; the rerun measures only the
     rest and gives the same numbers as an uninterrupted run."""
     from conftest import tiny_loaded
-    import emotion_vectors.model as model
+
+    from emotion_vectors import model
 
     monkeypatch.setattr(ctl, "OUT", tmp_path / "control")
     ctl.main(["build", "--vectors", str(make_extract_dir(tmp_path / "extract")), "--n-fakes", "1"])

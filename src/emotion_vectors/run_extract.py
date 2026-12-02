@@ -127,7 +127,7 @@ def build_vectors(acts: dict[str, dict]) -> dict:
         raw.append(np.stack([vec[e] for e in emotions]))
         if "neutral" in acts:
             proj = neutral_projection(acts["neutral"]["means"][li].astype(np.float64))
-            removed.append(int(round(np.trace(np.eye(len(proj)) - proj))))
+            removed.append(round(float(np.trace(np.eye(len(proj)) - proj))))
         else:
             proj = np.eye(raw[-1].shape[1])
             removed.append(0)
@@ -177,8 +177,8 @@ def main(argv: list[str] | None = None) -> None:
           f"({sum(len(r) for _, r, _ in todo)} texts); layers {LAYERS}")
 
     if todo:
-        from .model import load
         from .gpu import NEED_GIB, gpu_free_gib
+        from .model import load
 
         free = gpu_free_gib()
         if free < NEED_GIB:

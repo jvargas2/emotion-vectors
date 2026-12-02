@@ -40,7 +40,7 @@ def neutral_prompt(topic_idx: int, n: int = NEUTRAL_PER_TOPIC) -> str:
 
 
 def split_items(raw: str, marker: str) -> list[str]:
-    parts = re.split(rf"^\s*<{marker}>\s*$", raw, flags=re.M)
+    parts = re.split(rf"^\s*<{marker}>\s*$", raw, flags=re.MULTILINE)
     return [p.strip() for p in parts[1:] if p.strip()]
 
 
@@ -57,7 +57,7 @@ def check_story(text: str, emotion: str) -> list[str]:
     check the word forms in EMOTION_FORMS, as whole words)."""
     problems = []
     forms = EMOTION_FORMS.get(emotion, [emotion])
-    hit = re.search(rf"\b({'|'.join(map(re.escape, forms))})\b", text, flags=re.I)
+    hit = re.search(rf"\b({'|'.join(map(re.escape, forms))})\b", text, flags=re.IGNORECASE)
     if hit:
         problems.append(f"uses '{hit.group(0)}' (a form of '{emotion}')")
     if len(text.split()) < 60:
@@ -74,8 +74,8 @@ def status() -> None:
 
 
 def to_human_assistant(dialogue: str) -> str:
-    dialogue = re.sub(r"^Person:", "Human:", dialogue, flags=re.M)
-    return re.sub(r"^AI:", "Assistant:", dialogue, flags=re.M)
+    dialogue = re.sub(r"^Person:", "Human:", dialogue, flags=re.MULTILINE)
+    return re.sub(r"^AI:", "Assistant:", dialogue, flags=re.MULTILINE)
 
 
 def build() -> None:

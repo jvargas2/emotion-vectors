@@ -2,10 +2,17 @@ from types import SimpleNamespace
 
 import pytest
 import torch
-
 from conftest import layer_outputs_by_hand, tiny_loaded
-from emotion_vectors.model import (capture, live_layers, steer, steer_layers, steering_vector,
-                                   warn_dead_layers, _run_on_cpu)
+
+from emotion_vectors.model import (
+    _run_on_cpu,
+    capture,
+    live_layers,
+    steer,
+    steer_layers,
+    steering_vector,
+    warn_dead_layers,
+)
 
 
 def test_live_layers_stop_before_kv_shared():
@@ -46,9 +53,8 @@ def test_capture_handles_plain_tensor_outputs():
 
 
 def test_capture_removes_hooks_after_an_error(loaded):
-    with pytest.raises(RuntimeError):
-        with capture(loaded, [0, 1]):
-            raise RuntimeError("boom")
+    with pytest.raises(RuntimeError), capture(loaded, [0, 1]):
+        raise RuntimeError("boom")
     assert n_hooks(loaded) == 0
 
 
@@ -107,13 +113,13 @@ def test_steer_layers_mask_can_change_between_passes(loaded):
         with capture(loaded, [0]) as plain:
             loaded.model(input_ids=ids)
         base = plain[0].clone()
-        with steer_layers(loaded, {0: VEC}, 1.0, mask=torch.tensor([[1, 0]])) as state:
-            with capture(loaded, [0]) as store:
-                loaded.model(input_ids=ids)
-                first = store[0] - base
-                state["mask"] = torch.tensor([[0, 1]])
-                loaded.model(input_ids=ids)
-                second = store[0] - base
+        with (steer_layers(loaded, {0: VEC}, 1.0, mask=torch.tensor([[1, 0]])) as state,
+              capture(loaded, [0]) as store):
+            loaded.model(input_ids=ids)
+            first = store[0] - base
+            state["mask"] = torch.tensor([[0, 1]])
+            loaded.model(input_ids=ids)
+            second = store[0] - base
     assert torch.allclose(first[0, 0], VEC) and torch.allclose(first[0, 1], torch.zeros(8))
     assert torch.allclose(second[0, 0], torch.zeros(8)) and torch.allclose(second[0, 1], VEC)
 

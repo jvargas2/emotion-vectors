@@ -8,10 +8,9 @@ on the GPU in bf16, so placement changes speed, not numbers.
 
 from __future__ import annotations
 
+import sys
 from contextlib import contextmanager
 from dataclasses import dataclass
-
-import sys
 
 import torch
 from transformers import AutoTokenizer

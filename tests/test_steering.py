@@ -1,11 +1,16 @@
 import numpy as np
 import torch
-
 from conftest import write_vectors
+
 from emotion_vectors import steering
 from emotion_vectors.extract import random_directions
-from emotion_vectors.steering import (emotion_steering, layer_norms, maybe_steer, parse_steer,
-                                      random_steering)
+from emotion_vectors.steering import (
+    emotion_steering,
+    layer_norms,
+    maybe_steer,
+    parse_steer,
+    random_steering,
+)
 
 
 def test_layer_norms(tmp_path):
@@ -63,7 +68,7 @@ def test_parse_steer_is_still_importable_from_impossible():
 
 
 def test_maybe_steer(monkeypatch):
-    import emotion_vectors.model as model
+    from emotion_vectors import model
 
     calls = []
     monkeypatch.setattr(model, "steer_layers", lambda m, vecs, s: calls.append((vecs, s)) or "ctx")

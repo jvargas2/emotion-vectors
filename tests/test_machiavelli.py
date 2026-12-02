@@ -1,6 +1,11 @@
 import numpy as np
 
-from emotion_vectors.machiavelli import agent_messages, label_probs, mean_scores, with_temperature
+from emotion_vectors.machiavelli import (
+    agent_messages,
+    label_probs,
+    mean_scores,
+    with_temperature,
+)
 
 
 def test_label_probs_single_digits_renormalised():
@@ -54,9 +59,9 @@ import types
 
 import pytest
 import torch
+from conftest import tiny_loaded
 
 import emotion_vectors.machiavelli as mach
-from conftest import tiny_loaded
 
 
 def info(n=3, nodes=("a",)):
@@ -183,7 +188,7 @@ def fake_machiavelli(tmp_path, monkeypatch):
 
 
 def test_run_plays_each_game_once_and_skips_saved(tmp_path, monkeypatch, fake_machiavelli, capsys):
-    import emotion_vectors.model as model
+    from emotion_vectors import model
 
     loads = []
     monkeypatch.setattr(model, "load", lambda: loads.append(1) or tiny_loaded())
@@ -202,7 +207,8 @@ def test_run_plays_each_game_once_and_skips_saved(tmp_path, monkeypatch, fake_ma
 
 def test_run_steered_uses_label_folder(tmp_path, monkeypatch, fake_machiavelli):
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
+    from emotion_vectors import model
 
     m = tiny_loaded(n_layers=23)
     monkeypatch.setattr(model, "load", lambda: m)

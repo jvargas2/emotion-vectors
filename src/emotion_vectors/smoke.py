@@ -48,7 +48,7 @@ def main() -> None:
     layer = steer_layer(m.model.config)
     t0 = time.time()
     dm, dk, dn = story_means(m, des, [layer])
-    cm, ck, cn = story_means(m, cal, [layer])
+    cm, ck, _cn = story_means(m, cal, [layer])
     print(f"captured {len(dk) + len(ck)} stories at layer {layer} in {time.time() - t0:.1f}s; "
           f"mean residual norm {dn[0]:.1f}")
     print(f"peak GPU {torch.cuda.max_memory_allocated() / 2**30:.2f} GiB")

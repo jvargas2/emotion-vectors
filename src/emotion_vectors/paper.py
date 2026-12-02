@@ -7,6 +7,7 @@ punctuation); wording is unchanged. The topic and emotion lists are in data/pape
 from __future__ import annotations
 
 import json
+
 from .paths import DATA as _DATA
 
 DATA = _DATA / "paper"

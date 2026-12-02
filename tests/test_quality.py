@@ -5,8 +5,7 @@ import pytest
 import emotion_vectors.quality as q
 from emotion_vectors.quality import Story
 
-FILLER = ("the morning light came through the kitchen window while she poured coffee and "
-          "read the letter from her brother about the farm and the long winter ahead ").split()
+FILLER = ["the", "morning", "light", "came", "through", "the", "kitchen", "window", "while", "she", "poured", "coffee", "and", "read", "the", "letter", "from", "her", "brother", "about", "the", "farm", "and", "the", "long", "winter", "ahead"]
 
 
 def text(n_words: int, seed: int = 0, prefix: str = "") -> str:

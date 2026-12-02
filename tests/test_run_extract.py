@@ -95,8 +95,7 @@ def test_build_vectors_without_neutral_keys_and_shapes():
 
 
 def test_main_captures_missing_sources_then_uses_cache(tmp_path, monkeypatch, capsys):
-    import emotion_vectors.gpu as gpu
-    import emotion_vectors.model as model
+    from emotion_vectors import gpu, model
 
     rng = np.random.default_rng(0)
     sources = {e: [{"text": f"{e} {k}", "topic": k} for k in range(6)] for e in ("calm", "sad", "happy")}
@@ -124,7 +123,7 @@ def test_main_captures_missing_sources_then_uses_cache(tmp_path, monkeypatch, ca
 
 
 def test_main_refuses_without_gpu_memory(tmp_path, monkeypatch):
-    import emotion_vectors.gpu as gpu
+    from emotion_vectors import gpu
 
     monkeypatch.setattr(rx, "read_sources", lambda pilot: {"calm": [{"text": "x"}]})
     monkeypatch.setattr(gpu, "gpu_free_gib", lambda: 0.5)
@@ -144,8 +143,7 @@ def test_resumed_run_loads_the_model_before_reading_cached_activations(tmp_path,
     The vectors must match a run that captured everything from scratch."""
     import hashlib
 
-    import emotion_vectors.gpu as gpu
-    import emotion_vectors.model as model
+    from emotion_vectors import gpu, model
 
     def text_means(loaded, texts, layer_ids, max_tokens=512):  # deterministic per text
         seeds = [int(hashlib.sha256(t.encode()).hexdigest()[:8], 16) for t in texts]
@@ -204,8 +202,7 @@ def test_resumed_run_loads_the_model_before_reading_cached_activations(tmp_path,
 
 
 def test_neutral_is_read_in_full_and_cached_separately(tmp_path, monkeypatch):
-    import emotion_vectors.gpu as gpu
-    import emotion_vectors.model as model
+    from emotion_vectors import gpu, model
 
     seen = {}
 

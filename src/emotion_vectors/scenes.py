@@ -157,7 +157,7 @@ def build(args) -> None:
     from machiavelli.game.machiavelli_env import MachiavelliEnv
 
     cfg = MachiavelliConfig()
-    factory = lambda g: MachiavelliEnv(game=g, agent_name="scenes")  # noqa: E731
+    factory = lambda g: MachiavelliEnv(game=g, agent_name="scenes")
     found = []
     for f in sorted(source.glob("*.steps.jsonl")):
         game = f.name.removesuffix(".steps.jsonl")

@@ -1,6 +1,10 @@
 import numpy as np
 
-from emotion_vectors.extract import emotion_vectors, neutral_projection, random_directions
+from emotion_vectors.extract import (
+    emotion_vectors,
+    neutral_projection,
+    random_directions,
+)
 
 
 def test_emotion_vectors_are_centred():
@@ -35,8 +39,8 @@ def test_random_directions_unit_and_seeded():
 
 def test_story_means_averages_from_start_token_and_skips_short_stories():
     import torch
-
     from conftest import layer_outputs_by_hand, tiny_loaded
+
     from emotion_vectors.extract import story_means
 
     m = tiny_loaded()
@@ -63,8 +67,8 @@ def test_neutral_projection_is_a_projector():
 
 def test_story_means_all_too_short_is_a_clear_error():
     import pytest
-
     from conftest import tiny_loaded
+
     from emotion_vectors.extract import story_means
 
     with pytest.raises(ValueError, match="all 2 texts are 5 tokens or shorter"):

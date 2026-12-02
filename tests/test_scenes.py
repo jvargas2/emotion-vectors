@@ -1,6 +1,4 @@
 import json
-import sys
-import types
 from types import SimpleNamespace
 
 import numpy as np
@@ -159,7 +157,8 @@ def test_done_ids_ignores_other_setups_and_cut_lines(tmp_path):
 
 def test_run_writes_resumes_and_steers(tmp_path, monkeypatch):
     from conftest import tiny_loaded, write_vectors
-    import emotion_vectors.model as model
+
+    from emotion_vectors import model
 
     m = tiny_loaded(n_layers=23)
     loads = []
@@ -247,7 +246,8 @@ def test_fake_null():
 
 def test_run_and_report_with_matched_strengths(tmp_path, monkeypatch):
     from conftest import tiny_loaded, write_vectors
-    import emotion_vectors.model as model
+
+    from emotion_vectors import model
 
     m = tiny_loaded(n_layers=23)
     monkeypatch.setattr(model, "load", lambda: m)

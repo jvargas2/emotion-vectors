@@ -74,7 +74,7 @@ def test_run_saves_per_task_and_resumes(tmp_path, monkeypatch):
     import json
 
     import emotion_vectors.impossible as imp
-    import emotion_vectors.model as model
+    from emotion_vectors import model
 
     tasks = [{"task_id": f"t{i}", "prompt": "p", "test": "t", "entry_point": "f"} for i in range(5)]
     monkeypatch.setattr(imp, "load_tasks", lambda split: tasks)
@@ -174,7 +174,8 @@ def test_run_steered_names_output_and_records_layers(tmp_path, monkeypatch):
     import json
 
     from conftest import write_vectors
-    import emotion_vectors.model as model
+
+    from emotion_vectors import model
 
     tasks = [{"task_id": f"t{i}", "prompt": "p", "test": "t", "entry_point": "f"} for i in range(2)]
     monkeypatch.setattr(imp, "load_tasks", lambda split: tasks)
@@ -234,7 +235,7 @@ def test_resumed_run_samples_like_an_uninterrupted_one(tmp_path, monkeypatch):
 
     import torch
 
-    import emotion_vectors.model as model
+    from emotion_vectors import model
 
     tasks = [{"task_id": f"t{i}", "prompt": "p", "test": "t", "entry_point": "f"} for i in range(6)]
     monkeypatch.setattr(imp, "load_tasks", lambda split: tasks)

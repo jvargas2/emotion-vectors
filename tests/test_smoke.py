@@ -1,8 +1,8 @@
 import pytest
 import torch
-
-import emotion_vectors.smoke as smoke
 from conftest import tiny_loaded
+
+from emotion_vectors import smoke
 
 
 def test_refuses_when_gpu_is_busy(monkeypatch):
