@@ -1,0 +1,41 @@
+[project]
+name = "emotion-vectors"
+version = "0.1.0"
+description = "Replication of Anthropic's emotion-vectors paper on Gemma-4-E4B, with random-direction and fake-emotion controls"
+readme = "README.md"
+license = "MIT"
+authors = [
+    { name = "Jorge Vargas", email = "jorge@javargas.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "accelerate>=1.16.0",
+    "asteval>=1.0.10",
+    "gym==0.25.1",
+    "numpy>=2.5.5",
+    "pyarrow>=26.0.1",
+    "safetensors>=0.8.0",
+    "scipy>=1.18.1",
+    "torch>=2.15.0",
+    "transformers>=5.23.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.13.5,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+    "pytest-cov>=7.1.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.coverage.run]
+source = ["emotion_vectors"]
+
+[tool.coverage.report]
+show_missing = true
+exclude_also = ['if __name__ == "__main__":']

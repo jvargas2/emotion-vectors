@@ -1,0 +1,11 @@
+
+test strength 0.05: median real KL 1.2766
+  real KL range 0.9527 - 2.2102
+  fake: fake0 0.0753, fake1 0.0566, fake2 0.0643, fake3 0.0626, fake4 0.0640, fake5 0.0759, fake6 0.0822, fake7 0.0701, fake8 0.0726, fake9 0.0744
+  random: random0 0.0141, random1 0.0144, random2 0.0148, random3 0.0142, random4 0.0139, random5 0.0153, random6 0.0139, random7 0.0148, random8 0.0145, random9 0.0153
+
+test strength 0.1: median real KL 4.6045
+  real KL range 3.5229 - 7.6451
+  fake: fake0 0.1470, fake1 0.1355, fake2 0.1354, fake3 0.1146, fake4 0.1195, fake5 0.1567, fake6 out of range, fake7 0.1513, fake8 0.1468, fake9 0.1428
+  random: random0 0.0276, random1 0.0287, random2 0.0284, random3 0.0331, random4 0.0251, random5 0.0299, random6 0.0246, random7 0.0295, random8 0.0271, random9 0.0299
+-> outputs/control/matched.json

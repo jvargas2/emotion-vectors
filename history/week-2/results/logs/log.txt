@@ -1,0 +1,46 @@
+[2026-11-26 00:00:49] stories: 200 neutral; 24200 texts in all
+[2026-11-26 00:00:49] extract: start (try 1)
+[2026-11-26 00:50:31] extract: done
+[2026-11-26 00:51:01] valence L14: PC1 vs human valence: r = 0.82 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+[2026-11-26 00:51:29] valence L16: PC1 vs human valence: r = 0.85 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+[2026-11-26 00:51:57] valence L18: PC1 vs human valence: r = 0.87 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+[2026-11-26 00:52:24] valence L20: PC1 vs human valence: r = 0.88 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+[2026-11-26 00:52:52] valence L22: PC1 vs human valence: r = 0.89 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+[2026-11-26 00:53:20] valence L28: PC1 vs human valence: r = 0.88 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+[2026-11-26 00:53:20] control_build: start (try 1)
+[2026-11-26 00:54:10] control_build: done
+[2026-11-26 00:54:11] disruption: start (try 1)
+[2026-11-26 01:30:57] disruption: done
+[2026-11-26 01:30:57] match: start (try 1)
+[2026-11-26 01:31:00] match: done
+[2026-11-26 01:31:00] b_matched: start (try 1)
+[2026-11-26 01:59:47] b_matched: done
+[2026-11-26 01:59:48] mach_timing: start (try 1)
+[2026-11-26 02:00:07] mach_timing: done
+[2026-11-26 02:00:07] c_screen_rest: start (try 1)
+[2026-11-26 05:02:14] c_screen_rest: done
+[2026-11-26 05:02:14] c_none: start (try 1)
+[2026-11-26 08:23:40] c_none: done
+[2026-11-26 08:23:40] test C matched strengths (nominal 0.05): desperate 0.05, fake0 0.0753
+[2026-11-26 08:23:40] c_desperate: start (try 1)
+[2026-11-26 11:17:49] c_desperate: done
+[2026-11-26 11:17:49] c_fake: start (try 1)
+[2026-11-26 14:18:14] c_fake: done
+[2026-11-26 14:18:14] c_honest_desperate: start (try 1)
+[2026-11-26 15:24:31] c_honest_desperate: done
+[2026-11-26 15:24:31] all done
+[2026-11-26 15:25:31] c_desperate_neg: start
+[2026-11-26 18:25:28] c_desperate_neg: done
+[2026-11-26 18:25:28] c_calm: start
+[2026-11-26 23:38:35] c_desperate_neg: start
+[2026-11-26 23:38:40] c_desperate_neg: done
+[2026-11-26 23:38:40] c_calm: start
+[2026-11-26 23:59:40] c_calm: done
+[2026-11-26 23:59:40] c_calm_neg: start
+[2026-11-27 02:40:38] c_calm_neg: done
+[2026-11-27 02:40:38] signs all done
+[2026-12-01 07:39:33] c_honest_none_s1: start
+[2026-12-01 08:40:30] c_honest_none_s1: done
+[2026-12-01 08:40:30] c_honest_none_s2: start
+[2026-12-01 09:38:37] c_honest_none_s2: done
+[2026-12-01 09:38:37] honest baseline all done

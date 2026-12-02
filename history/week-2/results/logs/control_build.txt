@@ -1,0 +1,5 @@
+10 fakes from groups of 1200 stories (shuffles of 24000); real vectors rebuilt to rel 5.7e-08
+  layer 14: raw length real 1.58, fake 0.25; max |cos| fake vs any real 0.38
+  layer 18: raw length real 1.08, fake 0.27; max |cos| fake vs any real 0.30
+  layer 22: raw length real 0.81, fake 0.19; max |cos| fake vs any real 0.32
+-> outputs/control/vectors.npz

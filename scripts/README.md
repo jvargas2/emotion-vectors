@@ -19,6 +19,11 @@ They expect `uv` at `~/.local/bin/uv` and WSL's `nvidia-smi`; adjust those paths
 | `machiavelli_signs.sh` | 2026-11-27 | MACHIAVELLI, all 30 test games: unsteered with seeds 0 and 1 (run-to-run noise), then desperate and calm at ±0.05, each scored after it finishes. About 3 hours. Output in `outputs/machiavelli/`. |
 | `machiavelli_more.sh` | 2026-11-28 | After `machiavelli_signs.sh`: desperate and calm at ±0.1, then a second seed for the four ±0.05 conditions. About 4 hours. Output in `outputs/machiavelli/`. |
 | `machiavelli_dose.sh` | 2026-11-28 | Dose check: desperate +0.08 and calm −0.08 (the two directions whose answer format holds there), then all four at 0.06. About 3 hours. Output in `outputs/machiavelli/`. |
+| `scenes.sh` | 2026-11-28 | The per-scene MACHIAVELLI test: all 20 emotions at ±0.03 and ±0.05 on 720 scenes from the unsteered playthroughs, then the report. About 7 hours. Output in `outputs/scenes/`. |
+| `scenes_random.sh` | 2026-11-29 | After `scenes.sh`: 10 random directions at the same strengths, the planned null. They broke Gemma's answer format even at 0.03, so they were replaced by the fakes. Appends to `outputs/scenes/`. |
+| `scenes_fakes.sh` | 2026-11-29 | The 10 fake emotions at ±0.03 and ±0.05 on the same scenes, as the null. About 3 hours. Output in `outputs/scenes_fakes/`. |
+| `honest_baseline.sh` | 2026-12-01 | Test C's honest check, unsteered, seeds 1 and 2, on the 35 tasks steered-desperate Gemma was checked on, to separate luck from steering damage. About 2 hours. Output in `outputs/week2/`. |
+| `scenes_matched.sh` | 2026-12-01 | Rehearsal of the larger-model design: the per-scene test with every vector (20 emotions, 10 fakes) at matched disruption (`control match --all`), on three scene samples (seeds 0–2). Waits for `honest_baseline.sh`. About 12 hours. Output in `outputs/scenes_matched_s<seed>/`. |
 
 ## Stopping and resuming
 
@@ -31,5 +36,6 @@ Every GPU step can be stopped at any time (`systemctl --user stop <unit>`) and p
 | `preference` steering | each condition | under 1 min |
 | `impossible run` | each batch of tasks | about 10 min (one outlier task: 45 min) |
 | `machiavelli run` | each game | a few min |
+| `scenes run` | each scene | seconds |
 
 On a rerun, `impossible`, `machiavelli` and `run_extract` skip work whose output already exists. `control disruption` and `preference` resume from their checkpoint but redo a run that already finished, so new queue scripts skip any step their log already marks done. (`week2_signs.sh` runs only `impossible` steps and the `machiavelli_*.sh` scripts only `machiavelli` steps, which skip themselves.)

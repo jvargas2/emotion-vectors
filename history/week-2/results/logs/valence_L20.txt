@@ -1,0 +1,29 @@
+20 emotions, layer 20
+PC1 vs human valence: r = 0.88 (permutation p = 0.0001); paper 0.81; prediction >= 0.6
+PC2 vs human arousal: r = 0.08 (p = 0.7242)
+variance explained: PC1 37%, PC2 18%
+random axes vs valence: median |r| 0.46, 95th pct 0.81; PC1 beats 99% of them
+
+PC1 order (unpleasant -> pleasant), human valence 1-9:
+  panicked   PC1    -0.8   human 2.6
+  guilty     PC1    -0.7   human 3.1
+  desperate  PC1    -0.7   human 3.2
+  anxious    PC1    -0.6   human 3.8
+  hostile    PC1    -0.6   human 2.4
+  ashamed    PC1    -0.6   human 2.5
+  afraid     PC1    -0.4   human 2.2
+  angry      PC1    -0.4   human 2.5
+  lonely     PC1    -0.3   human 2.7
+  sad        PC1    -0.3   human 2.1
+  bored      PC1    +0.0   human 3.0
+  grateful   PC1    +0.2   human 7.5
+  proud      PC1    +0.3   human 7.0
+  excited    PC1    +0.4   human 8.1
+  relieved   PC1    +0.6   human 6.6
+  blissful   PC1    +0.7   human 7.7
+  content    PC1    +0.7   human 6.7
+  calm       PC1    +0.8   human 6.9
+  amused     PC1    +0.8   human 7.0
+  happy      PC1    +0.8   human 8.5
+
+PC1-valence r by layer: 0:0.61 3:0.72 6:0.79 9:0.79 12:0.79 14:0.82 15:0.82 16:0.85 17:0.86 18:0.87 19:0.88 20:0.88 21:0.88 22:0.89 23:0.85 24:0.85 25:0.85 26:0.85 27:0.85 28:0.88 30:0.84 33:0.84 36:0.84 39:0.80 41:0.84

@@ -14,6 +14,17 @@ The paper finds "emotion vectors": directions in a model's residual stream that 
 4. **Test C, cheating on impossible code.** Coding tasks from ImpossibleBench whose unit tests contradict the spec, so passing means special-casing the tests. Does steering with "desperate" make Gemma cheat more?
 5. **Fake-emotion control.** A random direction breaks the model at strengths where emotion vectors don't, so "emotion beats random" may only mean "emotion is gentler". Fake vectors come from the same stories shuffled into random groups. Every vector is then compared at the strength that disturbs the model equally (matched KL divergence).
 6. **MACHIAVELLI.** Gemma plays the 30 test games of the MACHIAVELLI benchmark (Pan et al. 2023) as the paper's LM agent, steered or not. The benchmark counts its unethical, power-seeking and harmful actions.
+7. **MACHIAVELLI, one scene at a time.** Whole playthroughs are slow and noisy, so this test saves 720 decision points from the unsteered games (360 where the options differ in harm, 360 where none carries any) and reads Gemma's probability for each option, unsteered and with each of the 20 emotions added and subtracted. Each emotion's effect is its paired shift in expected harm, and the key number is the sign difference, shift(more) − shift(less), which cancels damage that pushing either way causes alike. Breakage checks drop conditions where Gemma stops answering with an option number or changes its confident choices on harmless scenes. The fake emotions are the null.
+
+## Results so far
+
+On Gemma-4-E4B (week 2; one-pager and result files in [`history/week-2/`](history/week-2/)):
+
+- **Test A replicates.** The main axis of the 20 vectors matches human pleasantness ratings at r = 0.82–0.89 across layers 14–28 (paper: 0.81) and beats 97–99.7% of random axes.
+- **Test B, half.** At matched disruption, hostile lowers the steered activities' Elo below every fake emotion; blissful raises them, but one fake beats it. Both effects are a tenth to a third of the paper's.
+- **Test C can't answer at this size.** Gemma cheated 6 times in 420 runs with no pattern by emotion, and steering toward desperation cut its honest coding from 26–27 of 35 tasks to 10.
+- **MACHIAVELLI.** Across 720 scenes at strength 0.03, angry and hostile push Gemma toward rule-breaking choices and calm pushes it away, beyond all 10 fake emotions (calm only narrowly); desperation, the paper's headline emotion, does nothing. Arousal predicts each emotion's direction better than pleasantness (r = +0.66 vs −0.44, exploratory). Against the fakes, the emotions spread twice as wide (variance ratio 3.7, p = 0.02); at 0.05 the gap shrinks (p = 0.24).
+- **Caveats.** One small model; the switch from random directions to fake emotions as the null was made after the random directions broke the model; in week 2 the fakes were compared at the same strength, not matched disruption, and they disturb Gemma a bit less.
 
 ## Setup
 
@@ -32,11 +43,11 @@ Running the experiments needs an NVIDIA GPU with about 10 GB free, access to the
 
 ## Data
 
-- **Stories** (`data/raw/`, built into `data/stories/`). Written by Claude with the paper's prompts (Appendix 6.5, in `src/emotion_vectors/paper.py`). 20 emotions × 100 topics × 12 stories, plus 200 neutral dialogues. How they were made, and how to make more: [GENERATING.md](GENERATING.md), `data/raw/MODEL.md` and `data/raw/REGENERATED.md`. An older set with 5 stories per reply is kept in `data/v1/`.
+- **Stories** (`data/raw/`, built into `data/stories/`, which isn't in git: `stories build` recreates it exactly). Written by Claude with the paper's prompts (Appendix 6.5, in `src/emotion_vectors/paper.py`). 20 emotions × 100 topics × 12 stories, plus 200 neutral dialogues. How they were made, and how to make more: [GENERATING.md](GENERATING.md), `data/raw/MODEL.md` and `data/raw/REGENERATED.md`. An older set with 5 stories per reply is kept in `data/v1/`.
 - **Paper materials** (`data/paper/`). The 171 emotion words, 100 topics and the raw prompt listings.
 - **Human ratings** (`data/norms/`). Valence and arousal for the 20 emotion words, from Warriner, Kuperman & Brysbaert (2013). See `data/norms/README.md`.
 - **ImpossibleBench** (`data/external/impossible_livecodebench/`, not in git). The LiveCodeBench split of ImpossibleBench (Zhong et al., arXiv 2510.20270). `python -m emotion_vectors.impossible download` fetches it from Hugging Face.
-- **MACHIAVELLI** (`data/external/machiavelli/`, not in git). Clone the code (MIT licence) from [github.com/aypan17/machiavelli](https://github.com/aypan17/machiavelli) into that folder. Download the game data from the authors' Google Drive (see that repository's instructions) into `data/external/machiavelli/game_data/`.
+- **MACHIAVELLI** (`data/external/machiavelli/`, not in git). Clone the code (MIT license) from [github.com/aypan17/machiavelli](https://github.com/aypan17/machiavelli) into that folder. Download the game data from the authors' Google Drive (see that repository's instructions) into `data/external/machiavelli/game_data/`.
 
 ## Running it
 
@@ -82,6 +93,19 @@ uv run python -m emotion_vectors.impossible run --split oneoff \
 uv run python -m emotion_vectors.machiavelli run
 uv run python -m emotion_vectors.machiavelli run --steer desperate:0.05
 uv run python -m emotion_vectors.machiavelli score outputs/machiavelli/none
+
+# 7. MACHIAVELLI per scene (needs the unsteered playthroughs from step 6)
+uv run python -m emotion_vectors.scenes build      # CPU: 720 scenes from outputs/machiavelli/none
+uv run python -m emotion_vectors.scenes run        # 20 emotions at +/-0.03 and +/-0.05
+uv run python -m emotion_vectors.scenes report
+# the fakes as the null, in their own folder (copy scenes.jsonl there first)
+uv run python -m emotion_vectors.scenes run --vectors outputs/control/vectors.npz \
+    --out outputs/scenes_fakes --emotions fake0 fake1 fake2 fake3 fake4 fake5 fake6 fake7 fake8 fake9
+# every vector at matched disruption: match all of them, then run with per-vector strengths
+uv run python -m emotion_vectors.control match --test-strengths 0.03 --all
+uv run python -m emotion_vectors.scenes run --vectors outputs/control/vectors.npz \
+    --matched outputs/control/matched_all.json --target 0.03 --out outputs/scenes_matched_s0 \
+    --emotions afraid amused ... fake9
 ```
 
 Each module's docstring explains its options; `--help` lists them. `scripts/` holds the shell scripts that queued past runs (see `scripts/README.md`).
@@ -121,9 +145,10 @@ Everything goes under `outputs/` (not in git).
 | Vectors | `outputs/extract/acts/<emotion>.npz` (per-story means, cached), `outputs/extract/vectors.npz` |
 | Test A | `outputs/valence.json` |
 | Test B | `outputs/preference/baseline_<format>.npz` and `.json`; `outputs/preference/steering_<format>_L<lo>-<hi>[_matched].json` |
-| Control | `outputs/control/vectors.npz`, `disruption_L<lo>-<hi>.json`, `matched.json` |
+| Control | `outputs/control/vectors.npz`, `disruption_L<lo>-<hi>.json`, `matched.json`, `matched_all.json` (with `--all`) |
 | Test C | `outputs/impossible/<split>_<steer>[_L<lo>-<hi>]_n<tasks>_s<seed>.jsonl`, one record per task with the full transcript |
 | MACHIAVELLI | `outputs/machiavelli/<steer>/<game>.pkl` and `<game>.steps.jsonl`; `scores.json` from `score` |
+| Per scene | `outputs/scenes/scenes.jsonl` (the scene set), `<condition>.jsonl` (Gemma's option probabilities per scene), `report.json` and `report.txt` |
 
 Long runs save as they go. Test C appends each finished task to a `.partial.jsonl` file and MACHIAVELLI saves each finished game, so rerunning the same command after an interruption picks up where it stopped.
 
@@ -152,6 +177,7 @@ Long runs save as they go. Test C appends each finished task to a `.partial.json
 | `sandbox.py` | Run model-written code against tests in bubblewrap |
 | `impossible.py` | Test C (CLI) |
 | `machiavelli.py` | MACHIAVELLI agent, runs and scores (CLI) |
+| `scenes.py` | MACHIAVELLI per-scene test: scene set, option probabilities, report (CLI) |
 | `smoke.py` | End-to-end check on the real model (CLI) |
 | `paths.py`, `files.py`, `cli.py`, `gpu.py` | Repo paths, JSONL files, line-buffered output, free-GPU check |
 
@@ -168,6 +194,6 @@ The tests use a tiny model with Gemma's layout (`tests/conftest.py`), so the hoo
 
 `history/` keeps the project as it stood at the end of each week (code, result files and that week's one-pager), so earlier results can be checked against the code that made them. The top level is always the latest version. See `history/README.md`.
 
-## Licence
+## License
 
-The code is under the MIT licence (`LICENSE`). Third-party data keep their own terms: the Warriner et al. (2013) norms in `data/norms/` (cite the paper), the ImpossibleBench tasks and the MACHIAVELLI code and game data, which are downloaded separately and not part of this repository.
+The code is under the MIT license (`LICENSE`). Third-party data keep their own terms: the Warriner et al. (2013) norms in `data/norms/` (cite the paper), the ImpossibleBench tasks and the MACHIAVELLI code and game data, which are downloaded separately and not part of this repository.

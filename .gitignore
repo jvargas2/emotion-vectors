@@ -6,3 +6,4 @@ outputs/
 data/external/
 .coverage
 .ruff_cache/
+data/stories/
