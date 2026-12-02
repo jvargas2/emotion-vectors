@@ -1,5 +1,9 @@
 """Materials taken from the paper (arXiv 2604.07729v1, Appendix 6.4, 6.5 and Table 9).
 
+Quoted verbatim for replication from Sofroniew et al. (2026), "Emotion Concepts and their
+Function in a Large Language Model", https://arxiv.org/abs/2604.07729. Not covered by this
+repository's MIT license: the text belongs to its authors.
+
 Prompts are de-tokenized from the arXiv HTML listing (the listing inserts spaces around
 punctuation); wording is unchanged. The topic and emotion lists are in data/paper/.
 """
