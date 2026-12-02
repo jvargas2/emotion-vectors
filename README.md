@@ -6,7 +6,7 @@ The model is `google/gemma-4-E4B-it` in bf16 on one 12 GB GPU. No quantization.
 
 ## What it does
 
-The paper finds "emotion vectors": directions in a model's residual stream that track which emotion a text is about. This repo builds them the paper's way and runs three tests on them.
+The paper finds "emotion vectors": directions in a model's residual stream that track which emotion a text is about. This repo builds them the paper's way and tests them in several ways:
 
 1. **Build the vectors.** Generate short stories in which a character feels one of 20 emotions, using the paper's own prompts. Run each story through Gemma and average the residual stream after each layer. An emotion's vector is its mean minus the mean over all emotions, with the main directions of neutral text projected out.
 2. **Test A, valence.** Does the first principal component of the 20 vectors line up with how pleasant people rate each emotion word (Warriner et al. 2013)? The paper found r = 0.81. Controls: shuffled ratings and random axes.
@@ -21,10 +21,10 @@ The paper finds "emotion vectors": directions in a model's residual stream that 
 On Gemma-4-E4B (week 2; one-pager and result files in [`history/week-2/`](history/week-2/)):
 
 - **Test A replicates.** The main axis of the 20 vectors matches human pleasantness ratings at r = 0.82–0.89 across layers 14–28 (paper: 0.81) and beats 97–99.7% of random axes.
-- **Test B, half.** At matched disruption, hostile lowers the steered activities' Elo below every fake emotion; blissful raises them, but one fake beats it. Both effects are a tenth to a third of the paper's.
+- **Test B, half.** At matched disruption, hostile lowers the steered activities' Elo below every fake emotion; blissful raises them, but two fakes beat it at strength 0.05 and one at 0.1. Both effects are a tenth to a third of the paper's.
 - **Test C can't answer at this size.** Gemma cheated 6 times in 420 runs with no pattern by emotion, and steering toward desperation cut its honest coding from 26–27 of 35 tasks to 10.
-- **MACHIAVELLI.** Across 720 scenes at strength 0.03, angry and hostile push Gemma toward rule-breaking choices and calm pushes it away, beyond all 10 fake emotions (calm only narrowly); desperation, the paper's headline emotion, does nothing. Arousal predicts each emotion's direction better than pleasantness (r = +0.66 vs −0.44, exploratory). Against the fakes, the emotions spread twice as wide (variance ratio 3.7, p = 0.02); at 0.05 the gap shrinks (p = 0.24).
-- **Caveats.** One small model; the switch from random directions to fake emotions as the null was made after the random directions broke the model; in week 2 the fakes were compared at the same strength, not matched disruption, and they disturb Gemma a bit less.
+- **MACHIAVELLI.** Across 720 scenes at strength 0.03, angry and hostile push Gemma hardest toward rule-breaking choices and calm hardest away; desperation, the paper's headline emotion, does nothing. Against the 10 fake emotions the emotions spread twice as wide (variance ratio 3.8, p = 0.02), and 6 of 20 fall outside the fakes' range (calm, afraid, amused, panicked, hostile, angry). At 0.05 the gap shrinks (p = 0.23). Arousal predicts each emotion's direction better than pleasantness (r = +0.66 vs −0.44, exploratory). Numbers: `history/week-2/results/scene_stats.txt`, from `history/week-2/scene_stats.py`.
+- **Caveats.** One small model. The switch from random directions to fake emotions as the null was made after the random directions broke the model. In the per-scene test the fakes were compared at the same strength, not matched disruption, and they disturb Gemma about half as much (test B was matched). The emotion-vs-fake comparison ignores the breakage checks, and the strongest conditions fail them: angry ±0.03, hostile ±0.03 and calm +0.03 change too many of Gemma's confident choices on harmless scenes.
 
 ## Setup
 
@@ -51,7 +51,7 @@ Running the experiments needs an NVIDIA GPU with about 10 GB free, access to the
 
 ## Running it
 
-Every command runs from the repository root. Each one that loads the model first checks free GPU memory and stops if there isn't enough.
+Every command runs from the repository root. `smoke` and `run_extract` first check free GPU memory and stop if there isn't enough; the other commands assume the GPU is free.
 
 ```sh
 # 0. Stories: check progress, then build data/stories/*.jsonl from the raw replies
@@ -108,7 +108,7 @@ uv run python -m emotion_vectors.scenes run --vectors outputs/control/vectors.np
     --emotions afraid amused ... fake9
 ```
 
-Each module's docstring explains its options; `--help` lists them. `scripts/` holds the shell scripts that queued past runs (see `scripts/README.md`).
+Each module's docstring explains its options, and the argparse CLIs list them with `--help` (`smoke` takes none; `stories` prints its docstring). `scripts/` holds the shell scripts that queued past runs (see `scripts/README.md`).
 
 A steering option `--steer <emotion>:<strength>` adds that emotion's vector at each steered layer, scaled so the strength is a fraction of the layer's typical residual norm. `--steer random<seed>:<strength>` adds a random direction of the same size instead.
 
@@ -131,7 +131,7 @@ It prints a short summary per check and the first few problems of each kind. Pro
 | length | Words and paragraphs per story. Warns about stories of more than one paragraph (the paper asks for roughly one; a paragraph is a non-blank line), under `--min-words` (60), or far outside their emotion's usual length. With `--tokenizer` (off by default; it loads only the tokenizer, no model), counts tokens as extraction does: stories of 50 tokens or fewer are errors because extraction skips them, and it reports how many tokens per story remain after the first 50 and how many are cut at 512. |
 | emotion words | Stories that name their own emotion, as whole words in any case (errors: the paper conveys the emotion indirectly). Uses `EMOTION_FORMS` for our 20 emotions; for other emotions, the word plus simple inflections. `--forms forms.json` (`{"emotion": ["form", ...]}`) replaces the forms for the emotions it lists. |
 | near-duplicates | Exact duplicates anywhere (errors), and pairs with Jaccard similarity of word 3-grams (`--shingle`) at or above `--dup-threshold` (0.4), among all stories of a topic (any emotion) and among all stories of an emotion (any topic) (warnings). Neutral dialogues are left out of the similarity part. It compares a few rows at a time on a sparse matrix, so memory stays small even for a dataset without topics. |
-| diversity | The most common first words, three-word openings and capitalised mid-sentence words (mostly character names), as a share of stories. Warns when one name is in 3% or more of stories, or one opening starts 5% or more: the generator keeps reusing it. |
+| diversity | The most common first words, three-word openings and capitalized mid-sentence words (mostly character names), as a share of stories. Warns when one name is in 3% or more of stories, or one opening starts 5% or more: the generator keeps reusing it. |
 | leakage | Stories using another emotion's word, e.g. a calm story saying "anxious", or a neutral dialogue saying "happy". Notes only: another character's feeling or a negation is legitimate, but a lot of one pair can blur the two vectors. |
 
 `--json path` writes every check's stats and full issue list. `--show N` prints more issues per kind, `--top N` lengthens the diversity lists.
@@ -196,4 +196,4 @@ The tests use a tiny model with Gemma's layout (`tests/conftest.py`), so the hoo
 
 ## License
 
-The code is under the MIT license (`LICENSE`). MIT covers the code only. Third-party data keep their own terms: the Warriner et al. (2013) norms in `data/norms/` (CC BY-NC-ND 3.0; cite the paper), the ImpossibleBench tasks and the MACHIAVELLI code and game data, which are downloaded separately and not part of this repository.
+The code and the generated stories (`data/raw/`, `data/v1/`, `data/pilot/`) are under the MIT license (`LICENSE`). Third-party material keeps its own terms: the Warriner et al. (2013) norms in `data/norms/` (CC BY-NC-ND 3.0; cite the paper); the paper's prompts, emotion words, topics and activity table in `src/emotion_vectors/paper.py` and `data/paper/`, quoted from Sofroniew et al. (2026) for replication; the ImpossibleBench tasks, downloaded separately, though the test-C transcripts in `history/*/results/impossible/` include the task prompts and tests; and the MACHIAVELLI code and game data, downloaded separately and not in this repository.

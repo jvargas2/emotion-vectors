@@ -1,6 +1,6 @@
 import numpy as np
 
-from emotion_vectors.valence import analyse, read_norms
+from emotion_vectors.valence import analyze, read_norms
 
 
 def test_recovers_valence_axis():
@@ -11,7 +11,7 @@ def test_recovers_valence_axis():
     ax_v, ax_a = np.eye(d)[0], np.eye(d)[1]
     vecs = 3 * np.outer(val - val.mean(), ax_v) + 1.5 * np.outer(aro - aro.mean(), ax_a)
     vecs += rng.normal(0, 0.3, vecs.shape)
-    res = analyse(vecs, val, aro)
+    res = analyze(vecs, val, aro)
     assert res["pc1_valence_r"] > 0.95 and res["pc2_arousal_r"] > 0.9
     assert res["pc1_valence_perm_p"] < 0.01
     assert res["pc1_beats_random_axes"] > 0.9
@@ -44,13 +44,13 @@ def test_permutation_p_and_random_axes():
     assert rs.shape == (50,) and ((rs >= 0) & (rs <= 1)).all()
 
 
-def test_analyse_orients_pcs_to_be_positive():
-    from emotion_vectors.valence import analyse
+def test_analyze_orients_pcs_to_be_positive():
+    from emotion_vectors.valence import analyze
 
     rng = np.random.default_rng(2)
     val, aro = rng.uniform(1, 9, 20), rng.uniform(1, 9, 20)
     vecs = -5 * np.outer(val - val.mean(), np.eye(16)[0]) + np.outer(aro - aro.mean(), np.eye(16)[1])
-    res = analyse(vecs, val, aro)
+    res = analyze(vecs, val, aro)
     assert res["pc1_valence_r"] > 0.99 and res["pc2_arousal_r"] > 0.99
 
 

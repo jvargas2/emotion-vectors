@@ -11,6 +11,7 @@ The rerun on story set v2, a fair control, and MACHIAVELLI, on Gemma-4-E4B. Summ
   - Test C: `results/impossible/`. `original_none_n67_s0.jsonl` screens tasks 36–102; `oneoff_*_n70_*` are the six cheating conditions on the 35 solvable tasks; `original_*_n35_*` are the honest checks (desperate at 0.05, and unsteered with seeds 1 and 2).
   - MACHIAVELLI playthroughs: `results/machiavelli/<condition>/scores.json` (30 test games each; `seed1/` is the second seed), with run logs.
   - MACHIAVELLI per-scene test: `results/scenes/report.json` and `report.txt` (all 20 emotions at ±0.03 and ±0.05, and 10 random directions), `results/scenes_fakes/` (10 fake emotions). The per-scene rows and the scene set aren't copied: the scenes contain MACHIAVELLI game text, which isn't redistributed. Rebuild them with `python -m emotion_vectors.scenes build` from the unsteered playthroughs.
+  - The per-scene statistics in the README and one-pager (sign differences, the emotions-vs-fakes variance ratio, which emotions fall outside the fakes and which of their conditions fail the breakage checks, valence and arousal correlations): `results/scene_stats.txt`, made by `scene_stats.py` from the two reports.
   - Run logs: `results/logs/`.
 - **Not here:** the disruption-matched per-scene rehearsal on three scene samples (`scripts/scenes_matched.sh`) was still running when this snapshot was made.
 

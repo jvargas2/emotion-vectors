@@ -60,7 +60,7 @@ def shuffled_groups(sizes: list[int], seed: int) -> list[np.ndarray]:
 def fake_vectors(pooled: np.ndarray, sizes: list[int], seeds: list[int], pick: int,
                  proj: np.ndarray | None = None) -> np.ndarray:
     """One layer. pooled: [N, d] story means of all emotions, concatenated in the order
-    `sizes` describes. For each seed: shuffle into groups, centre the group means (the
+    `sizes` describes. For each seed: shuffle into groups, center the group means (the
     real recipe), project, and keep group `pick`. Returns [len(seeds), d]."""
     out = []
     for s in seeds:

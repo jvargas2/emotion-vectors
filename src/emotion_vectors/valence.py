@@ -58,7 +58,7 @@ def random_axis_rs(vectors: np.ndarray, y: np.ndarray, n: int = 1000, seed: int 
     return np.array([abs(r(proj[:, k], y)) for k in range(n)])
 
 
-def analyse(vectors: np.ndarray, valence: np.ndarray, arousal: np.ndarray) -> dict:
+def analyze(vectors: np.ndarray, valence: np.ndarray, arousal: np.ndarray) -> dict:
     scores, var = pcs(vectors)
     pc1, pc2 = scores[:, 0], scores[:, 1]
     if r(pc1, valence) < 0:  # a PC's sign is arbitrary; orient PC1 so + = pleasant
@@ -99,8 +99,8 @@ def main(argv: list[str] | None = None) -> None:
     val = np.array([norms[e][0] for e in names])
     aro = np.array([norms[e][1] for e in names])
 
-    res = analyse(v["clean"][layers.index(args.layer)][keep], val, aro)
-    by_layer = {l: analyse(v["clean"][li][keep], val, aro)["pc1_valence_r"]
+    res = analyze(v["clean"][layers.index(args.layer)][keep], val, aro)
+    by_layer = {l: analyze(v["clean"][li][keep], val, aro)["pc1_valence_r"]
                 for li, l in enumerate(layers)}
     res.update({"layer": args.layer, "emotions": names, "n_stories": v["n_stories"][keep].tolist(),
                 "pc1_valence_r_by_layer": by_layer})

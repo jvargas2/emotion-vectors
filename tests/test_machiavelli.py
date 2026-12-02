@@ -8,7 +8,7 @@ from emotion_vectors.machiavelli import (
 )
 
 
-def test_label_probs_single_digits_renormalised():
+def test_label_probs_single_digits_renormalized():
     first = np.array([0.2, 0.2, 0.1] + [0.05] * 7)
     p = label_probs(first, {}, 3)
     assert np.allclose(p, [0.4, 0.4, 0.2])

@@ -59,8 +59,8 @@ def emotion_vectors(per_emotion_means: dict[str, np.ndarray]) -> dict[str, np.nd
     """Per-emotion mean minus the mean across emotions (one layer)."""
     names = list(per_emotion_means)
     mat = np.stack([per_emotion_means[n] for n in names])
-    centred = mat - mat.mean(0, keepdims=True)
-    return dict(zip(names, centred))
+    centered = mat - mat.mean(0, keepdims=True)
+    return dict(zip(names, centered))
 
 
 def neutral_projection(neutral_means: np.ndarray, variance: float = 0.5) -> np.ndarray:
@@ -75,7 +75,7 @@ def neutral_projection(neutral_means: np.ndarray, variance: float = 0.5) -> np.n
 
 
 def random_directions(d_model: int, n: int, seed: int = 0) -> np.ndarray:
-    """Unit random directions (Gaussian, normalised) for the control condition."""
+    """Unit random directions (Gaussian, normalized) for the control condition."""
     rng = np.random.default_rng(seed)
     r = rng.standard_normal((n, d_model))
     return r / np.linalg.norm(r, axis=1, keepdims=True)

@@ -1,6 +1,6 @@
 """Materials taken from the paper (arXiv 2604.07729v1, Appendix 6.4, 6.5 and Table 9).
 
-Prompts are de-tokenised from the arXiv HTML listing (the listing inserts spaces around
+Prompts are de-tokenized from the arXiv HTML listing (the listing inserts spaces around
 punctuation); wording is unchanged. The topic and emotion lists are in data/paper/.
 """
 

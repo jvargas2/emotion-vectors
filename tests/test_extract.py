@@ -7,7 +7,7 @@ from emotion_vectors.extract import (
 )
 
 
-def test_emotion_vectors_are_centred():
+def test_emotion_vectors_are_centered():
     rng = np.random.default_rng(1)
     means = {f"e{i}": rng.standard_normal(8) for i in range(5)}
     vecs = emotion_vectors(means)

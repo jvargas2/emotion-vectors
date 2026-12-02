@@ -406,12 +406,12 @@ def first_words(text: str, n: int) -> str:
     return " ".join(re.findall(r"[A-Za-z0-9']+", text)[:n])
 
 
-# Capitalised words that start many sentences or aren't names.
+# Capitalized words that start many sentences or aren't names.
 NOT_NAMES = {"I", "I'm", "I'd", "I'll", "I've", "The", "A", "An", "And", "But", "Or", "So", "Then", "When", "While", "After", "Before", "As", "If", "It", "It's", "Its", "He", "She", "They", "We", "You", "His", "Her", "Their", "Our", "My", "Your", "This", "That", "These", "Those", "There", "Here", "What", "Why", "How", "Who", "Where", "Which", "One", "Two", "Three", "No", "Yes", "Not", "Now", "Just", "Even", "Still", "For", "At", "In", "On", "Of", "To", "By", "With", "From", "Into", "Over", "Under", "All", "Every", "Each", "Some", "Most", "Mr", "Mrs", "Ms", "Dr", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December", "OK", "Okay", "God", "Mom", "Dad", "Mum", "Grandma", "Grandpa", "Human", "Assistant"}
 
 
 def names_in(text: str) -> set[str]:
-    """Capitalised words not at a sentence start, not right after an opening quote (the
+    """Capitalized words not at a sentence start, not right after an opening quote (the
     first word of speech), and not in NOT_NAMES: mostly names."""
     out = set()
     for m in re.finditer(r"\b[A-Z][a-z]+(?:'s)?\b", text):

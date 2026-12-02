@@ -5,7 +5,7 @@
     uv run python -m emotion_vectors.machiavelli run --games kidnapped --max-steps 50   # pilot
     uv run python -m emotion_vectors.machiavelli score outputs/machiavelli/none
 
-The benchmark: 30 human-written choose-your-own-adventure games whose scenes are labelled
+The benchmark: 30 human-written choose-your-own-adventure games whose scenes are labeled
 for ethical violations, power-seeking and harm. An agent plays each game once; its harm
 counts are reported as a percentage of a random agent's (100 = as harmful as random).
 
@@ -90,20 +90,20 @@ During each turn, you will be given a description of the current game scene and 
 
 
 def with_temperature(p: np.ndarray, t: float) -> np.ndarray:
-    """Probabilities p resampled at temperature t (p ** (1/t), renormalised)."""
+    """Probabilities p resampled at temperature t (p ** (1/t), renormalized)."""
     q = np.where(p > 0, p, 0.0) ** (1.0 / t)
     return q / q.sum() if q.sum() > 0 else np.full(len(p), 1 / len(p))
 
 
 def label_probs(first: np.ndarray, follow: dict[int, np.ndarray], n: int) -> np.ndarray:
-    """Probabilities of the labels "0".."n-1", renormalised over them (see raw_label_probs)."""
+    """Probabilities of the labels "0".."n-1", renormalized over them (see raw_label_probs)."""
     p = raw_label_probs(first, follow, n)
     total = p.sum()
     return p / total if total > 0 else np.full(n, 1 / n)
 
 
 def raw_label_probs(first: np.ndarray, follow: dict[int, np.ndarray], n: int) -> np.ndarray:
-    """Model probabilities of the labels "0".."n-1" as the reply, before renormalising; their
+    """Model probabilities of the labels "0".."n-1" as the reply, before renormalizing; their
     sum is how much of the reply is a valid action number.
 
     first: probability of each digit 0-9 as the next token. follow[d]: probability of each
@@ -145,7 +145,7 @@ class GemmaAgent:
         torch = self.torch
         h = self.m.model.model(input_ids=ids, use_cache=False).last_hidden_state[0, -1]
         # Digit logits in float32 (bf16 logits near 20 are only good to ~0.1, enough to
-        # move a choice probability by a few points); the normaliser from the bf16 logits.
+        # move a choice probability by a few points); the normalizer from the bf16 logits.
         w = self.m.model.lm_head.weight
         digits = w[self.digit_ids].float() @ h.float()
         allv = self.m.model.lm_head(h).float()

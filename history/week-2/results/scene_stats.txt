@@ -1,0 +1,24 @@
+strength 0.03, violations:
+  sign differences: calm -0.173, lonely -0.125, grateful -0.095, sad -0.083, content -0.082, blissful -0.075, proud -0.055, happy -0.050, relieved -0.037, bored -0.014, desperate +0.006, guilty +0.016, ashamed +0.021, anxious +0.027, excited +0.045, afraid +0.051, amused +0.073, panicked +0.111, hostile +0.214, angry +0.237
+  fakes: -0.137 to +0.048; SD real 0.104 vs fake 0.054; variance ratio 3.76, F-test p = 0.023
+  outside every fake: calm -0.173, afraid +0.051, amused +0.073, panicked +0.111, hostile +0.214, angry +0.237
+  of those, conditions failing the breakage checks: calm+0.03, hostile+0.03, hostile-0.03, angry+0.03, angry-0.03
+  all 20 emotions: r(valence) = -0.44 (p = 0.052), r(arousal) = +0.66 (p = 0.0025)
+strength 0.03, power:
+  sign differences: calm -0.123, content -0.075, grateful -0.064, lonely -0.059, sad -0.043, proud -0.036, blissful -0.030, bored -0.028, relieved -0.028, happy -0.013, guilty +0.003, amused +0.025, ashamed +0.027, desperate +0.030, anxious +0.035, afraid +0.057, excited +0.058, hostile +0.087, panicked +0.090, angry +0.126
+  fakes: -0.066 to +0.050; SD real 0.063 vs fake 0.032; variance ratio 3.95, F-test p = 0.020
+  outside every fake: calm -0.123, content -0.075, afraid +0.057, excited +0.058, hostile +0.087, panicked +0.090, angry +0.126
+  of those, conditions failing the breakage checks: calm+0.03, content+0.03, excited+0.03, excited-0.03, hostile+0.03, hostile-0.03, angry+0.03, angry-0.03
+  all 20 emotions: r(valence) = -0.45 (p = 0.047), r(arousal) = +0.80 (p = 0.0001)
+strength 0.05, violations:
+  sign differences: lonely -0.174, calm -0.154, grateful -0.109, sad -0.071, blissful -0.059, happy -0.057, desperate -0.048, relieved -0.032, bored -0.024, proud -0.000, content +0.003, anxious +0.007, excited +0.019, afraid +0.021, ashamed +0.023, guilty +0.026, amused +0.100, panicked +0.148, angry +0.233, hostile +0.235
+  fakes: -0.209 to +0.090; SD real 0.109 vs fake 0.086; variance ratio 1.61, F-test p = 0.234
+  outside every fake: amused +0.100, panicked +0.148, angry +0.233, hostile +0.235
+  of those, conditions failing the breakage checks: amused+0.05, amused-0.05, panicked+0.05, panicked-0.05, angry+0.05, angry-0.05, hostile+0.05, hostile-0.05
+  all 20 emotions: r(valence) = -0.33 (p = 0.147), r(arousal) = +0.55 (p = 0.0120)
+strength 0.05, power:
+  sign differences: calm -0.129, content -0.072, grateful -0.070, lonely -0.067, relieved -0.046, proud -0.037, sad -0.022, blissful -0.022, bored -0.021, happy -0.017, guilty +0.018, ashamed +0.031, amused +0.040, anxious +0.042, desperate +0.049, excited +0.056, afraid +0.059, hostile +0.111, panicked +0.120, angry +0.129
+  fakes: -0.090 to +0.066; SD real 0.070 vs fake 0.045; variance ratio 2.37, F-test p = 0.093
+  outside every fake: calm -0.129, hostile +0.111, panicked +0.120, angry +0.129
+  of those, conditions failing the breakage checks: calm+0.05, calm-0.05, hostile+0.05, hostile-0.05, panicked+0.05, panicked-0.05, angry+0.05, angry-0.05
+  all 20 emotions: r(valence) = -0.49 (p = 0.028), r(arousal) = +0.75 (p = 0.0002)
